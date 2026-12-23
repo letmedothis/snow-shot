@@ -60,8 +60,8 @@
             <translation>Elevated auto-start needs repair. Turn launch as administrator off and on again</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, or updating before restarting</source>
-            <translation>Finish capturing, recording, exporting, or updating before restarting</translation>
+            <source>Finish capturing, recording, or exporting before restarting</source>
+            <translation>Finish capturing, recording, or exporting before restarting</translation>
         </message>
         <message>
             <source>Privilege handoff disconnected</source>

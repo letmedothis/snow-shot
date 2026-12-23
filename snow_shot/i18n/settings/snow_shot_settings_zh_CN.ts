@@ -60,8 +60,8 @@
             <translation>管理员自启动需要修复。请关闭后重新开启“以管理员身份启动”</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, or updating before restarting</source>
-            <translation>请完成截图、录制、导出或更新后再重启</translation>
+            <source>Finish capturing, recording, or exporting before restarting</source>
+            <translation>重启前，请先完成截图、录屏或导出</translation>
         </message>
         <message>
             <source>Privilege handoff disconnected</source>

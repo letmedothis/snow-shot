@@ -60,8 +60,8 @@
             <translation>Автозапуск с правами администратора требует исправления. Выключите и снова включите «Запуск от имени администратора»</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, or updating before restarting</source>
-            <translation>Завершите захват, запись, экспорт или обновление перед перезапуском</translation>
+            <source>Finish capturing, recording, or exporting before restarting</source>
+            <translation>Перед перезапуском завершите захват, запись или экспорт</translation>
         </message>
         <message>
             <source>Privilege handoff disconnected</source>

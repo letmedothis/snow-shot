@@ -60,8 +60,8 @@
             <translation>系統管理員自動啟動需要修復。請關閉後重新開啟「以系統管理員身分啟動」</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, or updating before restarting</source>
-            <translation>請完成截圖、錄製、匯出或更新後再重新啟動</translation>
+            <source>Finish capturing, recording, or exporting before restarting</source>
+            <translation>重新啟動前，請先完成截圖、錄影或匯出</translation>
         </message>
         <message>
             <source>Privilege handoff disconnected</source>
