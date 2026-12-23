@@ -126,8 +126,7 @@ ApplicationRestartResult
 runApplicationRestartTransaction(const ApplicationRestartTransactionOperations& operations) {
     if (!operations.guard || !operations.guard()) {
         return failure(translated(QT_TRANSLATE_NOOP(
-            "ApplicationRestart",
-            "Finish capturing, recording, exporting, or updating before restarting")));
+            "ApplicationRestart", "Finish capturing, recording, or exporting before restarting")));
     }
     const ApplicationRestartResult prepared = operations.prepare();
     if (!prepared.success) {
@@ -141,8 +140,7 @@ runApplicationRestartTransaction(const ApplicationRestartTransactionOperations& 
     if (!operations.guard()) {
         cancel();
         return failure(translated(QT_TRANSLATE_NOOP(
-            "ApplicationRestart",
-            "Finish capturing, recording, exporting, or updating before restarting")));
+            "ApplicationRestart", "Finish capturing, recording, or exporting before restarting")));
     }
     if (!operations.flush || !operations.flush()) {
         cancel();
@@ -155,8 +153,7 @@ runApplicationRestartTransaction(const ApplicationRestartTransactionOperations& 
     if (!operations.guard()) {
         cancel();
         return failure(translated(QT_TRANSLATE_NOOP(
-            "ApplicationRestart",
-            "Finish capturing, recording, exporting, or updating before restarting")));
+            "ApplicationRestart", "Finish capturing, recording, or exporting before restarting")));
     }
     const ApplicationRestartResult committed = operations.commit();
     if (!committed.success) {

@@ -20,7 +20,7 @@
 #include "snow_shot/presentation/directcapturehistory.h"
 #include "snow_shot/presentation/directcaptureworkflow.h"
 #include "snow_shot/presentation/globalmousedragkeys.h"
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/languagemanager.h"
 #include "snow_shot/presentation/mainwindow.h"
 #include "snow_shot/presentation/pinnedgeometry.h"
@@ -7855,10 +7855,8 @@ int runScreenshotControllerClipboardTests(int argc, char** argv) {
     if (application.arguments().contains(QStringLiteral("--shell-file-startup-tests"))) {
         const auto shutdown = qScopeGuard([&] { storage.shutdown(); });
         auto& configuration = storage.configuration();
-        QMap<QString, QJsonValue> isolated{
-            {QStringLiteral("tray/enabled"), false},
-            {QStringLiteral("mcp/enabled"), false},
-            {QStringLiteral("updates/mode"), QStringLiteral("manual")}};
+        QMap<QString, QJsonValue> isolated{{QStringLiteral("tray/enabled"), false},
+                                           {QStringLiteral("mcp/enabled"), false}};
         const auto snapshot = configuration.snapshot();
         for (auto it = snapshot.cbegin(); it != snapshot.cend(); ++it) {
             if (it.key().startsWith(QStringLiteral("global_shortcuts/")) && it.value().isArray())
@@ -7917,7 +7915,8 @@ int runScreenshotControllerClipboardTests(int argc, char** argv) {
             const auto previousLocal = qgetenv("LOCALAPPDATA");
             qputenv("LOCALAPPDATA", directory.path().toUtf8());
             const auto restoreLocal = qScopeGuard([&] { qputenv("LOCALAPPDATA", previousLocal); });
-            const QDir batches(directory.filePath(QStringLiteral("SnowShot/ExplorerSelections")));
+            const QDir batches(
+                directory.filePath(QStringLiteral("SnowShotPersonal/ExplorerSelections")));
             require(batches.mkpath(QStringLiteral(".")), "create an isolated Explorer inbox");
             snow_shot::app::ApplicationController controller(application);
             const auto stitch = QStringLiteral("--explorer-file=stitch_images");

@@ -561,8 +561,7 @@ AdministratorResult runRestartTransaction(
     const auto allowed = [&guard] { return !guard || guard(); };
     if (!allowed())
         return failure(text(QT_TRANSLATE_NOOP(
-            "AdministratorLaunch",
-            "Finish capturing, recording, exporting, or updating before restarting")));
+            "AdministratorLaunch", "Finish capturing, recording, or exporting before restarting")));
     const auto result = prepare([&] { return allowed() && flush() && allowed(); });
     if (result.success)
         quit();

@@ -4,20 +4,12 @@
     <context>
         <name>AboutPageWidget</name>
         <message>
-            <source>%1 / %2 MB</source>
-            <translation>%1 / %2 MB</translation>
-        </message>
-        <message>
             <source>%1 logo</source>
             <translation>%1 logo</translation>
         </message>
         <message>
             <source>%1 · %2</source>
             <translation>%1 · %2</translation>
-        </message>
-        <message>
-            <source>%1%</source>
-            <translation>%1%</translation>
         </message>
         <message>
             <source>About %1</source>
@@ -28,32 +20,8 @@
             <translation>About Snow Shot</translation>
         </message>
         <message>
-            <source>Automatic updates are unavailable for this copy</source>
-            <translation>Automatic updates are unavailable for this copy</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Cancel</translation>
-        </message>
-        <message>
-            <source>Cancel download</source>
-            <translation>Cancel download</translation>
-        </message>
-        <message>
             <source>Changelog</source>
             <translation>Changelog</translation>
-        </message>
-        <message>
-            <source>Check</source>
-            <translation>Check</translation>
-        </message>
-        <message>
-            <source>Check for updates</source>
-            <translation>Check for updates</translation>
-        </message>
-        <message>
-            <source>Checking for updates…</source>
-            <translation>Checking for updates…</translation>
         </message>
         <message>
             <source>Copied</source>
@@ -80,30 +48,6 @@
             <translation>Current version: %1</translation>
         </message>
         <message>
-            <source>Details</source>
-            <translation>Details</translation>
-        </message>
-        <message>
-            <source>Download</source>
-            <translation>Download</translation>
-        </message>
-        <message>
-            <source>Download update</source>
-            <translation>Download update</translation>
-        </message>
-        <message>
-            <source>Downloading %1 of %2 MB</source>
-            <translation>Downloading %1 of %2 MB</translation>
-        </message>
-        <message>
-            <source>Downloading update…</source>
-            <translation>Downloading update…</translation>
-        </message>
-        <message>
-            <source>Downloading…</source>
-            <translation>Downloading…</translation>
-        </message>
-        <message>
             <source>Downloads</source>
             <translation>Downloads</translation>
         </message>
@@ -128,40 +72,12 @@
             <translation>License</translation>
         </message>
         <message>
-            <source>Microsoft Store</source>
-            <translation>Microsoft Store</translation>
-        </message>
-        <message>
-            <source>Open Microsoft Store</source>
-            <translation>Open Microsoft Store</translation>
-        </message>
-        <message>
-            <source>Preparing to restart and update…</source>
-            <translation>Preparing to restart and update…</translation>
-        </message>
-        <message>
             <source>Preview</source>
             <translation>Preview</translation>
         </message>
         <message>
-            <source>Ready to install %1</source>
-            <translation>Ready to install %1</translation>
-        </message>
-        <message>
-            <source>Restart</source>
-            <translation>Restart</translation>
-        </message>
-        <message>
-            <source>Restart and update</source>
-            <translation>Restart and update</translation>
-        </message>
-        <message>
             <source>Snow Shot logo</source>
             <translation>Snow Shot logo</translation>
-        </message>
-        <message>
-            <source>Software updates</source>
-            <translation>Software updates</translation>
         </message>
         <message>
             <source>Third-party notices</source>
@@ -172,48 +88,12 @@
             <translation>Unavailable</translation>
         </message>
         <message>
-            <source>Update %1 is ready. It will install after you quit and be available on your next launch</source>
-            <translation>Update %1 is ready. It will install after you quit and be available on your next launch</translation>
-        </message>
-        <message>
-            <source>Update %1 will install when you quit</source>
-            <translation>Update %1 will install when you quit</translation>
-        </message>
-        <message>
-            <source>Update available: %1</source>
-            <translation>Update available: %1</translation>
-        </message>
-        <message>
-            <source>Update download progress</source>
-            <translation>Update download progress</translation>
-        </message>
-        <message>
-            <source>Update failed</source>
-            <translation>Update failed</translation>
-        </message>
-        <message>
-            <source>Updates are managed by Microsoft Store</source>
-            <translation>Updates are managed by Microsoft Store</translation>
-        </message>
-        <message>
             <source>User guide</source>
             <translation>User guide</translation>
         </message>
         <message>
-            <source>Verifying update…</source>
-            <translation>Verifying update…</translation>
-        </message>
-        <message>
             <source>Version</source>
             <translation>Version</translation>
-        </message>
-        <message>
-            <source>View update details</source>
-            <translation>View update details</translation>
-        </message>
-        <message>
-            <source>You are up to date</source>
-            <translation>You are up to date</translation>
         </message>
     </context>
     <context>
@@ -231,8 +111,8 @@
             <translation>Could not start the replacement application</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, or updating before restarting</source>
-            <translation>Finish capturing, recording, exporting, or updating before restarting</translation>
+            <source>Finish capturing, recording, or exporting before restarting</source>
+            <translation>Finish capturing, recording, or exporting before restarting</translation>
         </message>
         <message>
             <source>The replacement application did not acknowledge the restart</source>
@@ -379,12 +259,12 @@
     <context>
         <name>EditionMetadata</name>
         <message>
-            <source>Snow Shot</source>
-            <translation>Snow Shot</translation>
-        </message>
-        <message>
             <source>Snow Shot Mini</source>
             <translation>Snow Shot Mini</translation>
+        </message>
+        <message>
+            <source>Snow Shot Personal</source>
+            <translation>Snow Shot Personal</translation>
         </message>
     </context>
     <context>
@@ -863,44 +743,20 @@
     <context>
         <name>snow_shot::app::ApplicationController</name>
         <message>
-            <source>%1 %2 is available. Open About for update options</source>
-            <translation>%1 %2 is available. Open About for update options</translation>
-        </message>
-        <message>
-            <source>An update is ready. Open About to restart and update %1</source>
-            <translation>An update is ready. Open About to restart and update %1</translation>
-        </message>
-        <message>
-            <source>An update is ready. Open About to restart and update Snow Shot</source>
-            <translation>An update is ready. Open About to restart and update Snow Shot</translation>
-        </message>
-        <message>
             <source>Could not pin selected files to screen</source>
             <translation>Could not pin selected files to screen</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, recognizing text, or updating before changing storage</source>
-            <translation>Finish capturing, recording, exporting, recognizing text, or updating before changing storage</translation>
-        </message>
-        <message>
-            <source>Finish capturing, recording, or exporting before updating</source>
-            <translation>Finish capturing, recording, or exporting before updating</translation>
+            <source>Finish capturing, recording, exporting, or recognizing text before changing storage</source>
+            <translation>Finish capturing, recording, exporting, or recognizing text before changing storage</translation>
         </message>
         <message>
             <source>Restart failed</source>
             <translation>Restart failed</translation>
         </message>
         <message>
-            <source>Snow Shot %1 is available. Open About for update options</source>
-            <translation>Snow Shot %1 is available. Open About for update options</translation>
-        </message>
-        <message>
             <source>The selected file path is invalid</source>
             <translation>The selected file path is invalid</translation>
-        </message>
-        <message>
-            <source>Your settings could not be saved. Please retry before updating</source>
-            <translation>Your settings could not be saved. Please retry before updating</translation>
         </message>
     </context>
     <context>
@@ -919,10 +775,6 @@
         <message>
             <source>Capture</source>
             <translation>Capture</translation>
-        </message>
-        <message>
-            <source>Update</source>
-            <translation>Update</translation>
         </message>
         <message>
             <source>Video export completed</source>

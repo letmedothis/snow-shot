@@ -3,7 +3,7 @@
 
 #include "icon_core.h"
 #include "snow_shot/mouseoperations.h"
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/globalmousetypes.h"
 #include "snow_shot/presentation/translatabletext.h"
 

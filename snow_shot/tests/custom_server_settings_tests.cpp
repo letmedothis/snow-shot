@@ -32,7 +32,6 @@ void serverSettings(const QTemporaryDir& temporary) {
     const QString fieldId = QStringLiteral("api.server-url");
     const auto binding = settings::SettingsTextBinding::ServerUrl;
     auto& configuration = storage::ApplicationStorage::instance().configuration();
-    const auto updateMode = configuration.value(QStringLiteral("updates/mode"));
     snow_shot::presentation::GlobalShortcutManager shortcuts;
     settings::BuiltInSettingsBackend backend(shortcuts);
     const auto& registry = settings::builtInSettingsRegistry();
@@ -125,8 +124,6 @@ void serverSettings(const QTemporaryDir& temporary) {
     require(QMetaObject::invokeMethod(serverControl, "editingFinished"), "commit editor contents");
     require(backend.textValue(binding).isEmpty() && !session.hasPendingWrites(),
             "clearing restores default server");
-    require(configuration.value(QStringLiteral("updates/mode")) == updateMode,
-            "server changes leave update configuration unchanged");
 }
 } // namespace
 

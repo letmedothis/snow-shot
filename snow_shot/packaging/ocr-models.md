@@ -1,14 +1,14 @@
 # OCR runtime and recognition models
 
-Snow Shot uses CPU inference and optional GPU acceleration through the `simd-paddle-ocr-rs` Git submodule.
-Runtime **1.5.8** uses protocol **8**. Initialize submodules before building.
+Snow Shot uses CPU inference and optional GPU acceleration through the `simd-paddle-ocr-rs` library in this repository.
+Runtime **1.5.8** uses protocol **8**.
 The worker alone uses the library's pinned `nightly-2026-09-08` compiler.
 Other Rust packages keep their existing toolchain. The runtime takes verified
 local model paths, borrows child-owned BGR pixels, and returns owned text,
 confidence, and quadrilaterals in original-image coordinates. Orientation
 classification is disabled. The CPU context uses the physical-core budget.
 
-| Label | Configuration value | Cache ID | ModelScope directory |
+| Label | Configuration value | Cache ID | Original model family |
 | --- | --- | --- | --- |
 | Ultra Small V6 | `extra_small` | `ppocrv6-tiny-cd609a1` | `PP-OCRv6/tiny` |
 | Small V6 | `small` | `ppocrv6-small-463ea9f` | `PP-OCRv6/small` |
@@ -87,28 +87,10 @@ entry hashes. Windows application packages pin the published 1.5.8 archives.
 For a new runtime release, prepare and validate the new archives, publish those
 exact archives, and update the checked-in descriptors with their hashes.
 
-```powershell
-scripts/prepare-snow-shot-ocr-runtime.ps1 -Architecture x64
-scripts/prepare-snow-shot-ocr-runtime.ps1 -Architecture arm64 -BuildDirectory build/ocr-arm64
-```
 
-Use `-SkipBuild` only with an already-built Release worker. The helper audits PE
-architecture, dependency imports, archive inventory and hashes, then emits the
-trusted descriptor and native-validation status. Cross-built ARM64 artifacts
-still require native validation before production publication.
-
-Full offline Windows packages bundle Small V6 and the independent line2para model. Online and Mini variants acquire
-the trusted runtime and selected model on demand. Offline staging and managed
-downloads use the same pinned descriptors. Rollback requires the preceding app
-and its matching runtime and manifest.
-
-macOS x64/ARM64 builds bundle the local worker, without ONNX Runtime dylibs, and
-use a generated schema-3 manifest. Full bundles Small V6 and line2para; Mini bundles the worker
-and downloads selected models. Runtime code updates only with the app. Models
-and manifests are sealed under `Contents/Resources/assets` and exposed through
-the relative `Contents/MacOS/assets` resource link. Hashes are finalized after
-Mach-O deployment and nested signing, before signing the outer app. Native
-macOS and ARM64 checks remain necessary before publication.
+The Windows installer and portable archive include the default recognition model,
+paragraph model and worker. Additional models are fetched from the pinned commit
+of this repository's `ocr-assets` branch. See [maintenance](../../docs/development.md).
 
 ## Focused verification
 
@@ -147,10 +129,7 @@ output directory. Use the same worker and fixture set for both policies.
 
 `paragraph_model` supplies paragraph grouping for all five OCR model selections. Its pinned
 `line2para_1_2-epoch12-signed-1.625.onnx` (3,061,303 bytes) lives in
-`models/line2para-1-2-956253e`, with the
-same verified publication and completion-marker policy as OCR weights. Online
-and Mini packages include only its descriptor; offline, portable and development
-payloads include the weights. The macOS runtime-only package excludes them.
+`models/line2para-1-2-956253e` and uses the same integrity checks as the OCR weights.
 
 Smart merge and Smart typesetting explicitly request grouping using the source
 image and original quadrilaterals. Recognition, prefetch and warm-up never run it

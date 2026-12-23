@@ -1,5 +1,5 @@
 #include "snow_shot/presentation/apppermissionservice.h"
-#include "snow_shot/presentation/globalactiontraits.h"
+#include "snow_shot/shortcuts/globalactiontraits.h"
 #include "snow_shot/diagnostics/diagnostics.h"
 #include <QCoreApplication>
 #include <QPointer>

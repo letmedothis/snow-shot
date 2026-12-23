@@ -16,7 +16,7 @@ namespace snow_shot::presentation {
     if (mode != QStringLiteral("system"))
         return {};
 
-    const QNetworkProxyQuery query(QUrl(QStringLiteral("https://www.modelscope.cn/")));
+    const QNetworkProxyQuery query(QUrl(QStringLiteral("https://raw.githubusercontent.com/")));
     const auto proxies = QNetworkProxyFactory::systemProxyForQuery(query);
     for (const QNetworkProxy& proxy : proxies) {
         if (proxy.type() != QNetworkProxy::HttpProxy && proxy.type() != QNetworkProxy::Socks5Proxy)

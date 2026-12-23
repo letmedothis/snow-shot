@@ -80,8 +80,6 @@ def exercise_administration(client, directory):
         requested = client.tool("snow_shot_permissions_request", {
             "permission": "screen-recording", "open_settings": False})["result"]["permissions"]
         assert any(item["id"] == "screen-recording" for item in requested)
-    # Cancel is a successful no-op when the updater has no active operation.
-    assert client.tool("snow_shot_updates_action", {"action": "cancel"})["result"]["state"]
     target = directory / "settings-action-export.zip"
     assert client.tool("snow_shot_settings_action", {
         "field_id": "configuration.export", "path": str(target),
@@ -338,7 +336,6 @@ def exercise_application(client, directory):
     assert client.tool("snow_shot_app_status")["result"]["storage"]["write_available"]
     assert client.tool("snow_shot_app_displays")["result"]["displays"]
     assert len(client.tool("snow_shot_permissions_get")["result"]["permissions"]) == 4
-    assert client.tool("snow_shot_updates_status")["result"]["state"]
     client.sequence += 1
     canceled_request = client.sequence
     client.send({"jsonrpc": "2.0", "id": canceled_request, "method": "tools/call", "params": {
@@ -660,7 +657,7 @@ def exercise(client, directory):
                         "editable_document_pin", "pin_replace", "revision_conflicts", "idempotency",
                         "settings_update_reset", "auxiliary_settings", "models_credentials",
                         "redacted_archive_roundtrip", "history", "artifacts", "storage_cleanup",
-                        "templates", "permission_status", "updater_cancel", "settings_action",
+                        "templates", "permission_status", "settings_action",
                         "local_translation_and_tasks", "provider_source_admission",
                         "quit_acknowledgement"],
             "scope": "Isolated app storage and local HTTP provider; no external providers or recording devices"}

@@ -57,13 +57,6 @@ ShellLaunchCoordinator::updateCandidate(const Request& request) const {
     return candidate;
 }
 
-bool ShellLaunchCoordinator::acceptsUpdate(const Request& request, bool accepting,
-                                           const UpdateAdmission& admission) const {
-    // Terminal commitment closes even malformed launches. Before commitment the handler owns
-    // validation feedback, so malformed operands must not consume cumulative transfer capacity.
-    return accepting && (!request.valid || admission(updateCandidate(request)));
-}
-
 ShellLaunchCoordinator::Intent ShellLaunchCoordinator::retainUpdate(const Request& request) {
     m_update = updateCandidate(request);
     return m_update;

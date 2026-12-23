@@ -1,29 +1,21 @@
-# 开发说明
+# 个人版维护说明
 
-本分支使用 C++、Qt 和 Rust，仅在 GitHub Actions 构建 Windows x64 完整版。
+在 GitHub Actions 的 [Windows x64 工作流](../.github/workflows/windows.yml) 中构建。向 `main` 推送提交或手动运行工作流都会触发构建。工作流检查版本、翻译和相关功能，打包后上传离线安装程序、便携压缩包及各自的 SHA-256 文件。
 
-## 获取源码
+## 版本与记录
 
-```sh
-git clone --recurse-submodules https://github.com/letmedothis/snow-shot.git
-cd snow-shot
-```
+[版本脚本](../scripts/personal_version.py) 以个人分支的 1.9.3 提交 `53d7159a` 为界，从 2.0.0 开始按第一父提交历史计算版本。Actions 拉取完整历史并写入环境变量 `SNOW_SHOT_BUILD_VERSION`。CMake 读取它，打包时核对应用程序资源版本是否一致。脚本不会修改分支或创建标签。
 
-已有工作区可以用 `git submodule update --init --recursive` 初始化子模块。构建使用仓库记录的固定提交，不自动跟随各子模块的分支。
+按 [README 的规则](../README.md#版本号如何变化) 写提交标题。合并多个改动时，使用能反映整体变化的合并标题。每项需求的变更在同一提交中更新 [CHANGELOG.md](../CHANGELOG.md)，涉及使用方式时同步更新 README。发布前只运行覆盖本次变更的测试。
 
-## 构建和验证
+## 依赖来源
 
-[Windows x64 工作流](../.github/workflows/windows.yml) 在推送到 `main` 后运行，也可在 [Actions](https://github.com/letmedothis/snow-shot/actions/workflows/windows.yml) 中通过 **Run workflow** 手动触发。
+普通克隆即可取得全部源码。以下目录由本仓库直接维护，保留引入时的许可证和版权声明。
 
-工作流准备 Windows 工具链和静态依赖，提取并检查翻译，运行与修改相关的 CTest 测试，然后打包。下载方式见[项目首页](../README.md#下载与使用)。调整测试范围时同时更新工作流中的目标列表和相关用例，只运行覆盖改动的测试。
+| 目录 | 用途 | 引入时的提交 |
+| --- | --- | --- |
+| `snow-draw-engine/` | Rust 绘图引擎与 C 接口 | `dbb4144ad4eb8fda013748056bf6acdc848c5b16` |
+| `snow_draw_qt/` | Qt 画布 | `1b76256190fb3651a0061ca4cedc5dacbe997e24` |
+| `snow-crates/crates/simd-paddle-ocr-rs/` | 本地 OCR 推理 | `3a9d9215c132d5a9f9a0232e7f8fec659e7dd5a3` |
 
-## 维护子模块
-
-| 模块 | 用途 |
-| --- | --- |
-| `snow-draw-engine/` | Rust 绘图引擎和 C 接口 |
-| `snow_draw_qt/` | 使用同一绘图引擎的 Qt 画布 |
-| `snow-crates/crates/simd-paddle-ocr-rs/` | 本地 OCR，拥有独立的工具链和依赖锁文件 |
-| `snow_shot/rust/snow-shot-updater/` | Windows 安装包中的更新辅助程序，本版默认关闭应用自动更新 |
-
-修改子模块时，先确认目标提交可由 Actions 获取，再更新主仓库记录的提交。绘图引擎的 C 接口有变化时，同时核对 Qt 画布和 Rust FFI 的调用方。
+[OCR 资源](https://github.com/letmedothis/snow-shot/tree/ocr-assets) 独立存放在 `ocr-assets` 分支。应用与打包脚本共用 [x64 清单](../snow_shot/packaging/snow-shot-ocr-asset-manifest.json)。更换文件时，先在资源分支保留来源、许可证和文件，再将清单中的 URL 固定到新的完整提交哈希，更新大小与 SHA-256。只修改资源分支不会改变现有版本。

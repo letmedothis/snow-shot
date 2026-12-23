@@ -13,8 +13,6 @@
 #include "../src/app/mcp/mcpsettingsadapter_p.h"
 #include "translation_test_support.h"
 #include "snow_shot/translation/translationservice.h"
-#include "snow_shot/update/updateservice.h"
-#include "../src/update/macosupdatedriver_p.h"
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFileInfo>
@@ -40,22 +38,6 @@ namespace {
 using namespace snow_shot;
 using namespace snow_shot::app::mcp;
 namespace settings = presentation::settings;
-#ifdef Q_OS_MACOS
-class UnavailableUpdateDriver final : public update::detail::MacOSUpdateDriver {
-  public:
-    void start(const QString&) override {
-        changed({update::UpdateState::Idle, {}, {}, 0, 0}, true, false, false);
-    }
-    void setMode(const QString&) override {}
-    void check(bool) override {
-        finished(QStringLiteral("check"), QStringLiteral("failed"));
-    }
-    void download() override {}
-    void cancel() override {}
-    void install() override {}
-    void retranslate() override {}
-};
-#endif
 void require(bool value, const char* message) {
     if (!value) {
         std::cerr << message << '\n';
@@ -296,22 +278,6 @@ void runMcpApplicationTests() {
 #endif
     settings::SettingsRuntimeSession session(registry, backend);
     McpJobRegistry jobs;
-    QTemporaryDir updateDirectory;
-    update::UpdateService::Options updateOptions;
-    updateOptions.applicationDirectory = updateDirectory.filePath(QStringLiteral("missing-helper"));
-    updateOptions.root = updateDirectory.path();
-    updateOptions.cacheDirectory = updateDirectory.filePath(QStringLiteral("cache"));
-    updateOptions.githubApiUrl = QUrl(QStringLiteral("http://127.0.0.1/releases"));
-    updateOptions.giteeApiUrl = QUrl(QStringLiteral("http://127.0.0.1/releases"));
-    updateOptions.storeManaged = false;
-    // macOS uses a deterministic failing driver; Windows lacks its packaged helper here.
-#ifdef Q_OS_MACOS
-    updateOptions.macOSDriverFactory = [] { return std::make_unique<UnavailableUpdateDriver>(); };
-#endif
-    update::UpdateService updates(std::move(updateOptions));
-#ifdef Q_OS_MACOS
-    updates.start();
-#endif
     translation_tests::Server provider;
     SnowShotApiClient api(provider.url());
     auto& translation = translation::TranslationService::forClient(
@@ -324,7 +290,6 @@ void runMcpApplicationTests() {
     ports.settings = &session;
     ports.jobs = &jobs;
     ports.translation = &translation;
-    ports.updates = &updates;
     QByteArray historyPng;
     ports.artifactWriter = [&](quint64, QByteArray bytes, QString mime) {
         require(mime == QStringLiteral("image/png"), "history returns a PNG artifact");
@@ -344,39 +309,6 @@ void runMcpApplicationTests() {
         return true;
     };
     McpApplicationService service(ports);
-#ifdef Q_OS_WIN
-    {
-        update::UpdateService::Options storeOptions;
-        storeOptions.storeManaged = true;
-        update::UpdateService storeUpdates(std::move(storeOptions));
-        McpJobRegistry storeJobs;
-        auto storePorts = ports;
-        storePorts.updates = &storeUpdates;
-        storePorts.jobs = &storeJobs;
-        McpApplicationService storeService(storePorts);
-        ScreenshotMcpRequest request;
-        request.connectionId = 71;
-        request.requestId = QStringLiteral("store-status");
-        request.method = QStringLiteral("snow_shot_updates_status");
-        std::optional<ScreenshotMcpResponse> response;
-        storeService.request(request, [&](auto result) { response = std::move(result); });
-        require(response && response->ok &&
-                    response->result.value(QStringLiteral("installation")) ==
-                        QStringLiteral("microsoft_store"),
-                "Store update discovery identifies the Store provider");
-        request.method = QStringLiteral("snow_shot_updates_action");
-        for (const auto* action : {"check", "download", "apply", "cancel"}) {
-            request.requestId = QStringLiteral("store-") + QString::fromLatin1(action);
-            request.params = {{QStringLiteral("action"), QString::fromLatin1(action)}};
-            response.reset();
-            storeService.request(request, [&](auto result) { response = std::move(result); });
-            require(response && response->errorCode == QStringLiteral("unsupported") &&
-                        !response->result.contains(QStringLiteral("job_id")) &&
-                        !storeJobs.hasRunningJobs() && !storeUpdates.busy(),
-                    "Store native update actions are rejected before creating work");
-        }
-    }
-#endif
     quint64 sequence = 0;
     const auto call = [&](const QString& method, QJsonObject params = {},
                           std::optional<quint64> revision = {}, QString key = {},
@@ -399,6 +331,11 @@ void runMcpApplicationTests() {
         require(result.has_value(), "application request completes");
         return *result;
     };
+    const auto appStatus = call(QStringLiteral("app_status"));
+    require(appStatus.ok && !appStatus.result.contains(QStringLiteral("updates")) &&
+                !service.handles(QStringLiteral("snow_shot_updates_action")) &&
+                !service.handles(QStringLiteral("snow_shot_updates_status")),
+            "personal edition has no update status or remote update commands");
     const auto snapshot = call(QStringLiteral("settings_get"));
     require(snapshot.ok && snapshot.result.value(QStringLiteral("fields")).toArray().size() ==
                                registry.fields().size() + 1,
@@ -991,34 +928,8 @@ void runMcpApplicationTests() {
                 "history size-limit fallback preserves dimensions and pixel content");
     }
     translationRetries(call, translation, jobs, provider, selectionCaptures);
-    require(call(QStringLiteral("updates_action"),
-                 {{QStringLiteral("action"), QStringLiteral("download")}})
-                    .errorCode == QStringLiteral("invalid_state"),
-            "download requires an available update");
-    ScreenshotMcpRequest updateRequest;
-    updateRequest.connectionId = 71;
-    updateRequest.requestId = QString::number(++sequence);
-    updateRequest.method = QStringLiteral("snow_shot_updates_action");
-    updateRequest.params = {{QStringLiteral("action"), QStringLiteral("check")}};
-    ScreenshotMcpResponse update;
-    service.request(updateRequest, [&](auto response) {
-        update = std::move(response);
-        require(call(QStringLiteral("updates_action"),
-                     {{QStringLiteral("action"), QStringLiteral("cancel")}}, {}, {}, 72)
-                        .errorCode == QStringLiteral("job_not_found"),
-                "another connection cannot cancel a private update job before helper startup");
-    });
-    require(update.ok, "update checks return owned jobs before helper startup");
-    const auto updateJob = update.result.value(QStringLiteral("job_id")).toString();
-    translation_tests::waitUntil(
-        [&] {
-            return jobs.get(71, updateJob)->value(QStringLiteral("status")) ==
-                   QStringLiteral("failed");
-        },
-        "unavailable update transport reports terminal job failure");
-    require(!jobs.get(72, updateJob), "update job status remains private to its requester");
     // Responses are synchronous callback boundaries: their consumer may retire the service.
-    for (int variant = 0; variant < 5; ++variant) {
+    for (int variant = 1; variant < 5; ++variant) {
         McpJobRegistry lifetimeJobs;
         auto lifetimePorts = ports;
         lifetimePorts.jobs = &lifetimeJobs;
@@ -1031,10 +942,7 @@ void runMcpApplicationTests() {
         ScreenshotMcpRequest request;
         request.connectionId = 74;
         request.requestId = QString::number(++sequence);
-        if (variant == 0) {
-            request.method = QStringLiteral("snow_shot_updates_action");
-            request.params = {{QStringLiteral("action"), QStringLiteral("check")}};
-        } else if (variant == 1 || variant == 2) {
+        if (variant == 1 || variant == 2) {
             request.method = QStringLiteral("snow_shot_translation_start");
             request.params =
                 variant == 1 ? QJsonObject{{QStringLiteral("texts"),
@@ -1067,7 +975,7 @@ void runMcpApplicationTests() {
         translation_tests::waitUntil([&] { return !storage.status().pinnedClearing; },
                                      "cleanup finishes independently of its retired observer");
     }
-    for (int variant = 0; variant < 4; ++variant) {
+    for (int variant = 1; variant < 4; ++variant) {
         McpJobRegistry lifetimeJobs;
         auto lifetimePorts = ports;
         lifetimePorts.jobs = &lifetimeJobs;
@@ -1080,10 +988,7 @@ void runMcpApplicationTests() {
             if (!thumbnailPath.isEmpty())
                 QFile::remove(thumbnailPath);
         });
-        if (variant == 0) {
-            request.method = QStringLiteral("snow_shot_updates_action");
-            request.params = {{QStringLiteral("action"), QStringLiteral("check")}};
-        } else if (variant == 1) {
+        if (variant == 1) {
             request.method = QStringLiteral("snow_shot_settings_update");
             request.params = {{QStringLiteral("values"),
                                QJsonObject{{historyField->id, QStringLiteral("results_only")}}}};

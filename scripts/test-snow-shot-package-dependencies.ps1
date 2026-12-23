@@ -88,7 +88,13 @@ function Test-PackageDependencyCase {
     ($Imports | ForEach-Object { "    $_" }) | Set-Content -LiteralPath ($image + '.imports') -Encoding utf8NoBOM
     $stagedBinaries = @(Get-Item -LiteralPath $image)
     $stagedBinDirectory = $caseRoot
-    $windowsSystemDirectory = if ($MissingSystemFile) { $caseRoot } else { Join-Path $env:SystemRoot 'System32' }
+    $windowsSystemDirectory = Join-Path $caseRoot 'System32'
+    $null = New-Item -ItemType Directory -Path $windowsSystemDirectory
+    if (-not $MissingSystemFile) {
+        foreach ($library in $Imports) {
+            [IO.File]::WriteAllText((Join-Path $windowsSystemDirectory $library), 'system fixture')
+        }
+    }
     $debugRuntimeImports = [Collections.Generic.List[string]]::new()
     $unresolvedImports = [Collections.Generic.List[string]]::new()
     $unexpectedImports = [Collections.Generic.List[string]]::new()
@@ -105,8 +111,8 @@ function Test-PackageDependencyCase {
 }
 
 function Test-PackageStageCase {
-    param([string]$Name, [bool]$Store, [string]$ExpectedFailure,
-        [switch]$AddExtension, [switch]$MissingExtension)
+    param([string]$Name, [string]$ExpectedFailure,
+        [switch]$AddExtension)
 
     $installDirectory = Join-Path $testRoot $Name
     $policy = & $stagePolicy
@@ -117,9 +123,6 @@ function Test-PackageStageCase {
     }
     $extension = Join-Path $installDirectory 'bin\SnowShotExplorerCommand.dll'
     if ($AddExtension) { [IO.File]::WriteAllText($extension, 'extension fixture') }
-    if ($MissingExtension -and (Test-Path -LiteralPath $extension -PathType Leaf)) {
-        Remove-Item -LiteralPath $extension -Force
-    }
     $stagedBinaries = @(Get-ChildItem -LiteralPath $installDirectory -Recurse -File |
         Where-Object { $_.Extension -in @('.exe', '.dll') })
     $failure = $null
@@ -135,17 +138,14 @@ function Test-PackageStageCase {
 }
 
 try {
-    Test-PackageStageCase standalone-stage $false
-    Test-PackageStageCase store-stage $true
-    Test-PackageStageCase standalone-with-extension $false 'Release staging contains unexpected binary files*SnowShotExplorerCommand.dll*' -AddExtension
-    Test-PackageStageCase store-missing-extension $true 'Release staging is missing required runtime files*SnowShotExplorerCommand.dll*' -MissingExtension
+    Test-PackageStageCase standalone-stage
+    Test-PackageStageCase standalone-with-extension 'Release staging contains unexpected binary files*SnowShotExplorerCommand.dll*' -AddExtension
     Test-PackageDependencyCase x64-color-management x64 0x8664 @('MSCMS.dll')
     Test-PackageDependencyCase arm64-color-management arm64 0xaa64 @('mscms.dll')
     Test-PackageDependencyCase x64-media-foundation x64 0x8664 @('MF.dll', 'MFPlat.dll', 'MFReadWrite.dll')
     Test-PackageDependencyCase arm64-media-foundation arm64 0xaa64 @('mf.dll', 'mfplat.dll', 'mfreadwrite.dll')
-    Test-PackageDependencyCase x64-explorer-command x64 0x8664 @('KERNEL32.dll', 'ole32.dll', 'SHELL32.dll', 'SHLWAPI.dll', 'USER32.dll') -BinaryName 'SnowShotExplorerCommand.dll'
-    Test-PackageDependencyCase arm64-explorer-command arm64 0xaa64 @('kernel32.dll', 'OLE32.dll', 'shell32.dll', 'shlwapi.dll', 'user32.dll') -BinaryName 'SnowShotExplorerCommand.dll'
-    Test-PackageDependencyCase explorer-command-dynamic-runtime x64 0x8664 @('VCRUNTIME140.dll') 'Release staging imports non-system or disallowed libraries*' -BinaryName 'SnowShotExplorerCommand.dll'
+    Test-PackageDependencyCase system-alias x64 0x8664 @('api-ms-win-core-file-l1-1-0.dll')
+    Test-PackageDependencyCase disallowed-CRT x64 0x8664 @('VCRUNTIME140.dll') 'Release staging imports non-system or disallowed libraries*'
     Test-PackageDependencyCase opposite-architecture arm64 0x8664 @('mscms.dll') 'Expected arm64 PE machine*'
     Test-PackageDependencyCase non-system-runtime arm64 0xaa64 @('snow-private-runtime.dll') 'Release staging imports non-system or disallowed libraries*'
     Test-PackageDependencyCase debug-runtime arm64 0xaa64 @('VCRUNTIME140D.dll') 'Release staging imports debug runtime libraries*'
@@ -153,7 +153,7 @@ try {
     Test-PackageDependencyCase missing-media-foundation-file arm64 0xaa64 @('mfplat.dll') 'Release staging has unresolved PE dependencies*' -MissingSystemFile
 } finally {
     $resolvedRoot = [IO.Path]::GetFullPath($testRoot)
-    $expectedParent = [IO.Path]::GetFullPath((Join-Path $repoRoot 'build')).TrimEnd('\') + '\'
+    $expectedParent = [IO.Path]::GetFullPath((Join-Path $repoRoot 'build')).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
     if (-not $resolvedRoot.StartsWith($expectedParent, [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Unsafe package dependency fixture cleanup.'
     }

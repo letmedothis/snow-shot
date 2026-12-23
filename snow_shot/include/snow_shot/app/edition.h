@@ -45,13 +45,13 @@ inline constexpr bool extendedFeatures = SNOW_SHOT_ENABLE_EXTENDED_FEATURES != 0
 
 [[nodiscard]] inline QString productName() {
     return isMini ? QCoreApplication::translate("EditionMetadata", "Snow Shot Mini")
-                  : QCoreApplication::translate("EditionMetadata", "Snow Shot");
+                  : QCoreApplication::translate("EditionMetadata", "Snow Shot Personal");
 }
 [[nodiscard]] inline QString applicationName() {
     return isMini ? QStringLiteral("snow_shot_mini") : QStringLiteral("snow_shot");
 }
 [[nodiscard]] inline QString registryName() {
-    return isMini ? QStringLiteral("SnowShotMini") : QStringLiteral("SnowShot");
+    return isMini ? QStringLiteral("SnowShotMini") : QStringLiteral("SnowShotPersonal");
 }
 [[nodiscard]] inline QString executableName() {
 #ifdef Q_OS_WIN
@@ -65,13 +65,6 @@ inline constexpr bool extendedFeatures = SNOW_SHOT_ENABLE_EXTENDED_FEATURES != 0
 }
 [[nodiscard]] inline QString portableMarkerName() {
     return isMini ? QStringLiteral("__mini_data_directory") : QStringLiteral("__data_directory");
-}
-[[nodiscard]] inline QString updaterName() {
-#ifdef Q_OS_WIN
-    return productId() + QStringLiteral("-updater.exe");
-#else
-    return productId() + QStringLiteral("-updater");
-#endif
 }
 [[nodiscard]] inline QString mcpName() {
 #ifdef Q_OS_WIN

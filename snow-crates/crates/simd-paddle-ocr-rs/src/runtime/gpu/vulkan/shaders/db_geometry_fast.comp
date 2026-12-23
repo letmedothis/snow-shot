@@ -1,0 +1,3 @@
+#version 450 core
+#define DB_NATIVE_TRIG
+#include "db_geometry.glsl"

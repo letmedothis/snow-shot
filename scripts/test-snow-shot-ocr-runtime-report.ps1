@@ -64,7 +64,7 @@ try {
     }
     Write-Output 'OCR runtime report native provenance and exact-byte proof tests passed.'
 } finally {
-    $allowed = [IO.Path]::GetFullPath((Join-Path $script:SnowRepoRoot 'build')).TrimEnd('\') + '\'
+    $allowed = [IO.Path]::GetFullPath((Join-Path $script:SnowRepoRoot 'build')).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
     $resolved = [IO.Path]::GetFullPath($root)
     if (-not $resolved.StartsWith($allowed, [StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe runtime report fixture cleanup.' }
     Remove-Item -LiteralPath $resolved -Recurse -Force

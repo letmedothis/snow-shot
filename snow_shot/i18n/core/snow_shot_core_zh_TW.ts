@@ -4,20 +4,12 @@
     <context>
         <name>AboutPageWidget</name>
         <message>
-            <source>%1 / %2 MB</source>
-            <translation>%1 / %2 MB</translation>
-        </message>
-        <message>
             <source>%1 logo</source>
             <translation>%1 標誌</translation>
         </message>
         <message>
             <source>%1 · %2</source>
             <translation>%1 · %2</translation>
-        </message>
-        <message>
-            <source>%1%</source>
-            <translation>%1%</translation>
         </message>
         <message>
             <source>About %1</source>
@@ -28,32 +20,8 @@
             <translation>關於 Snow Shot</translation>
         </message>
         <message>
-            <source>Automatic updates are unavailable for this copy</source>
-            <translation>此副本無法使用自動更新</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>取消</translation>
-        </message>
-        <message>
-            <source>Cancel download</source>
-            <translation>取消下載</translation>
-        </message>
-        <message>
             <source>Changelog</source>
             <translation>更新日誌</translation>
-        </message>
-        <message>
-            <source>Check</source>
-            <translation>檢查</translation>
-        </message>
-        <message>
-            <source>Check for updates</source>
-            <translation>檢查更新</translation>
-        </message>
-        <message>
-            <source>Checking for updates…</source>
-            <translation>正在檢查更新…</translation>
         </message>
         <message>
             <source>Copied</source>
@@ -80,30 +48,6 @@
             <translation>目前版本：%1</translation>
         </message>
         <message>
-            <source>Details</source>
-            <translation>詳細資料</translation>
-        </message>
-        <message>
-            <source>Download</source>
-            <translation>下載</translation>
-        </message>
-        <message>
-            <source>Download update</source>
-            <translation>下載更新</translation>
-        </message>
-        <message>
-            <source>Downloading %1 of %2 MB</source>
-            <translation>正在下載：%1 / %2 MB</translation>
-        </message>
-        <message>
-            <source>Downloading update…</source>
-            <translation>正在下載更新…</translation>
-        </message>
-        <message>
-            <source>Downloading…</source>
-            <translation>正在下載…</translation>
-        </message>
-        <message>
             <source>Downloads</source>
             <translation>下載</translation>
         </message>
@@ -128,40 +72,12 @@
             <translation>授權條款</translation>
         </message>
         <message>
-            <source>Microsoft Store</source>
-            <translation>Microsoft Store</translation>
-        </message>
-        <message>
-            <source>Open Microsoft Store</source>
-            <translation>開啟 Microsoft Store</translation>
-        </message>
-        <message>
-            <source>Preparing to restart and update…</source>
-            <translation>正在準備重新啟動並更新…</translation>
-        </message>
-        <message>
             <source>Preview</source>
             <translation>預覽版</translation>
         </message>
         <message>
-            <source>Ready to install %1</source>
-            <translation>已準備好安裝 %1</translation>
-        </message>
-        <message>
-            <source>Restart</source>
-            <translation>重新啟動</translation>
-        </message>
-        <message>
-            <source>Restart and update</source>
-            <translation>重新啟動並更新</translation>
-        </message>
-        <message>
             <source>Snow Shot logo</source>
             <translation>Snow Shot 標誌</translation>
-        </message>
-        <message>
-            <source>Software updates</source>
-            <translation>軟體更新</translation>
         </message>
         <message>
             <source>Third-party notices</source>
@@ -172,48 +88,12 @@
             <translation>無法使用</translation>
         </message>
         <message>
-            <source>Update %1 is ready. It will install after you quit and be available on your next launch</source>
-            <translation>更新 %1 已就緒。結束應用程式後將進行安裝，下次啟動時即可使用</translation>
-        </message>
-        <message>
-            <source>Update %1 will install when you quit</source>
-            <translation>更新 %1 將在結束應用程式時安裝</translation>
-        </message>
-        <message>
-            <source>Update available: %1</source>
-            <translation>發現新版本：%1</translation>
-        </message>
-        <message>
-            <source>Update download progress</source>
-            <translation>更新下載進度</translation>
-        </message>
-        <message>
-            <source>Update failed</source>
-            <translation>更新失敗</translation>
-        </message>
-        <message>
-            <source>Updates are managed by Microsoft Store</source>
-            <translation>更新由 Microsoft Store 管理</translation>
-        </message>
-        <message>
             <source>User guide</source>
             <translation>使用說明</translation>
         </message>
         <message>
-            <source>Verifying update…</source>
-            <translation>正在驗證更新…</translation>
-        </message>
-        <message>
             <source>Version</source>
             <translation>版本</translation>
-        </message>
-        <message>
-            <source>View update details</source>
-            <translation>檢視更新詳細資訊</translation>
-        </message>
-        <message>
-            <source>You are up to date</source>
-            <translation>已是最新版本</translation>
         </message>
     </context>
     <context>
@@ -231,8 +111,8 @@
             <translation>無法啟動替代應用程式</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, or updating before restarting</source>
-            <translation>請完成截圖、錄製、匯出或更新後再重新啟動</translation>
+            <source>Finish capturing, recording, or exporting before restarting</source>
+            <translation>重新啟動前，請先完成截圖、錄影或匯出</translation>
         </message>
         <message>
             <source>The replacement application did not acknowledge the restart</source>
@@ -379,12 +259,12 @@
     <context>
         <name>EditionMetadata</name>
         <message>
-            <source>Snow Shot</source>
-            <translation>Snow Shot</translation>
-        </message>
-        <message>
             <source>Snow Shot Mini</source>
             <translation>Snow Shot Mini</translation>
+        </message>
+        <message>
+            <source>Snow Shot Personal</source>
+            <translation>Snow Shot 個人版</translation>
         </message>
     </context>
     <context>
@@ -863,44 +743,20 @@
     <context>
         <name>snow_shot::app::ApplicationController</name>
         <message>
-            <source>%1 %2 is available. Open About for update options</source>
-            <translation>%1 %2 已發布。請開啟「關於」查看更新選項</translation>
-        </message>
-        <message>
-            <source>An update is ready. Open About to restart and update %1</source>
-            <translation>更新已就緒。請開啟「關於」重新啟動並更新 %1</translation>
-        </message>
-        <message>
-            <source>An update is ready. Open About to restart and update Snow Shot</source>
-            <translation>更新已準備就緒。請開啟「關於」頁面，重新啟動並更新 Snow Shot</translation>
-        </message>
-        <message>
             <source>Could not pin selected files to screen</source>
             <translation>無法將所選檔案固定到螢幕</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, recognizing text, or updating before changing storage</source>
-            <translation>請先完成截圖、錄製、匯出、文字辨識或更新，再變更儲存目錄</translation>
-        </message>
-        <message>
-            <source>Finish capturing, recording, or exporting before updating</source>
-            <translation>請先完成截圖、螢幕錄製或匯出，再進行更新</translation>
+            <source>Finish capturing, recording, exporting, or recognizing text before changing storage</source>
+            <translation>變更儲存位置前，請先完成截圖、錄影、匯出或文字辨識</translation>
         </message>
         <message>
             <source>Restart failed</source>
             <translation>重新啟動失敗</translation>
         </message>
         <message>
-            <source>Snow Shot %1 is available. Open About for update options</source>
-            <translation>Snow Shot %1 已推出。開啟「關於」查看更新選項</translation>
-        </message>
-        <message>
             <source>The selected file path is invalid</source>
             <translation>所選檔案的路徑無效</translation>
-        </message>
-        <message>
-            <source>Your settings could not be saved. Please retry before updating</source>
-            <translation>無法儲存設定。請重試儲存後再更新</translation>
         </message>
     </context>
     <context>
@@ -919,10 +775,6 @@
         <message>
             <source>Capture</source>
             <translation>擷取</translation>
-        </message>
-        <message>
-            <source>Update</source>
-            <translation>更新</translation>
         </message>
         <message>
             <source>Video export completed</source>

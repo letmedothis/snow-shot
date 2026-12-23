@@ -67,9 +67,6 @@ int main(int argc, char** argv) {
             const auto handler = QStringLiteral("crashpad_handler.exe");
             require(QFile::copy(source.dir().filePath(handler), staged.filePath(handler)),
                     "stage crash handler for representative pre-forward initialization");
-            const auto updater = snow_shot::app::edition::updaterName();
-            require(QFile::copy(source.dir().filePath(updater), staged.filePath(updater)),
-                    "stage updater for representative transaction-state check");
         }
         QFile marker(staged.filePath(snow_shot::app::edition::portableMarkerName()));
         require(marker.open(QIODevice::WriteOnly) && marker.write("data") == 4,

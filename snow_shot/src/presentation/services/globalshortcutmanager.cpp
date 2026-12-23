@@ -14,7 +14,7 @@
 #include <QSet>
 #include <QTimer>
 
-#include "snow_shot/presentation/globalactiontraits.h"
+#include "snow_shot/shortcuts/globalactiontraits.h"
 #include <algorithm>
 #include <array>
 #include <optional>

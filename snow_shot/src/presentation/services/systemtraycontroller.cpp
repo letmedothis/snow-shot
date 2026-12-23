@@ -131,7 +131,7 @@ QString normalizedClickAction(const QString& action, const char* defaultAction) 
 
 // QSystemTrayIcon only reports that some balloon was clicked. macOS uses a native
 // notification payload instead, because multiple delivered notifications coexist.
-enum class BalloonKind { None, Capture, Warning, Update, RecordingExport };
+enum class BalloonKind { None, Capture, Warning, RecordingExport };
 
 class TrayImageCache final {
   public:
@@ -419,16 +419,13 @@ class SystemTrayController::Impl {
         }
         q.setObjectName(QStringLiteral("systemTrayController"));
         trayIcon->setObjectName(QStringLiteral("snowShotSystemTrayIcon"));
-        trayIcon->setToolTip(app::edition::isMini ? app::edition::productName()
-                                                  : QStringLiteral("SnowShot"));
+        trayIcon->setToolTip(app::edition::productName());
 #ifdef Q_OS_MACOS
         notifications = std::make_unique<platform::macos::SystemNotificationService>(&q);
         using NotificationService = platform::macos::SystemNotificationService;
         QObject::connect(notifications.get(), &NotificationService::activated, &q,
                          [this](NotificationService::Action action, const QString& path) {
-                             if (action == NotificationService::Action::OpenAbout)
-                                 activateMessage(BalloonKind::Update, {});
-                             else if (action == NotificationService::Action::OpenRecording)
+                             if (action == NotificationService::Action::OpenRecording)
                                  activateMessage(BalloonKind::RecordingExport, path);
                          });
         platform::SystemNotificationDelivery delivery =
@@ -573,9 +570,7 @@ class SystemTrayController::Impl {
         if (!enabled)
             return;
 #endif
-        if (kind == BalloonKind::Update) {
-            emit q.openAboutRequested();
-        } else if (kind == BalloonKind::RecordingExport) {
+        if (kind == BalloonKind::RecordingExport) {
             const QString path = filePath;
             emit q.openRecordingFileRequested(path);
         }
@@ -598,9 +593,8 @@ class SystemTrayController::Impl {
         }
 #endif
         using Action = platform::SystemNotificationAction;
-        const Action action = kind == BalloonKind::Update            ? Action::OpenAbout
-                              : kind == BalloonKind::RecordingExport ? Action::OpenRecording
-                                                                     : Action::None;
+        const Action action =
+            kind == BalloonKind::RecordingExport ? Action::OpenRecording : Action::None;
         const auto severity =
             icon == QSystemTrayIcon::Critical  ? platform::SystemNotificationSeverity::Error
             : icon == QSystemTrayIcon::Warning ? platform::SystemNotificationSeverity::Warning
@@ -995,10 +989,6 @@ void SystemTrayController::showCaptureMessage(const QString& message, bool warni
 
 void SystemTrayController::showWarningMessage(const QString& title, const QString& message) {
     m_impl->showBalloon(title, message, QSystemTrayIcon::Warning, BalloonKind::Warning);
-}
-
-void SystemTrayController::showUpdateMessage(const QString& message) {
-    m_impl->showBalloon(tr("Update"), message, QSystemTrayIcon::Information, BalloonKind::Update);
 }
 
 void SystemTrayController::showRecordingExportMessage(const QString& path) {

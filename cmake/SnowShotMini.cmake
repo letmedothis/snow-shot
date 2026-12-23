@@ -12,7 +12,7 @@ endforeach()
 set(_snow_mini_libraries
     snow_shot_cloud_upload snow_shot_storage snow_shot_main_window_skin snow_shot_settings_catalog snow_shot_settings_search
     snow_shot_settings snow_shot_collage snow_shot_image_split snow_shot_global_mouse snow_shot_login_item
-    snow_shot_administrator snow_shot_permissions snow_shot_updates
+    snow_shot_administrator snow_shot_permissions
     snow_shot_diagnostics snow_shot_crash_bridge snow_shot_print snow_shot_airdrop snow_shot_export_scheduling)
 
 if(NOT SNOW_APPS_BUILD_SNOW_SHOT_MINI)
@@ -136,7 +136,7 @@ if(WIN32)
         "${CMAKE_CURRENT_BINARY_DIR}/generated/windows-mini-app-resource.rc" @ONLY)
     target_sources(snow_shot_mini PRIVATE
         "${CMAKE_CURRENT_BINARY_DIR}/generated/windows-mini-app-resource.rc")
-    set(SNOW_SHOT_PRODUCT_NAME "Snow Shot")
+    set(SNOW_SHOT_PRODUCT_NAME "Snow Shot Personal")
     set(SNOW_SHOT_EXECUTABLE_NAME snow_shot)
 endif()
 
@@ -144,16 +144,6 @@ function(_snow_add_mini_helpers)
     # Cargo features and build-script identity change these executables. Separate
     # output roots avoid races and accidentally staging the other edition.
     set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo-mini")
-    if(NOT APPLE)
-        snow_add_rust_executable(snow-shot-mini-updater-binary
-            PACKAGE snow-shot-updater MANIFEST_DIR "${_snow_shot_updater_manifest_dir}"
-            OUTPUT_NAME snow-shot-updater PRODUCTION_PROFILE release-size
-            FEATURES mini ${SNOW_UPDATER_CRASH_FEATURE} REPRODUCIBLE SIZE_OPTIMIZED
-            ENVIRONMENT ${_snow_shot_updater_environment})
-        if(TARGET snow_ocr_diagnostics_bridge)
-            add_dependencies(snow-shot-mini-updater-binary_build snow_ocr_diagnostics_bridge)
-        endif()
-    endif()
     if(SNOW_SHOT_ENABLE_MCP)
         snow_add_rust_executable(snow_shot_mini_mcp
             PACKAGE snow-shot-mcp MANIFEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/rust/snow-shot-mcp"
@@ -173,13 +163,9 @@ else()
 endif()
 install(TARGETS snow_shot_mini BUNDLE DESTINATION . COMPONENT SnowShotMini
     RUNTIME DESTINATION "${_mini_bindir}" COMPONENT SnowShotMini)
-foreach(_helper IN ITEMS snow-shot-mini-updater-binary snow_shot_mini_mcp)
+foreach(_helper IN ITEMS snow_shot_mini_mcp)
     if(TARGET ${_helper})
-        if(_helper STREQUAL snow_shot_mini_mcp)
             set(_name snow-shot-mini-mcp)
-        else()
-            set(_name snow-shot-mini-updater)
-        endif()
         if(WIN32)
             string(APPEND _name .exe)
         endif()
@@ -402,7 +388,7 @@ if(SNOW_SHOT_BUILD_TESTS)
             SNOW_SHOT_TEST_TRANSLATIONS_DIR="${_branding_qm_directory}")
         target_link_libraries(snow-shot-${_edition}-branding-tests PRIVATE
             snow_shot_edition_${_edition} snow_shot_settings${_suffix}
-            snow_shot_updates${_suffix} snow_shot_image_codec snow_shot_clipboard_placement Qt6::Widgets)
+            snow_shot_image_codec snow_shot_clipboard_placement Qt6::Widgets)
         if(APPLE)
             target_link_libraries(snow-shot-${_edition}-branding-tests PRIVATE
                 snow_shot_macos_clipboard "-framework AppKit")

@@ -2,7 +2,7 @@
 #define SNOW_SHOT_PRESENTATION_SETTINGS_SETTINGSBACKEND_H
 
 #include "snow_shot/clouduploadconfiguration.h"
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/apppermissionservice.h"
 #include "snow_shot/presentation/settings/settingscatalog.h"
 #include "snow_shot/storage/applicationstorage.h"

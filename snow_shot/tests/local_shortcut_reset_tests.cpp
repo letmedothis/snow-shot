@@ -4,7 +4,7 @@
 #include "snow_shot/presentation/settings/settingsregistry.h"
 #include "snow_shot/presentation/settings/settingsruntimesession.h"
 #include "snow_shot/storage/applicationstorage.h"
-#include "snow_shot/storage/cloudsyncconfiguration.h"
+#include "snow_shot/storage/settingsvalidation.h"
 #include "snow_shot/storage/configurationschema.h"
 
 #include <QApplication>
@@ -222,7 +222,7 @@ void unmappedShortcutIsInvalid(settings::BuiltInSettingsBackend& backend) {
     const auto values = shortcuts::shortcutBindingsToJson({unmapped});
     require(!backend.applyLocalShortcuts(scope, action, {unmapped}) &&
                 !storage::setLocalShortcutValuesAtomic({{key, values}}) &&
-                !storage::cloudSettingShortcutChangesValid(before, {{key, values}}) &&
+                !storage::settingsShortcutChangesValid(before, {{key, values}}) &&
                 storage::ApplicationStorage::instance().configuration().snapshot() == before,
             "settings and cloud writes must reject unmappable portable-only shortcuts");
 }
@@ -244,7 +244,7 @@ void ocrCopyRejectsSelectAll(settings::BuiltInSettingsBackend& backend) {
                         snow_shot::presentation::GlobalShortcutFailureReason::InvalidShortcut,
                 "settings reject the fixed select-current-screen key for OCR copy");
         require(!storage::ScreenshotShortcutSettings().setShortcuts(action, {binding}) &&
-                    !storage::cloudSettingShortcutChangesValid(
+                    !storage::settingsShortcutChangesValid(
                         before, {{key, shortcuts::shortcutBindingsToJson({binding})}}) &&
                     backend.localShortcuts(scope, action) == original,
                 "local writes and cloud sync reject reserved OCR copy shortcuts");

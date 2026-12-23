@@ -64,7 +64,7 @@ Require (($script:Calls[1].Arguments -join ' ') -ceq 'component add rustfmt clip
 Require (($script:Calls[2].Arguments -join ' ') -ceq "target add $rustTarget") `
     'Add the requested target to the active toolchain.'
 Require (($script:Calls[0].Arguments -join ' ') -ceq "toolchain install $ocrToolchain --profile minimal --component rustfmt,clippy --target $rustTarget") `
-    'Install the submodule-pinned OCR compiler without changing the default compiler.'
+    'Install the repository-pinned OCR compiler without changing the default compiler.'
 foreach ($call in $script:Calls | Where-Object Command -CEQ cargo) {
     Require ($call.Arguments[0] -ceq 'metadata') 'Cargo must use the active toolchain without an exact-version override.'
 }

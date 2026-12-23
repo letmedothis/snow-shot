@@ -67,12 +67,12 @@ class StorageBoundaryTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("'__data_directory' appears", result.stderr)
 
-    def test_updater_keeps_its_installation_registry_and_marker_access(self):
+    def test_removed_update_code_has_no_storage_exemption(self):
         result = self.check_sources({
             'src/update/updatetransaction.cpp':
                 'QSettings __data_directory __mini_data_directory',
         })
-        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(result.returncode, 0)
 
 
 if __name__ == '__main__':

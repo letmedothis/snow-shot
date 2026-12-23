@@ -4,7 +4,7 @@
 #include "snow_shot/presentation/settings/settingsregistry.h"
 #include "snow_shot/presentation/settings/settingssearchindex.h"
 #include "snow_shot/presentation/components/icons/snowshoticons.h"
-#include "snow_shot/presentation/globalactiontraits.h"
+#include "snow_shot/shortcuts/globalactiontraits.h"
 #include "snow_shot/storage/configurationschema.h"
 #include "snow_shot/storage/radialmenusettings.h"
 

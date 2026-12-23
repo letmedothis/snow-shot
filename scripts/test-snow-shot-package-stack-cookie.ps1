@@ -22,7 +22,7 @@ Require ($null -ne $definition) 'The Full package script must define its ARM64 i
 # A dynamically imported script block has no source path; preserve its script directory.
 $guardDefinition = $definition.Extent.Text.Replace('$PSScriptRoot', "'$($PSScriptRoot.Replace("'", "''"))'")
 . ([scriptblock]::Create($guardDefinition))
-foreach ($name in @('package-snow-shot.ps1', 'package-snow-shot-mini.ps1')) {
+foreach ($name in @('package-snow-shot.ps1')) {
     $packageAst = [Management.Automation.Language.Parser]::ParseFile(
         (Join-Path $PSScriptRoot $name), [ref]$null, [ref]$parseErrors)
     Require ($parseErrors.Count -eq 0) "The package script must parse: $name"

@@ -2,7 +2,6 @@
 #include "snow_shot/app/shelllaunchcoordinator.h"
 
 #include "snow_shot/app/shellimagelaunch.h"
-#include "snow_shot/update/relaunchintent.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -59,33 +58,21 @@ void prospectiveAdmissionAndReplayOwnDifferentStates() {
             "storage replay preserves the selection token");
     require(coordinator.retainUpdate(Coordinator::parse(batch)).replayArguments() == batch &&
                 coordinator.takeUpdate().replayArguments() == batch,
-            "updater replay preserves the selection token");
+            "deferred replay preserves the selection token");
     require(!Coordinator::parse({batch.first(), QStringLiteral("../file")}).valid,
             "batch IDs must be GUIDs");
     const QString first = QDir::temp().filePath(QStringLiteral("first.png"));
     const QString second = QDir::temp().filePath(QStringLiteral("second.md"));
     const auto firstRequest = files({first});
     const auto secondRequest = files({second}, true);
-    const auto fitsTwo = [](const Coordinator::Intent& intent) { return intent.paths.size() <= 2; };
-    require(coordinator.acceptsUpdate(firstRequest, true, fitsTwo) &&
-                coordinator.acceptsUpdate(firstRequest, true, fitsTwo),
-            "repeated transport inspection does not reserve or duplicate launch intent");
     static_cast<void>(coordinator.retainUpdate(firstRequest));
-    require(coordinator.acceptsUpdate(secondRequest, true, fitsTwo),
-            "prospective admission includes previously accepted update paths");
     const auto transfer = coordinator.retainUpdate(secondRequest);
-    require(transfer.paths == QStringList{first, second} && transfer.foreground &&
-                !coordinator.acceptsUpdate(firstRequest, true, fitsTwo),
-            "cumulative capacity rejects only new intent while retaining the accepted batch");
-    const auto invalid = Coordinator::parse({QStringLiteral("--edit-with-snow-shot")});
-    require(coordinator.acceptsUpdate(invalid, true, fitsTwo) &&
-                !coordinator.acceptsUpdate(invalid, false, fitsTwo),
-            "malformed requests reach validation feedback until terminal transfer closes input");
 
     coordinator.retainStorage(files({second}));
     const auto rollback = coordinator.takeUpdate();
-    require(rollback.paths == transfer.paths && rollback.foreground,
-            "failed updater handoff transfers every accepted file and foreground intent to replay");
+    require(transfer.paths == QStringList{first, second} && rollback.paths == transfer.paths &&
+                rollback.foreground,
+            "cancelled OS handoff transfers every accepted file and foreground intent to replay");
     const auto empty = coordinator.takeUpdate();
     require(empty.paths.isEmpty() && !empty.foreground,
             "rollback can consume an update batch only once");
@@ -132,29 +119,9 @@ void classicActionsSurviveDeferredReplay() {
     static_cast<void>(coordinator.retainUpdate(second));
     require(coordinator.retainUpdate(first).replayArguments() == ordered &&
                 coordinator.takeUpdate().replayArguments() == ordered,
-            "updater replay preserves classic action IDs and operands exactly");
+            "deferred replay preserves classic action IDs and operands exactly");
 }
 
-void cumulativeAdmissionUsesSerializedTransferBudget() {
-    Coordinator coordinator;
-    const QString prefix = QDir::temp().filePath(QString());
-    const auto longRequest =
-        files({prefix + QString(9000, QChar(0x56fe)) + QStringLiteral(".png")});
-    const auto serializedFits = [](const Coordinator::Intent& intent) {
-        auto arguments = intent.replayArguments();
-        arguments.append(QStringLiteral("--skip-startup-update"));
-        return snow_shot::update::relaunchIntentFits(arguments, QStringLiteral("snow-shot.exe"));
-    };
-    require(!coordinator.acceptsUpdate(longRequest, true, serializedFits),
-            "UTF-8 transfer bytes can exceed capacity before Windows command units do");
-    const auto partial = files({prefix + QString(5000, u'a') + QStringLiteral(".png")});
-    require(coordinator.acceptsUpdate(partial, true, serializedFits), "one large path fits");
-    for (int index = 0; index < 4; ++index)
-        static_cast<void>(coordinator.retainUpdate(partial));
-    require(!coordinator.acceptsUpdate(partial, true, serializedFits) &&
-                coordinator.takeUpdate().paths.size() == 4,
-            "admission counts the complete escaped cumulative transfer without dropping repeats");
-}
 
 void firstFileCompletionFollowsPresentationOwnership() {
     int completions = 0;
@@ -180,7 +147,6 @@ int main(int argc, char** argv) {
     classificationPreservesLaunchPolicy();
     prospectiveAdmissionAndReplayOwnDifferentStates();
     classicActionsSurviveDeferredReplay();
-    cumulativeAdmissionUsesSerializedTransferBudget();
     firstFileCompletionFollowsPresentationOwnership();
     return EXIT_SUCCESS;
 }

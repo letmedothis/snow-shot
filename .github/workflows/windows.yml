@@ -32,8 +32,19 @@ jobs:
 
       - uses: actions/checkout@v5
         with:
-          submodules: recursive
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Determine personal version and check package settings
+        run: |
+          python scripts/personal_version.py
+          if ($LASTEXITCODE) { throw 'Version calculation failed' }
+          python scripts/test_personal_release.py
+          if ($LASTEXITCODE) { throw 'Personal release checks failed' }
+          python snow_shot/scripts/generate_mcp_capabilities.py --check
+          if ($LASTEXITCODE) { throw 'Stale MCP capabilities' }
+          ./scripts/test-snow-shot-package-dependencies.ps1
+          ./scripts/test-snow-shot-ocr-runtime-report.ps1
 
       - name: Prepare Windows tools
         run: |
@@ -51,6 +62,10 @@ jobs:
           }
           if ($LASTEXITCODE) { throw 'NSIS installation failed' }
           python snow_shot/scripts/translation_catalogs.py check --catalog-dir snow_shot/i18n
+
+      - name: Check MCP contracts
+        run: |
+          cargo test --locked --manifest-path snow_shot/rust/snow-shot-mcp/Cargo.toml -- domain_schemas::
 
       - name: Restore vcpkg
         id: vcpkg-cache
@@ -91,6 +106,10 @@ jobs:
           . ./scripts/snow-build-environment.ps1
           $preset = 'snow-shot-msvc-fast'
           $null = Set-SnowBuildEnvironment -Preset $preset
+          . ./scripts/snow-ocr-toolchain.ps1
+          $ocr = Get-SnowOcrToolchain
+          cargo "+$ocr" test --locked --manifest-path snow-crates/Cargo.toml -p snow-ocr-process -- startup_modes_accept_only_the_documented_shapes
+          if ($LASTEXITCODE) { throw 'OCR startup validation failed' }
           $build = Join-Path $PWD "build/$preset"
           $configure = @(Get-SnowConfigureArguments -Preset $preset -BuildDirectory $build)
           cmake @configure '-DSNOW_APPS_BUILD_TESTS:BOOL=ON' '-DSNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=OFF'
@@ -100,21 +119,30 @@ jobs:
           python snow_shot/scripts/translation_catalogs.py check --catalog-dir snow_shot/i18n
           if ($LASTEXITCODE) { throw 'Incomplete translations' }
           $tests = @(
-            'snow-shot-settings-catalog-tests', 'snow-shot-startup-update-tests',
+            'snow-shot-settings-catalog-tests', 'snow-shot-startup-probe-tests',
+            'snow-shot-deferred-startup-tests', 'snow-shot-shell-launch-coordinator-tests',
+            'snow-shot-application-coordination-tests', 'snow-shot-configuration-schema-tests',
+            'snow-shot-theme-primary-color-tests', 'snow-shot-local-shortcut-reset-tests',
+            'snow-shot-global-shortcut-manager-tests',
             'snow-shot-api-client-tests', 'snow-shot-free-translation-tests',
             'snow-shot-translation-service-tests', 'snow-shot-custom-ai-models-tests',
             'snow-shot-custom-server-settings-tests'
           )
-          $targets = $tests + @('snow-shot-recognition-session-controller-tests', 'snow-shot-about-page-tests')
+          $targets = $tests + @('snow-shot-recognition-session-controller-tests', 'snow-shot-about-page-tests', 'snow-shot-mcp-document-tests', 'snow-shot-system-tray-controller-tests')
           cmake --build $build --config Release --parallel 4 --target @targets
           if ($LASTEXITCODE) { throw 'Test build failed' }
           $tests += 'snow-shot-recognition-model-session-tests', 'snow-shot-document-session-tests'
-          $tests += 'snow-shot-about-website-links-tests'
+          $tests += 'snow-shot-about-website-links-tests', 'snow-shot-mcp-application-tests'
+          $tests += 'snow-shot-storage-boundary-check', 'snow-shot-storage-boundary-policy-tests'
+          $tests += 'snow-shot-tray-click-action-tests'
           $filter = '^(' + ($tests -join '|') + ')$'
           ctest --test-dir $build -C Release -R $filter --no-tests=error --output-on-failure
 
       - name: Package Windows x64
-        run: ./scripts/package-snow-shot.ps1 -FullOnly -Parallelism 4
+        run: ./scripts/package-snow-shot.ps1 -Parallelism 4
+
+      - name: Verify per-user installation and uninstall
+        run: ./scripts/test-personal-installer.ps1
 
       - uses: actions/upload-artifact@v4
         with:

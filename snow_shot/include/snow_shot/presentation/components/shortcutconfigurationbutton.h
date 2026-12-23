@@ -2,7 +2,7 @@
 #define SNOW_SHOT_PRESENTATION_COMPONENTS_SHORTCUTCONFIGURATIONBUTTON_H
 
 #include "icon_core.h"
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/styles/themecolorscheme.h"
 #include "widgets/button.h"
 

@@ -6,15 +6,10 @@ param(
     [string]$OcrRuntimeArchive,
     [ValidateRange(1, 256)][int]$Parallelism = 4,
     [switch]$SkipBuild,
-    [switch]$FullOnly,
-    [ValidateSet('standalone', 'store')][string]$DistributionChannel = 'standalone',
-    [switch]$StageOnly,
     [switch]$PrepareOcrRuntimeOnly
 )
 
 $ErrorActionPreference = "Stop"
-$store = $DistributionChannel -eq 'store'
-if ($store -and $Architecture -ne 'x64') { throw 'The Snow Shot Store channel supports x64 only.' }
 if ($PrepareOcrRuntimeOnly) {
     & (Join-Path $PSScriptRoot 'prepare-snow-shot-ocr-runtime.ps1') -Architecture $Architecture -BuildDirectory $BuildDirectory -Parallelism $Parallelism -SkipBuild:$SkipBuild
     return
@@ -22,12 +17,10 @@ if ($PrepareOcrRuntimeOnly) {
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 . (Join-Path $PSScriptRoot "snow-build-environment.ps1")
 $windowsTarget = Get-SnowWindowsTarget -Architecture $Architecture
-if ($store -and -not $StageOnly) { throw 'Use package-snow-shot-msix.ps1 to package the Store channel.' }
-$releasePreset = if ($store) { $windowsTarget.StorePreset } else { $windowsTarget.ReleasePreset }
+$releasePreset = $windowsTarget.ReleasePreset
 if (-not $BuildDirectory) { $BuildDirectory = "build\$releasePreset" }
 if (-not $InstallDirectory) {
-    $InstallDirectory = if ($store) { "artifacts\msix\$Architecture\install" }
-        elseif ($Architecture -eq 'x64') { 'artifacts\snow-shot' } else { 'artifacts\windows-arm64\snow-shot' }
+    $InstallDirectory = if ($Architecture -eq 'x64') { 'artifacts\snow-shot' } else { 'artifacts\windows-arm64\snow-shot' }
 }
 $buildEnvironment = Set-SnowBuildEnvironment -Preset $releasePreset
 $script:DumpbinPath = (Get-Command dumpbin.exe -ErrorAction Stop).Source
@@ -39,7 +32,6 @@ Write-Host "MSVC toolset: $($buildEnvironment.MsvcToolset)"
 Write-Host "PE dependency inspector: $script:DumpbinPath"
 . (Join-Path $PSScriptRoot 'snow-shot-ocr-release-runtime.ps1')
 . (Join-Path $PSScriptRoot 'snow-shot-ocr-native-validation.ps1')
-. (Join-Path $PSScriptRoot 'snow-shot-nsis-payload.ps1')
 . (Join-Path $PSScriptRoot 'snow-shot-codec-profile.ps1')
 $nativeTarget = $windowsTarget.HostArchitecture -ceq $Architecture
 $nativeProbesPassed = $false
@@ -54,64 +46,11 @@ function New-SnowNativeValidation {
 
 function Assert-SnowNativeStartup {
     param([Parameter(Mandatory)][string]$Stage, [Parameter(Mandatory)][string]$Executable,
-        [Parameter(Mandatory)][string]$Updater, [Parameter(Mandatory)][string]$Version)
+        [Parameter(Mandatory)][string]$Version)
     if (-not $nativeTarget) { return }
-    if ($store) {
-        $probeDistribution = {
-            param([string]$LocalAppData)
-            $start = [Diagnostics.ProcessStartInfo]::new((Join-Path $Stage "bin/$Executable.exe"))
-            $start.ArgumentList.Add('--distribution-probe')
-            $start.UseShellExecute = $false
-            $start.CreateNoWindow = $true
-            $start.RedirectStandardOutput = $true
-            if ($PSBoundParameters.ContainsKey('LocalAppData')) {
-                $start.Environment['LOCALAPPDATA'] = $LocalAppData
-            }
-            $process = [Diagnostics.Process]::new()
-            $process.StartInfo = $start
-            try {
-                $null = $process.Start()
-                $output = $process.StandardOutput.ReadToEndAsync()
-                if (-not $process.WaitForExit(30000)) { $process.Kill(); throw 'Store distribution probe timed out.' }
-                $identity = $output.GetAwaiter().GetResult() | ConvertFrom-Json
-                if ($process.ExitCode -ne 0 -or $identity.compiledStore -ne $true -or
-                    $identity.managedByStore -ne $true -or $identity.channel -cne 'store') {
-                    throw 'The staged executable was not compiled for the Store distribution channel.'
-                }
-                return $identity
-            } finally { $process.Dispose() }
-        }
-        $identity = & $probeDistribution
-        $family = 'SnowApps.SnowShot_3pp9w6ncw7bs0'
-        $localState = (Join-Path $env:LOCALAPPDATA "Packages/$family/LocalState").Replace('\', '/')
-        if ($identity.packageFamily -cne $family -or
-            $identity.crashCaptureDirectory.Replace('\', '/') -ine "$localState/logs/crashes" -or
-            @($identity.diagnosticDirectories).Count -lt 1 -or
-            $identity.diagnosticDirectories[0].Replace('\', '/') -ine "$localState/logs" -or
-            @($identity.diagnosticDirectories | Where-Object {
-                $_.Replace('\', '/') -notlike "*/$family/*"
-            }).Count -ne 0) {
-            throw 'Store diagnostics must use the stable package family rather than standalone paths.'
-        }
-        foreach ($unavailableRoot in @('', 'snow-shot-relative-data')) {
-            $unavailable = & $probeDistribution -LocalAppData $unavailableRoot
-            if ($unavailable.crashCaptureDirectory -ne '' -or
-                @($unavailable.diagnosticDirectories).Count -ne 0) {
-                throw 'Store diagnostics must fail closed when package-owned storage is unavailable.'
-            }
-        }
-    }
     $probes = @(
-        @{ File = (Join-Path $Stage "bin/$Executable.exe"); Arguments = @('--update-probe', $Version) },
-        @{ File = (Join-Path $Stage "bin/$Updater.exe"); Arguments = @('--transaction-state', '--target', "`"$Stage`"") }
+        @{ File = (Join-Path $Stage "bin/$Executable.exe"); Arguments = @('--startup-probe', $Version) }
     )
-    if ($store) {
-        $probes = @($probes[0], @{
-            File = (Join-Path $Stage "bin/$Executable.exe")
-            Arguments = @('--administrator-helper')
-            ExpectedExitCode = 2
-        })
-    }
     foreach ($probe in $probes) {
         $process = Start-Process -FilePath $probe.File -ArgumentList $probe.Arguments -PassThru -WindowStyle Hidden
         try {
@@ -122,7 +61,7 @@ function Assert-SnowNativeStartup {
     }
 }
 
-if (-not $store -and -not $StageOnly) {
+& {
     $nsisCommand = Get-Command makensis -ErrorAction SilentlyContinue
     if (-not $nsisCommand) {
         $nsisCandidates = @(
@@ -392,8 +331,7 @@ function Assert-SnowShotStaticDependencies {
 
 $buildDirectory = Resolve-RepoPath $BuildDirectory
 $installDirectory = Resolve-RepoPath $InstallDirectory
-$artifactRoot = Resolve-RepoPath $(if ($store) { "artifacts\msix\$Architecture" }
-    elseif ($Architecture -eq 'x64') { 'artifacts' } else { 'artifacts\windows-arm64' })
+$artifactRoot = Resolve-RepoPath $(if ($Architecture -eq 'x64') { 'artifacts' } else { 'artifacts\windows-arm64' })
 $artifactPrefix = $artifactRoot + [System.IO.Path]::DirectorySeparatorChar
 if (-not $installDirectory.StartsWith($artifactPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
     throw "InstallDirectory must be a child of $artifactRoot"
@@ -437,7 +375,7 @@ if ($OcrRuntimeArchive) {
 if (-not $SkipBuild) {
     $configureArguments = @(Get-SnowConfigureArguments -Preset $releasePreset `
         -BuildDirectory $buildDirectory)
-    if ($FullOnly) { $configureArguments += '-DSNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=OFF' }
+    $configureArguments += '-DSNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=OFF'
     $configureArguments += "-DSNOW_SHOT_OCR_ASSET_MANIFEST=$($ocrAssetManifestPath.Replace('\', '/'))"
     & cmake @configureArguments
     if ($LASTEXITCODE -ne 0) {
@@ -455,16 +393,16 @@ $requiredCacheEntries = @(
     "SNOW_APPS_ENABLE_RELEASE_SIZE_OPTIMIZATION:BOOL=ON",
     "SNOW_APPS_RELEASE_STATIC:BOOL=ON",
     "SNOW_APPS_QT_STATIC:BOOL=ON",
-    "SNOW_APPS_PACKAGE_SNOW_SHOT:BOOL=$(if ($store) { 'OFF' } else { 'ON' })",
-    "SNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=$(if ($store -or $FullOnly) { 'OFF' } else { 'ON' })",
+    "SNOW_APPS_PACKAGE_SNOW_SHOT:BOOL=ON",
+    "SNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=OFF",
     "SNOW_SHOT_IMAGE_CODEC_BACKEND_STATIC:INTERNAL=ON",
     "QT_FEATURE_static:INTERNAL=ON",
     "QT_FEATURE_timezone:INTERNAL=ON",
     "QT_FEATURE_timezone_locale:INTERNAL=OFF"
 )
 $cache = Get-Content -LiteralPath $cachePath
-if ($cache -notcontains "SNOW_SHOT_DISTRIBUTION_CHANNEL:STRING=$DistributionChannel" -and
-    ($store -or $cache -cmatch '^SNOW_SHOT_DISTRIBUTION_CHANNEL:STRING=')) {
+if ($cache -notcontains "SNOW_SHOT_DISTRIBUTION_CHANNEL:STRING=standalone" -and
+    ($cache -cmatch '^SNOW_SHOT_DISTRIBUTION_CHANNEL:STRING=')) {
     throw 'The configured distribution channel differs from the packaging target.'
 }
 if (-not ($cache -cmatch "^SNOW_WINDOWS_ARCHITECTURE:(?:STRING|INTERNAL)=$Architecture$") -or
@@ -482,33 +420,18 @@ foreach ($entry in $requiredCacheEntries) {
 }
 
 if (-not $SkipBuild) {
-    [string[]]$releaseTargets = if ($store -or $FullOnly) { @('snow_shot') } else { @('snow_shot', 'snow_shot_mini') }
+    [string[]]$releaseTargets = @('snow_shot')
     & cmake --build $buildDirectory --config Release --target @releaseTargets --parallel $Parallelism
     if ($LASTEXITCODE -ne 0) {
         throw "Snow Shot release build failed."
     }
 }
 
-$updaterSizeReporter = Join-Path $PSScriptRoot 'report-snow-shot-updater-size.ps1'
-$updaterBuildExecutable = Join-Path $buildDirectory 'snow_shot\Release\snow-shot-updater.exe'
-$updaterCargoProfileDirectory =
-    Join-Path $buildDirectory "cargo\$($windowsTarget.RustTarget)\release-size"
-$updaterSizeEvidence = Join-Path $buildDirectory 'release-evidence\snow-shot-updater-size.json'
-if (-not $store) {
-    & $updaterSizeReporter -Architecture $Architecture -Executable $updaterBuildExecutable `
-        -CargoProfileDirectory $updaterCargoProfileDirectory -Output $updaterSizeEvidence
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Snow Shot updater size reporting failed.'
-    }
-}
-
 $thirdPartyLicenseCollector = Join-Path $PSScriptRoot "collect-third-party-licenses.ps1"
 $thirdPartyLicenseDirectory = Join-Path $buildDirectory "snow_shot\third-party-licenses\third-party"
 $ocrCargoManifest = Join-Path $repoRoot "snow-crates\crates\snow-ocr-process\Cargo.toml"
-$updaterCargoManifest = Join-Path $repoRoot "snow_shot\rust\snow-shot-updater\Cargo.toml"
 $licenseManifests = @((Join-Path $repoRoot "snow_rust_ffi\Cargo.toml"), $ocrCargoManifest,
     (Join-Path $repoRoot "snow_shot\rust\snow-shot-mcp\Cargo.toml"))
-if (-not $store) { $licenseManifests += $updaterCargoManifest }
 & $thirdPartyLicenseCollector `
     -Destination $thirdPartyLicenseDirectory `
     -AllowedRoot $buildDirectory `
@@ -543,11 +466,11 @@ if (-not (Test-Path -LiteralPath $mainExecutable)) {
 $versionInfo = (Get-Item -LiteralPath $mainExecutable).VersionInfo
 $expectedBinaryMetadata = @{
     CompanyName = "Snow Apps"
-    FileDescription = "Snow Shot screenshot utility"
+    FileDescription = "Snow Shot Personal screenshot utility"
     InternalName = "snow_shot"
     LegalCopyright = "Copyright (C) 2025-2026 mg-chao"
     OriginalFilename = "snow_shot.exe"
-    ProductName = "Snow Shot"
+    ProductName = "Snow Shot Personal"
 }
 foreach ($property in $expectedBinaryMetadata.Keys) {
     if ($versionInfo.$property -ne $expectedBinaryMetadata[$property]) {
@@ -559,35 +482,12 @@ $mcpExecutable = Join-Path $installDirectory 'bin\snow-shot-mcp.exe'
 if (-not (Test-Path -LiteralPath $mcpExecutable -PathType Leaf)) {
     throw "The staged Rust MCP bridge was not found: $mcpExecutable"
 }
-$updaterExecutable = Join-Path $installDirectory 'bin\snow-shot-updater.exe'
-if (-not $store) {
-    if (-not (Test-Path -LiteralPath $updaterExecutable -PathType Leaf)) {
-        throw "The staged Rust updater was not found: $updaterExecutable"
-    }
-    $updaterVersionInfo = (Get-Item -LiteralPath $updaterExecutable).VersionInfo
-    $expectedUpdaterMetadata = @{
-        CompanyName = 'Snow Apps'
-        FileDescription = 'Snow Shot update service'
-        InternalName = 'snow-shot-updater'
-        LegalCopyright = 'Copyright (C) 2025-2026 mg-chao'
-        OriginalFilename = 'snow-shot-updater.exe'
-        ProductName = 'Snow Shot'
-        ProductVersion = $versionInfo.ProductVersion
-    }
-    foreach ($property in $expectedUpdaterMetadata.Keys) {
-        if ($updaterVersionInfo.$property -ne $expectedUpdaterMetadata[$property]) {
-            throw "Snow Shot updater metadata '$property' is '$($updaterVersionInfo.$property)'; expected '$($expectedUpdaterMetadata[$property])'."
-        }
-    }
-}
-
 $requiredStageFiles = @(
     "bin\snow_shot.exe",
     "bin\crashpad_handler.exe",
     "bin\snow-ocr-process.exe",
     "share\snow-shot\licenses\LICENSES.txt"
 )
-if ($store) { $requiredStageFiles += 'bin\SnowShotExplorerCommand.dll' }
 $missingStageFiles = @($requiredStageFiles | Where-Object {
     -not (Test-Path -LiteralPath (Join-Path $installDirectory $_) -PathType Leaf)
 })
@@ -617,16 +517,14 @@ if (Test-Path -LiteralPath $stagedQtPluginDirectory -PathType Container) {
 }
 
 $stagedExecutables = @(Get-ChildItem -LiteralPath $installDirectory -Recurse -File -Filter "*.exe")
-$expectedExecutables = @("snow_shot.exe", "snow-ocr-process.exe", "crashpad_handler.exe", "snow-shot-updater.exe", "snow-shot-mcp.exe")
-if ($store) { $expectedExecutables = @($expectedExecutables | Where-Object { $_ -ne 'snow-shot-updater.exe' }) }
+$expectedExecutables = @("snow_shot.exe", "snow-ocr-process.exe", "crashpad_handler.exe", "snow-shot-mcp.exe")
 $unexpectedExecutables = @($stagedExecutables | Where-Object { $_.Name -notin $expectedExecutables })
 if ($unexpectedExecutables.Count -gt 0) {
     throw "Release staging contains unexpected executables: $($unexpectedExecutables.FullName -join ', ')"
 }
 
 $testArtifacts = @(Get-ChildItem -LiteralPath $installDirectory -Recurse -File |
-    Where-Object { $_.Name -match "(?i)(test|benchmark)" -and
-        (-not $store -or $_.Extension.ToLowerInvariant() -in @('.exe', '.dll')) })
+    Where-Object { $_.Name -match "(?i)(test|benchmark)" })
 if ($testArtifacts.Count -gt 0) {
     throw "Release staging contains test or benchmark artifacts: $($testArtifacts.FullName -join ', ')"
 }
@@ -641,17 +539,12 @@ $stagedBinaries = @(Get-ChildItem -LiteralPath $installDirectory -Recurse -File 
     Where-Object { $_.Extension.ToLowerInvariant() -in @(".dll", ".exe") })
 $expectedBinaryPaths = @(
     "bin\snow_shot.exe",
-    "bin\snow-shot-updater.exe",
     "bin\snow-shot-mcp.exe",
     "bin\crashpad_handler.exe",
     "bin\snow-ocr-process.exe"
 )
-if ($store) {
-    $expectedBinaryPaths = @($expectedBinaryPaths | Where-Object { $_ -ne 'bin\snow-shot-updater.exe' })
-    $expectedBinaryPaths += 'bin\SnowShotExplorerCommand.dll'
-}
 $unexpectedBinaries = @($stagedBinaries | Where-Object {
-    $relativePath = [System.IO.Path]::GetRelativePath($installDirectory, $_.FullName)
+    $relativePath = [System.IO.Path]::GetRelativePath($installDirectory, $_.FullName).Replace('/', '\')
     $relativePath -notin $expectedBinaryPaths
 })
 if ($unexpectedBinaries.Count -gt 0) {
@@ -732,11 +625,9 @@ $allowedSystemImports = @(
 )
 $allowedLocalImports = @{
     "snow_shot.exe" = @()
-    "snow-shot-updater.exe" = @()
     "snow-shot-mcp.exe" = @()
     "crashpad_handler.exe" = @()
     "snow-ocr-process.exe" = @()
-    "snowshotexplorercommand.dll" = @()
 }
 foreach ($binary in $stagedBinaries) {
     Assert-SnowPeArchitecture -Path $binary.FullName -Architecture $Architecture
@@ -788,7 +679,6 @@ Write-Output "PE dependency audit: $($stagedBinaries.Count) binaries checked"
 $symbolOptions = @{
     Architecture = $Architecture
     OcrAssetManifest = $ocrAssetManifestPath
-    UpdaterProfileDirectory = $updaterCargoProfileDirectory
 }
 & (Join-Path $PSScriptRoot "collect-snow-shot-symbols.ps1") -BuildDirectory $buildDirectory -InstallDirectory $installDirectory @symbolOptions
 
@@ -848,45 +738,10 @@ if ($linkedForbiddenFfmpegSymbols.Count -gt 0) {
 }
 Write-Output "FFmpeg link-map audit: $($linkedFfmpegRegistrations.Count) registrations and no disabled providers"
 
-if (-not $store) {
-    $cpackConfig = Join-Path $buildDirectory "CPackConfig.cmake"
-    if (-not (Test-Path -LiteralPath $cpackConfig)) {
-        throw "CPack configuration was not generated: $cpackConfig"
-    }
-
-    $cpackConfiguration = Get-Content -LiteralPath $cpackConfig -Raw
-    $requiredCpackSettings = @{
-        CPACK_CREATE_DESKTOP_LINKS = "snow_shot"
-        CPACK_PACKAGE_EXECUTABLES = "snow_shot;Snow Shot"
-        CPACK_PACKAGE_HOMEPAGE_URL = "https://github.com/letmedothis/snow-shot"
-        CPACK_PACKAGE_INSTALL_DIRECTORY = "SnowShot"
-        CPACK_PACKAGE_INSTALL_REGISTRY_KEY = "SnowShot"
-        CPACK_NSIS_INSTALLED_ICON_NAME = "bin\\snow_shot.exe"
-    }
-    foreach ($setting in $requiredCpackSettings.Keys) {
-        $escapedSetting = [regex]::Escape($setting)
-        $escapedValue = [regex]::Escape($requiredCpackSettings[$setting])
-        $settingPresent = if ($setting -eq "CPACK_NSIS_INSTALLED_ICON_NAME") {
-            $cpackConfiguration -match 'set\(CPACK_NSIS_INSTALLED_ICON_NAME "bin\\+snow_shot\.exe"\)'
-        }
-        else {
-            $cpackConfiguration -match "set\($escapedSetting `"$escapedValue`"\)"
-        }
-        if (-not $settingPresent) {
-            throw "CPack configuration is missing '$setting=$($requiredCpackSettings[$setting])'."
-        }
-    }
-    if ($cpackConfiguration -notmatch 'set\(CPACK_PACKAGE_VERSION "([^"]+)"\)') {
-        throw "CPack configuration does not declare the Snow Shot package version."
-    }
-    $packageVersion = $Matches[1]
-    $packageVersionNumeric = ($packageVersion -split "-", 2)[0]
-} else {
-    $packageVersion = $versionInfo.ProductVersion
-    $packageVersionNumeric = $packageVersion
-    if ($packageVersion -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
-        throw 'Store packages require a stable numeric application version.'
-    }
+$packageVersion = if ($env:SNOW_SHOT_BUILD_VERSION) { $env:SNOW_SHOT_BUILD_VERSION } else { $versionInfo.ProductVersion }
+$packageVersionNumeric = $packageVersion
+if ($packageVersion -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+    throw 'Personal packages require a stable numeric application version.'
 }
 if ($versionInfo.FileVersion -ne "$packageVersionNumeric.0" -or
     $versionInfo.ProductVersion -ne $packageVersion) {
@@ -900,7 +755,7 @@ $ocrDefaultModelType = "small"
 $ocrDefaultModelId = "ppocrv6-small-463ea9f"
 $ocrRuntimeFileName = "snow-ocr-process-$ocrRuntimeVersion-$ocrPlatform.exe"
 $ocrRuntimeArchiveName = "snow-ocr-runtime-$ocrRuntimeVersion-$ocrPlatform.zip"
-$ocrRuntimeUrl = "https://www.modelscope.cn/models/mgchao/SnowShotOCR/resolve/master/runtime/$ocrRuntimeVersion/$ocrPlatform/$ocrRuntimeArchiveName"
+$ocrRuntimeUrl = $pinnedRuntime.archive.url
 $ocrModels = $trustedOcrAssets.models
 
 function Get-ReleaseFileDescriptor {
@@ -1041,7 +896,7 @@ $runtimeWork = Join-Path $artifactRoot "snow-ocr-runtime-$ocrRuntimeVersion"
 Reset-ReleaseDirectory -Path $runtimeWork
 $runtimeArchivePath = Join-Path $buildDirectory $ocrRuntimeArchiveName
 if ($pinnedRuntime.platform -cne $ocrPlatform -or
-    $pinnedRuntime.archive.url -cne $ocrRuntimeUrl -or $pinnedRuntime.archive.name -cne $ocrRuntimeArchiveName) {
+    $pinnedRuntime.archive.name -cne $ocrRuntimeArchiveName) {
     throw 'The release OCR runtime identity differs from the checked-in manifest.'
 }
 if ($OcrRuntimeArchive) {
@@ -1171,7 +1026,7 @@ New-Item -ItemType Directory -Path $paragraphModelCache -Force | Out-Null
 foreach ($file in $paragraphModel.files) {
     $path = Join-Path $paragraphModelCache $file.name
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-        Invoke-WebRequest -Uri $file.url -OutFile $path -Headers @{ Referer = 'https://www.modelscope.cn/' }
+        Invoke-WebRequest -Uri $file.url -OutFile $path
     }
     Assert-ReleaseFile -Path $path -Bytes $file.size -Sha256 $file.sha256
 }
@@ -1283,11 +1138,9 @@ if (-not $OcrRuntimeArchive) {
 }
 
 $variantStages = [ordered]@{
-    online = Join-Path $artifactRoot "snow-shot-$packageVersion-online-stage"
     offline = Join-Path $artifactRoot "snow-shot-$packageVersion-offline-stage"
     portable = Join-Path $artifactRoot "snow-shot-$packageVersion-portable-stage"
 }
-if ($store) { $variantStages = [ordered]@{ offline = Join-Path $artifactRoot "snow-shot-$packageVersion-store-stage" } }
 $defaultOcrModel = @($ocrModels | Where-Object { $_.Type -eq $ocrDefaultModelType })[0]
 $defaultModelCache = Join-Path $artifactRoot "ocr-models-$($defaultOcrModel.Id)"
 foreach ($variant in $variantStages.Keys) {
@@ -1298,60 +1151,32 @@ foreach ($variant in $variantStages.Keys) {
     $assetRoot = Join-Path $stage "bin\assets\ocr"
     Reset-ReleaseDirectory -Path $assetRoot
     Copy-Item -LiteralPath $assetManifestSource -Destination (Join-Path $assetRoot "asset-manifest.json")
-    if ($variant -in @("offline", "portable")) {
-        $paragraphDestination = Join-Path $assetRoot "models\$($paragraphModel.id)"
-        New-Item -ItemType Directory -Path $paragraphDestination -Force | Out-Null
-        foreach ($file in $paragraphModel.files) {
-            Copy-Item -LiteralPath (Join-Path $paragraphModelCache $file.name) -Destination $paragraphDestination
-        }
-        [ordered]@{ schema = 1; component = $paragraphModel.id } |
-            ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $paragraphDestination '.complete.json') -Encoding utf8
-
-        $runtimeDestination = Join-Path $assetRoot "runtimes\$ocrRuntimeVersion\$ocrPlatform"
-        $modelDestination = Join-Path $assetRoot "models\$ocrDefaultModelId"
-        New-Item -ItemType Directory -Path $runtimeDestination, $modelDestination -Force | Out-Null
-        Copy-Item -Path (Join-Path $runtimeWork "*") -Destination $runtimeDestination -Force
-        foreach ($file in $defaultOcrModel.Files) {
-            Copy-Item -LiteralPath (Join-Path $defaultModelCache $file.Name) -Destination $modelDestination
-        }
-        [ordered]@{ schema = 1; component = $ocrRuntimeVersion } |
-            ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $runtimeDestination ".complete.json") -Encoding utf8
-        [ordered]@{ schema = 1; component = $ocrDefaultModelId } |
-            ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $modelDestination ".complete.json") -Encoding utf8
+    $paragraphDestination = Join-Path $assetRoot "models\$($paragraphModel.id)"
+    New-Item -ItemType Directory -Path $paragraphDestination -Force | Out-Null
+    foreach ($file in $paragraphModel.files) {
+        Copy-Item -LiteralPath (Join-Path $paragraphModelCache $file.name) -Destination $paragraphDestination
     }
+    [ordered]@{ schema = 1; component = $paragraphModel.id } |
+        ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $paragraphDestination '.complete.json') -Encoding utf8
+
+    $runtimeDestination = Join-Path $assetRoot "runtimes\$ocrRuntimeVersion\$ocrPlatform"
+    $modelDestination = Join-Path $assetRoot "models\$ocrDefaultModelId"
+    New-Item -ItemType Directory -Path $runtimeDestination, $modelDestination -Force | Out-Null
+    Copy-Item -Path (Join-Path $runtimeWork "*") -Destination $runtimeDestination -Force
+    foreach ($file in $defaultOcrModel.Files) {
+        Copy-Item -LiteralPath (Join-Path $defaultModelCache $file.Name) -Destination $modelDestination
+    }
+    [ordered]@{ schema = 1; component = $ocrRuntimeVersion } |
+        ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $runtimeDestination ".complete.json") -Encoding utf8
+    [ordered]@{ schema = 1; component = $ocrDefaultModelId } |
+        ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $modelDestination ".complete.json") -Encoding utf8
     if ($variant -eq "portable") {
         "portable" | Set-Content -LiteralPath (Join-Path $stage "bin\__data_directory") `
             -Encoding ascii -NoNewline
     }
     Assert-SnowArm64StackCookieSafety -Path $stage -BuildDirectory $buildDirectory -Architecture $Architecture
-    if ($store) { continue }
-    $owned = @(Get-ReleaseTreeFileManifest -Root $stage | ForEach-Object {
-        [ordered]@{ path = $_.Path.Replace('\', '/'); size = $_.Bytes; sha256 = $_.Sha256 }
-    })
-    [ordered]@{ schema = 1; platform = $ocrPlatform; version = $packageVersion; variant = $variant; files = $owned } |
-        ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $stage 'snow-shot-installation.json') -Encoding utf8NoBOM
 }
 
-if ($StageOnly) {
-    $stage = $variantStages.offline
-    Assert-SnowNativeStartup -Stage $stage -Executable snow_shot -Updater snow-shot-updater -Version $packageVersion
-    $nativeProbesPassed = $nativeTarget
-    $stageFiles = Get-ReleaseTreeFileManifest -Root $stage
-    $stageAuditPath = Join-Path $buildDirectory "$DistributionChannel-stage.manifest.json"
-    [ordered]@{ SchemaVersion = 1; DistributionChannel = $DistributionChannel; PackageVersion = $packageVersion;
-        Architecture = $Architecture; Preset = $releasePreset; InstallFiles = $stageFiles;
-        NativeValidationRequired = (-not $nativeTarget); StaticCrt = $true; StaticQt = $true;
-        Qt = $qtStamp; OcrRuntimeVersion = $ocrRuntimeVersion; OcrDefaultModelId = $ocrDefaultModelId } |
-        ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $stageAuditPath -Encoding utf8NoBOM
-    [pscustomobject]@{ StoreStage = $stage; AuditPath = $stageAuditPath; PackageVersion = $packageVersion;
-        Architecture = $Architecture; NativeValidationRequired = (-not $nativeTarget) }
-    return
-}
-
-$onlineAssetFiles = @(Get-ChildItem -LiteralPath (Join-Path $variantStages.online "bin\assets\ocr") -Recurse -File)
-if ($onlineAssetFiles.Count -ne 1 -or $onlineAssetFiles[0].Name -ne "asset-manifest.json") {
-    throw "The online installer stage must contain only the trusted OCR asset manifest."
-}
 $offlineAssetRoot = Join-Path $variantStages.offline "bin\assets\ocr"
 $expectedOfflineDirectories = @(
     "models",
@@ -1401,114 +1226,15 @@ if (-not (Test-Path -LiteralPath $portableDataMarker -PathType Leaf) -or
     throw "The portable package stage is missing its portable data-directory marker."
 }
 
-$producedPackages = @()
-Assert-SnowNativeStartup -Stage $variantStages.online -Executable snow_shot -Updater snow-shot-updater -Version $packageVersion
-$nativeProbesPassed = $nativeTarget
-foreach ($variant in @('online', 'offline')) {
-    $updateName = "snow-shot-$packageVersion-$ocrPlatform-$variant-update"
-    $updatePath = Join-Path $buildDirectory "$updateName.zip"
-    New-DeterministicZip -SourceDirectory $variantStages[$variant] -Destination $updatePath
-    $files = Get-ReleaseTreeFileManifest -Root $variantStages[$variant]
-    Assert-ZipMatchesFileManifest -ArchivePath $updatePath -FileManifest $files
-    $hash = (Get-FileHash -LiteralPath $updatePath -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$hash  $updateName.zip" | Set-Content -LiteralPath "$updatePath.sha256" -Encoding ascii
-    [ordered]@{ SchemaVersion = 3; PackageVersion = $packageVersion; Variant = $variant;
-        Architecture = $Architecture; Platform = $ocrPlatform; Preset = $releasePreset;
-        NativeValidationRequired = (-not $nativeTarget); NativeValidation = (New-SnowNativeValidation $updatePath);
-        InstallFiles = $files; Archive = [ordered]@{ Path = "$updateName.zip";
-            Bytes = (Get-Item -LiteralPath $updatePath).Length; Sha256 = $hash } } |
-        ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $buildDirectory "$updateName.manifest.json") -Encoding utf8NoBOM
-}
-# NSIS still uses MAX_PATH for payload input, including long third-party license names.
-$nsisWorkDirectory = Join-Path $repoRoot "build\nsis-$Architecture"
-New-Item -ItemType Directory -Path $nsisWorkDirectory -Force | Out-Null
-foreach ($variant in @("online", "offline")) {
-    $packageBaseName = "snow-shot-$packageVersion-$ocrPlatform-$variant"
-    $variantConfig = Join-Path $buildDirectory "CPackConfig-$variant.cmake"
-    $baseConfigPath = $cpackConfig.Replace('\', '/')
-    $stagePath = $variantStages[$variant].Replace('\', '/')
-    $packageDirectory = $nsisWorkDirectory.Replace('\', '/')
-    $nsisPayload = New-SnowShotNsisPayload -BuildDirectory $buildDirectory `
-        -Stage $variantStages[$variant] -Archive (Join-Path $nsisWorkDirectory "$packageBaseName.7z") `
-        -Architecture $Architecture
-    @"
-include("$baseConfigPath")
-set(CPACK_INSTALL_CMAKE_PROJECTS "")
-set(CPACK_INSTALLED_DIRECTORIES "$stagePath;/")
-set(CPACK_PACKAGE_DIRECTORY "$packageDirectory")
-set(CPACK_PACKAGE_FILE_NAME "$packageBaseName")
-string(REPLACE "snow-shot-$packageVersion-$ocrPlatform.exe" "$packageBaseName.exe" CPACK_NSIS_DEFINES "`${CPACK_NSIS_DEFINES}")
-"@ | Set-Content -LiteralPath $variantConfig -Encoding utf8
-    Add-Content -LiteralPath $variantConfig -Value $nsisPayload.CPackDefinitions -Encoding utf8
-    $packagePath = Join-Path $buildDirectory "$packageBaseName.exe"
-    if (Test-Path -LiteralPath $packagePath) { Remove-Item -LiteralPath $packagePath -Force }
-    if (Test-Path -LiteralPath "$packagePath.sha256") { Remove-Item -LiteralPath "$packagePath.sha256" -Force }
-    Push-Location $buildDirectory
-    try { & cpack --config $variantConfig -G NSIS -C Release }
-    finally { Pop-Location }
-    if ($LASTEXITCODE -eq 0) {
-        foreach ($suffix in @(".exe", ".exe.sha256")) {
-            Move-Item -LiteralPath (Join-Path $nsisWorkDirectory "$packageBaseName$suffix") `
-                -Destination (Join-Path $buildDirectory "$packageBaseName$suffix") -Force
-        }
-    }
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $packagePath -PathType Leaf)) {
-        throw "NSIS $variant packaging failed."
-    }
-    $installerVersionInfo = (Get-Item -LiteralPath $packagePath).VersionInfo
-    $expectedInstallerMetadata = @{
-        CompanyName = "Snow Apps"
-        FileDescription = "Snow Shot installer"
-        FileVersion = "$packageVersionNumeric.0"
-        InternalName = "snow-shot-installer"
-        LegalCopyright = "Copyright (C) 2025-2026 mg-chao"
-        OriginalFilename = "$packageBaseName.exe"
-        ProductName = "Snow Shot"
-        ProductVersion = $packageVersion
-    }
-    foreach ($property in $expectedInstallerMetadata.Keys) {
-        if ($installerVersionInfo.$property -ne $expectedInstallerMetadata[$property]) {
-            throw "Snow Shot $variant installer metadata '$property' is '$($installerVersionInfo.$property)'; expected '$($expectedInstallerMetadata[$property])'."
-        }
-    }
-    $checksumPath = "$packagePath.sha256"
-    $installerHash = (Get-FileHash -LiteralPath $packagePath -Algorithm SHA256).Hash.ToLowerInvariant()
-    if (-not (Test-Path -LiteralPath $checksumPath -PathType Leaf) -or
-        (Get-Content -LiteralPath $checksumPath -Raw) -notmatch [regex]::Escape($installerHash)) {
-        throw "The generated installer checksum does not match $packageBaseName.exe."
-    }
-    $stageFileManifest = Get-ReleaseTreeFileManifest -Root $variantStages[$variant]
-    $manifestPath = Join-Path $buildDirectory "$packageBaseName.manifest.json"
-    [ordered]@{
-        SchemaVersion = 2
-        PackageVersion = $packageVersion
-        Variant = $variant
-        Preset = $releasePreset
-        Architecture = $Architecture
-        Platform = $ocrPlatform
-        NativeValidationRequired = (-not $nativeTarget)
-        NativeValidation = (New-SnowNativeValidation $packagePath)
-        StaticCrt = $true
-        StaticQt = $true
-        StaticImageCodecBackend = $true
-        OcrRuntimeVersion = $ocrRuntimeVersion
-        OcrDefaultModelType = $ocrDefaultModelType
-        OcrDefaultModelId = $ocrDefaultModelId
-        Qt = $qtStamp
-        InstallTreeBytes = [long](($stageFileManifest | Measure-Object -Property Bytes -Sum).Sum)
-        InstallFiles = $stageFileManifest
-        InstallerPayload = $nsisPayload.Report
-        Installer = [ordered]@{
-            Path = (Split-Path -Leaf $packagePath)
-            Bytes = (Get-Item -LiteralPath $packagePath).Length
-            Sha256 = $installerHash
-        }
-    } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $manifestPath -Encoding utf8
-    $producedPackages += $packagePath
-    Write-Output "Snow Shot $variant installer: $packagePath"
-    Write-Output "Snow Shot $variant installer checksum: $checksumPath"
-    Write-Output "Snow Shot $variant release manifest: $manifestPath"
-}
+Assert-SnowNativeStartup -Stage $variantStages.offline -Executable snow_shot -Version $packageVersion
+$installer = Join-Path $buildDirectory "snow-shot-$packageVersion-$ocrPlatform-offline.exe"
+$source = Join-Path $buildDirectory 'personal.nsi'
+python "$PSScriptRoot/personal_installer.py" $variantStages.offline $packageVersion $installer $source
+if ($LASTEXITCODE) { throw 'Installer generation failed.' }
+makensis /V2 $source
+if ($LASTEXITCODE) { throw 'Installer compilation failed.' }
+$hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+"$hash  $([IO.Path]::GetFileName($installer))" | Set-Content -LiteralPath "$installer.sha256" -Encoding ascii
 
 $portableBaseName = "snow-shot-$packageVersion-$ocrPlatform-portable"
 $portableArchivePath = Join-Path $buildDirectory "$portableBaseName.zip"
@@ -1521,52 +1247,3 @@ $portableChecksumPath = "$portableArchivePath.sha256"
 $portableStageFileManifest = Get-ReleaseTreeFileManifest -Root $variantStages.portable
 Assert-ZipMatchesFileManifest -ArchivePath $portableArchivePath `
     -FileManifest $portableStageFileManifest
-$portableManifestPath = Join-Path $buildDirectory "$portableBaseName.manifest.json"
-[ordered]@{
-    SchemaVersion = 2
-    PackageVersion = $packageVersion
-    Variant = "portable"
-    Preset = $releasePreset
-    Architecture = $Architecture
-    Platform = $ocrPlatform
-    NativeValidationRequired = (-not $nativeTarget)
-    NativeValidation = (New-SnowNativeValidation $portableArchivePath)
-    StaticCrt = $true
-    StaticQt = $true
-    StaticImageCodecBackend = $true
-    OcrRuntimeVersion = $ocrRuntimeVersion
-    OcrDefaultModelType = $ocrDefaultModelType
-    OcrDefaultModelId = $ocrDefaultModelId
-    Qt = $qtStamp
-    InstallTreeBytes = [long](($portableStageFileManifest | Measure-Object -Property Bytes -Sum).Sum)
-    InstallFiles = $portableStageFileManifest
-    Archive = [ordered]@{
-        Path = (Split-Path -Leaf $portableArchivePath)
-        Bytes = (Get-Item -LiteralPath $portableArchivePath).Length
-        Sha256 = $portableArchiveHash
-    }
-} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $portableManifestPath -Encoding utf8
-$producedPackages += $portableArchivePath
-Write-Output "Snow Shot portable archive: $portableArchivePath"
-Write-Output "Snow Shot portable archive checksum: $portableChecksumPath"
-Write-Output "Snow Shot portable release manifest: $portableManifestPath"
-Write-Output "Snow Shot audited install tree: $installDirectory"
-Write-Output "OCR runtime upload artifact: $runtimeArchivePath"
-Write-Output "OCR runtime checksum: $runtimeArchiveChecksum"
-Write-Output "OCR runtime manifest: $runtimeReleaseManifest"
-
-if ($FullOnly) { return }
-
-. (Join-Path $PSScriptRoot "package-snow-shot-mini.ps1")
-
-# Store staging returns above; it must never invoke this release step recursively.
-if (-not $store -and -not $StageOnly -and $Architecture -eq 'x64') {
-    if ($packageVersion -ceq $packageVersionNumeric) {
-        & (Join-Path $PSScriptRoot 'package-snow-shot-msix.ps1') -Architecture x64 `
-            -OutputDirectory (Join-Path $repoRoot "artifacts/msix/$packageVersion") `
-            -ExpectedVersion $packageVersion -OcrRuntimeArchives @{ x64 = $runtimeArchivePath } `
-            -Parallelism $Parallelism -SkipBuild:$SkipBuild
-    } else {
-        Write-Output 'Skipping MSIX generation: the Store channel requires a stable numeric version.'
-    }
-}

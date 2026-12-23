@@ -105,7 +105,7 @@ try {
         $applicationDirectory = Split-Path $application
         Get-ChildItem -LiteralPath $applicationDirectory -Filter "*.dll" -File |
             Copy-Item -Destination $fixture
-        foreach ($runtime in @($application, "crashpad_handler.exe", "snow-shot-updater.exe", "snow-shot-mcp.exe")) {
+        foreach ($runtime in @($application, "crashpad_handler.exe", "snow-shot-mcp.exe")) {
             $runtimePath = if ([IO.Path]::IsPathFullyQualified($runtime)) { $runtime }
                 else { Join-Path $applicationDirectory $runtime }
             if (Test-Path -LiteralPath $runtimePath -PathType Leaf) {

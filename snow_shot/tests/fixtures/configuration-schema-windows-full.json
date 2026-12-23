@@ -642,21 +642,6 @@
     },
     {
       "allowedStringValues": [
-        "manual",
-        "check",
-        "download",
-        "next_launch"
-      ],
-      "defaultJsonType": 3,
-      "defaultStringIsNull": false,
-      "defaultValue": "next_launch",
-      "integerRange": null,
-      "key": "updates/mode",
-      "maximumListItems": -1,
-      "valueKind": "String"
-    },
-    {
-      "allowedStringValues": [
         "none",
         "system",
         "manual"

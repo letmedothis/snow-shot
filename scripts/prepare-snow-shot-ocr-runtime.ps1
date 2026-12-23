@@ -30,7 +30,7 @@ if (-not $SkipBuild) {
 }
 
 # Runtime-only preparation intentionally has no dependency on the application,
-# updater, installer, translations, or application symbol bundles.
+# installer, translations, or application symbol bundles.
 $cache = Get-Content -LiteralPath (Join-Path $buildRoot 'CMakeCache.txt')
 if (-not ($cache -cmatch "^SNOW_WINDOWS_ARCHITECTURE:(?:STRING|INTERNAL)=$Architecture$") -or
     -not ($cache -cmatch "^VCPKG_TARGET_TRIPLET:(?:STRING|INTERNAL)=$([regex]::Escape($target.Triplet))$")) {
@@ -57,7 +57,7 @@ if ($nativeTarget) {
 $platform = $target.Platform
 $runtimeName = "snow-ocr-process-$runtimeVersion-$platform.exe"
 $archiveName = "snow-ocr-runtime-$runtimeVersion-$platform.zip"
-$uploadUrl = "https://www.modelscope.cn/models/mgchao/SnowShotOCR/resolve/master/runtime/$runtimeVersion/$platform/$archiveName"
+$uploadUrl = "https://raw.githubusercontent.com/letmedothis/snow-shot/ocr-assets/$archiveName"
 $dumpbin = (Get-Command dumpbin.exe -ErrorAction Stop).Source
 foreach ($binary in @($executable)) {
     Assert-SnowPeArchitecture -Path $binary -Architecture $Architecture

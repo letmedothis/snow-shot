@@ -20,7 +20,7 @@ inline std::filesystem::path shellBatchDirectory(bool mini, bool packaged) {
     if (!count || count >= local.size())
         return {};
     local.resize(count);
-    return std::filesystem::path(local) / (mini ? L"SnowShotMini" : L"SnowShot") /
+    return std::filesystem::path(local) / (mini ? L"SnowShotMini" : L"SnowShotPersonal") /
            L"ExplorerSelections";
 }
 

@@ -3,7 +3,7 @@
 ## Project Structure & Module Organization
 - `snow_shot/` – Snow Shot app (GPL-3.0). Code lives in `src/{app,image,network,platform,presentation,storage}`, tests in `tests/`, assets in `resources/` and `i18n/`.
 - `snow_image/`, `ant_design_qt/`, `snow_draw_qt/` – C++ libraries; each has its own `CMakeLists.txt`, `tests/`, and license file.
-- `snow-draw-engine/` and `snow_draw_qt/` are sibling Git submodules. The first owns the Rust workspace and C API, the second owns the Qt canvas. Run focused drawing crate tests inside `snow-draw-engine/`.
+- `snow-draw-engine/` and `snow_draw_qt/` are sibling source directories maintained in this repository. The first owns the Rust workspace and C API, the second owns the Qt canvas. Run focused drawing crate tests inside `snow-draw-engine/`.
 - `snow-crates/crates/*` – Rust workspace (`snow-capture`, `snow-ocr-process`, …); `snow_rust_ffi/` bundles the C FFI static library consumed by CMake.
 - `cmake/` – shared modules, `vcpkg-overlay-ports/`, `vcpkg-overlay-triplets/`, `test-support/`. `scripts/` – PowerShell entry points. `build/<preset>/` and `.tools/vcpkg/` are generated; never commit them.
 
@@ -13,6 +13,7 @@
 - Add or retain compatibility code (aliases, forwarding overloads, deprecated entry points, or legacy fallback paths) only when an explicit user request or a concrete Snow Shot requirement calls for it. State which requirement it serves.
 
 ## Build, Test, and Development Commands
+- Run Windows x64 builds and packaging only in GitHub Actions. The commands below describe the workflow tools.
 - Toolchain: VS 2026 x64 or ARM64 developer tools, CMake 4.2+, MSVC 14.51, Rust 1.97.1, repository-managed vcpkg/Qt. Windows ARM64 requires the ARM64 compiler/SDK and host-matching Qt tools/libclang; see `docs-windows-arm64-build.md`.
 - `scripts/bootstrap.ps1` – installs vcpkg deps and validates Qt/MSVC once per machine.
 - `scripts/build.ps1 -Preset windows-msvc-debug [-Target snow_shot] [-Clean]` – configure + build (`snow-all` by default). Presets: `windows-msvc-debug`, `windows-msvc-performance`, `snow-shot-msvc-release`, `snow-shot-msvc-fast`.
@@ -22,8 +23,6 @@
 - `scripts/check-cpp-format.ps1 [-Fix]`, `scripts/check-rust.ps1 [-Fix]` – format and lint (also CMake targets `snow-format`, `snow-lint`).
 - `scripts/package-snow-shot.ps1` – NSIS installer (`snow-shot-msvc-release`).
 - Windows ARM64: use `snow-shot-msvc-arm64-{debug|performance|release|fast}` and `-Architecture arm64` for bootstrap/Qt/package scripts. ARM64 benchmarks require `snow-shot-msvc-arm64-performance`. Cross builds require native ARM64 validation before production publication.
-- macOS: see `docs-macos-build.md`. Use `scripts/bootstrap-macos.sh`, `scripts/build.sh`, `scripts/run-snow-shot.sh`, and `scripts/package-snow-shot.sh`; presets are `snow-shot-macos-{arm64|x64}-{debug|performance|release|fast}`. macOS requires 15+, Xcode tools and shared Qt 6.12.0. Use only the `performance` preset for benchmarks.
-- macOS script regression checks: `python3 scripts/test-macos-build-support.py`. Native deployment fixture: `SNOW_TEST_MACOS_BUNDLE=1 python3 scripts/test-macos-build-support.py MacOSBundle` after provisioning Qt/FFmpeg and putting the build tools on PATH.
 
 ## Coding Style & Naming Conventions
 - C++: `.clang-format` (LLVM base, 4 spaces, 100 columns, attached braces, `T* ptr`, includes unsorted). Strict warnings are on; `.clang-tidy` is enforced when `SNOW_APPS_ENABLE_CLANG_TIDY=ON`.
@@ -48,9 +47,10 @@
 - Cover every behavioral change with a deterministic, offscreen-capable test.
 
 ## Commit & Pull Request Guidelines
+- Follow the personal version rules in README.md. Record user-facing changes in CHANGELOG.md and keep usage instructions in README.md current.
 - Conventional Commits, lowercase imperative: `fix(screenshot): stop cursor flicker during smart frame selection`. Types in use: `feat`, `fix`, `refactor`, `perf`, `test`, `style`, `build`. Scopes mirror features (`recording`, `pinned`, `dpi`, `ocr`, `toolbar`).
 - PRs: state motivation, list affected presets/targets, link issues, and confirm format, lint, and related tests pass. Do not run the full suite for a PR unless the user explicitly asks.
 
 ## Licensing & Configuration
-- Multi-license repo: keep Apache-2.0 code in `ant_design_qt/`, `snow-draw-engine/`, `snow_draw_qt/`, and `snow_memory/`; keep GPL-3.0-or-later code in `snow_shot/`, `snow_image/`, `snow-crates/`, and `snow_rust_ffi/`. The independent `snow-crates/crates/simd-paddle-ocr-rs/` submodule retains Apache-2.0. After adding a dependency, run `scripts/collect-third-party-licenses.ps1` and update the project's `THIRD_PARTY_NOTICES.md` (`snow_shot/`, `ant_design_qt/`).
+- Multi-license repo: keep Apache-2.0 code in `ant_design_qt/`, `snow-draw-engine/`, `snow_draw_qt/`, and `snow_memory/`; keep GPL-3.0-or-later code in `snow_shot/`, `snow_image/`, `snow-crates/`, and `snow_rust_ffi/`. The independent `snow-crates/crates/simd-paddle-ocr-rs/` library retains Apache-2.0. After adding a dependency, run `scripts/collect-third-party-licenses.ps1` and update the project's `THIRD_PARTY_NOTICES.md` (`snow_shot/`, `ant_design_qt/`).
 - `SNOW_APPS_API_BASE_URL` is set per preset; never hard-code endpoints or secrets.

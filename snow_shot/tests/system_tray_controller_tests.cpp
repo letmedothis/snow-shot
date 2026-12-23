@@ -1,3 +1,4 @@
+#include "snow_shot/app/edition.h"
 #include "snow_shot/presentation/languagemanager.h"
 #include "image_orientation_fixture.h"
 #include "snow_shot/presentation/globalshortcutmanager.h"
@@ -1092,11 +1093,8 @@ int main(int argc, char* argv[]) {
             });
 #endif
         QStringList openedPaths;
-        int aboutRequests = 0;
         QObject::connect(&controller, &SystemTrayController::openRecordingFileRequested,
                          &controller, [&](const QString& path) { openedPaths.append(path); });
-        QObject::connect(&controller, &SystemTrayController::openAboutRequested, &controller,
-                         [&] { ++aboutRequests; });
         const QString first =
             storageDirectory.filePath(QStringLiteral("Video exports/first clip.mp4"));
         const QString second =
@@ -1111,7 +1109,7 @@ int main(int argc, char* argv[]) {
                        QDir::toNativeSeparators(first), QSystemTrayIcon::Information,
                        "recording notification displays the exported file path");
         clickNotification(controller, trayIcon, Action::OpenRecording, first);
-        require(openedPaths == QStringList{first} && aboutRequests == 0,
+        require(openedPaths == QStringList{first},
                 "clicking recording notification requests its file without opening About");
         controller.showRecordingExportMessage(second);
         clickNotification(controller, trayIcon, Action::OpenRecording, second);
@@ -1128,19 +1126,14 @@ int main(int argc, char* argv[]) {
         clickNotification(controller, trayIcon, Action::None);
         require(openedPaths.size() == 2,
                 "warning notifications clear the previous recording action");
-        controller.showUpdateMessage(QStringLiteral("Update ready"));
-        clickNotification(controller, trayIcon, Action::OpenAbout);
-        require(openedPaths.size() == 2 && aboutRequests == 1,
-                "update clicks keep their existing About action");
 #ifdef Q_OS_MACOS
         QCoreApplication::processEvents();
-        require(notificationAttempts == 4,
-                "recording, warning and update messages must share the native delivery service");
+        require(notificationAttempts == 3,
+                "recording and warning messages must share the native delivery service");
         require(attemptedRequests.at(0).filePath == first &&
                     attemptedRequests.at(1).filePath == second &&
                     attemptedRequests.at(2).severity ==
-                        snow_shot::platform::SystemNotificationSeverity::Warning &&
-                    attemptedRequests.at(3).action == Action::OpenAbout,
+                        snow_shot::platform::SystemNotificationSeverity::Warning,
                 "unavailable results must preserve each notification's content and action");
 #endif
         controller.showRecordingExportMessage(second);
@@ -1151,19 +1144,19 @@ int main(int argc, char* argv[]) {
         notifications->activated(SystemNotificationService::Action::OpenRecording, first);
         notifications->activated(SystemNotificationService::Action::OpenRecording, second);
         QCoreApplication::processEvents();
-        require(notificationAttempts == 6,
+        require(notificationAttempts == 5,
                 "macOS notifications must remain independent of tray visibility");
         require(openedPaths == QStringList{first, second, first, second},
                 "hidden tray icons must not disable new or previously delivered native actions");
         controller.showCaptureMessage(QStringLiteral("Capture failed"), false);
         QCoreApplication::processEvents();
-        require(notificationAttempts == 7 &&
+        require(notificationAttempts == 6 &&
                     attemptedRequests.last().severity ==
                         snow_shot::platform::SystemNotificationSeverity::Error,
                 "capture failure feedback must also reach delivery with the tray hidden");
         controller.showRecordingExportMessage({});
         QCoreApplication::processEvents();
-        require(notificationAttempts == 7, "empty export paths must not create notifications");
+        require(notificationAttempts == 6, "empty export paths must not create notifications");
 #else
         require(openedPaths.size() == 2, "disabled legacy tray notifications cannot open files");
 #endif
@@ -1175,8 +1168,8 @@ int main(int argc, char* argv[]) {
     require(!trayIcon->icon().isMask(),
             "bundled macOS tray icons must preserve their original colors");
 #endif
-    require(trayIcon->toolTip() == QStringLiteral("SnowShot"),
-            "the tray tooltip should be SnowShot");
+    require(trayIcon->toolTip() == snow_shot::app::edition::productName(),
+            "the tray tooltip should identify this edition");
     controller.show();
     require(trayIcon->isVisible(), "show should make the tray icon visible");
     controller.setEnabled(false);
@@ -1190,10 +1183,6 @@ int main(int argc, char* argv[]) {
     controller.hide();
     require(!trayIcon->isVisible(), "hide should make the tray icon invisible");
 
-    controller.showUpdateMessage(QStringLiteral("An update is ready."));
-    requireBalloon(trayIcon, QStringLiteral("Update"), QStringLiteral("An update is ready."),
-                   QSystemTrayIcon::Information,
-                   "an update-ready balloon must use the Update title and an informational icon");
     controller.showCaptureMessage(QStringLiteral("Capture failed"), false);
     requireBalloon(trayIcon, QStringLiteral("Capture"), QStringLiteral("Capture failed"),
                    QSystemTrayIcon::Critical,
@@ -1212,15 +1201,15 @@ int main(int argc, char* argv[]) {
                    QStringLiteral("Screenshot is unavailable"), QSystemTrayIcon::Warning,
                    "a general tray warning must preserve its title and warning severity");
     controller.setEnabled(false);
-    controller.showUpdateMessage(QStringLiteral("Update with tray hidden"));
+    controller.showCaptureMessage(QStringLiteral("Capture with tray hidden"), true);
 #ifdef Q_OS_MACOS
-    requireBalloon(trayIcon, QStringLiteral("Update"), QStringLiteral("Update with tray hidden"),
-                   QSystemTrayIcon::Information,
+    requireBalloon(trayIcon, QStringLiteral("Capture"), QStringLiteral("Capture with tray hidden"),
+                   QSystemTrayIcon::Warning,
                    "native notification delivery must remain enabled with the tray hidden");
 #else
     requireBalloon(trayIcon, QStringLiteral("Feature unavailable"),
                    QStringLiteral("Screenshot is unavailable"), QSystemTrayIcon::Warning,
-                   "a disabled tray must not replace the last balloon with an update notice");
+                   "a disabled tray must not replace the last balloon with a capture notice");
 #endif
     controller.setEnabled(true);
 
@@ -1922,10 +1911,6 @@ int main(int argc, char* argv[]) {
     QObject::connect(&controller,
                      &snow_shot::presentation::SystemTrayController::openFunctionSettingsRequested,
                      [&functionSettingsRequests]() { ++functionSettingsRequests; });
-    int aboutRequests = 0;
-    QObject::connect(&controller,
-                     &snow_shot::presentation::SystemTrayController::openAboutRequested,
-                     [&aboutRequests]() { ++aboutRequests; });
     verifyTrayClickActions();
     screenshotRequests = showMainWindowRequests = functionSettingsRequests = 0;
     quickActions.clear();
@@ -1954,34 +1939,6 @@ int main(int argc, char* argv[]) {
     controller.setLeftClickAction(QStringLiteral("unsupported"));
     require(controller.leftClickAction() == QStringLiteral("screenshot"),
             "an unsupported tray left-click action should fall back to Screenshot");
-
-    const int screenshotRequestsBeforeMessageClicks = screenshotRequests;
-    const int showMainWindowRequestsBeforeMessageClicks = showMainWindowRequests;
-    const int functionSettingsRequestsBeforeMessageClicks = functionSettingsRequests;
-    controller.showUpdateMessage(QStringLiteral("Snow Shot 2.0.0 is available."));
-    clickNotification(controller, trayIcon,
-                      snow_shot::platform::SystemNotificationAction::OpenAbout);
-    require(aboutRequests == 1 && screenshotRequests == screenshotRequestsBeforeMessageClicks &&
-                showMainWindowRequests == showMainWindowRequestsBeforeMessageClicks &&
-                functionSettingsRequests == functionSettingsRequestsBeforeMessageClicks,
-            "clicking a new-version system notification must request only the About page");
-    controller.showCaptureMessage(QStringLiteral("Capture failed"), false);
-    controller.showWarningMessage(QStringLiteral("Feature unavailable"),
-                                  QStringLiteral("Screenshot is unavailable"));
-    clickNotification(controller, trayIcon, snow_shot::platform::SystemNotificationAction::None);
-    require(aboutRequests == 1,
-            "capture and warning balloon clicks must not request the About page");
-    controller.setEnabled(false);
-    controller.showUpdateMessage(QStringLiteral("Update with tray hidden"));
-    clickNotification(controller, trayIcon,
-                      snow_shot::platform::SystemNotificationAction::OpenAbout);
-    controller.setEnabled(true);
-#ifdef Q_OS_MACOS
-    require(aboutRequests == 2, "native notification actions must remain valid with a hidden tray");
-#else
-    require(aboutRequests == 1,
-            "a balloon suppressed while the tray is disabled must stay unclickable");
-#endif
 
     screenshotMenuAction->trigger();
     showMainWindowMenuAction->trigger();
@@ -2094,11 +2051,6 @@ int main(int argc, char* argv[]) {
 
     require(languageManager.setLanguage(QStringLiteral("zh_CN")),
             "the Simplified Chinese translation should load");
-    controller.showUpdateMessage(QStringLiteral("An update is ready."));
-    requireBalloon(
-        trayIcon, QStringLiteral("\u66f4\u65b0"), QStringLiteral("An update is ready."),
-        QSystemTrayIcon::Information,
-        "an update-ready balloon should keep an informational icon in Simplified Chinese");
     requireActionText(screenshotMenuAction,
                       QStringLiteral("\u622a\u56fe\t") + screenshotShortcutHint,
                       "Screenshot should translate to Simplified Chinese");
@@ -2170,11 +2122,6 @@ int main(int argc, char* argv[]) {
             "an open group deletion modal should retranslate to Traditional Chinese");
     translatedModal->reject();
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-    controller.showUpdateMessage(QStringLiteral("An update is ready."));
-    requireBalloon(
-        trayIcon, QStringLiteral("\u66f4\u65b0"), QStringLiteral("An update is ready."),
-        QSystemTrayIcon::Information,
-        "an update-ready balloon should keep an informational icon in Traditional Chinese");
     requireActionText(screenshotMenuAction,
                       QStringLiteral("\u622a\u5716\t") + screenshotShortcutHint,
                       "Screenshot should translate to Traditional Chinese");

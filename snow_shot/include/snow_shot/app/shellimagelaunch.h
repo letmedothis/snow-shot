@@ -11,7 +11,7 @@
 
 namespace snow_shot::app {
 
-// Consume argv[0] in the launching process. IPC and updater replays carry typed operands,
+// Consume argv[0] in the launching process. IPC and deferred replays carry typed operands,
 // so a receiving instance can run from a different installation directory.
 [[nodiscard]] inline QStringList processLaunchOperands(const QStringList& processArguments) {
     auto operands = processArguments.mid(1);
@@ -54,7 +54,7 @@ shellFileAction(QStringView argument) {
 }
 
 // Explorer supplies a separate typed operand for each shell invocation. Repeated pairs also
-// preserve multiple requests across an updater relaunch without parsing a shell command string.
+// preserve multiple requests across a delayed launch without parsing a shell command string.
 [[nodiscard]] inline ShellImageLaunchRequest
 parseShellImageLaunchRequest(const QStringList& arguments) {
     ShellImageLaunchRequest request;

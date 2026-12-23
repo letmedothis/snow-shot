@@ -15,9 +15,6 @@ class SettingsRuntimeSession;
 namespace snow_shot::translation {
 class TranslationService;
 }
-namespace snow_shot::update {
-class UpdateService;
-}
 
 namespace snow_shot::app::mcp {
 class McpJobRegistry;
@@ -31,7 +28,6 @@ class McpApplicationService final : public QObject {
         presentation::settings::SettingsRuntimeSession* settings = nullptr;
         presentation::AppPermissionService* permissions = nullptr;
         translation::TranslationService* translation = nullptr;
-        update::UpdateService* updates = nullptr;
         McpJobRegistry* jobs = nullptr;
         std::function<bool(const QString&, const QJsonObject&)> action;
         std::function<bool()> restartAllowed;

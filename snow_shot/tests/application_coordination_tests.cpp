@@ -22,46 +22,30 @@ void verifyAdmissionMatrix() {
     using namespace snow_shot::app;
     // Columns follow the existing operation-specific product policy, independently of the
     // predicate implementation. Setting one fact must produce exactly the listed reason.
-    constexpr std::array operations{
-        ApplicationOperation::Restart,       ApplicationOperation::UpdateRequest,
-        ApplicationOperation::UpdateHandoff, ApplicationOperation::Relocation,
-        ApplicationOperation::Store,         ApplicationOperation::Trim};
+    constexpr std::array operations{ApplicationOperation::Restart, ApplicationOperation::Relocation,
+                                    ApplicationOperation::Store, ApplicationOperation::Trim};
     using B = OperationBlocker;
     struct Row {
         bool OperationFacts::* fact;
         std::array<B, operations.size()> reasons;
     };
     const std::array rows{
-        Row{&OperationFacts::suspended,
-            {B::Suspended, B::None, B::Suspended, B::Suspended, B::Suspended, B::Suspended}},
-        Row{&OperationFacts::storageChanging,
-            {B::Storage, B::None, B::Storage, B::Storage, B::Storage, B::Storage}},
-        Row{&OperationFacts::updaterUnavailableOrApplying,
-            {B::Updater, B::None, B::None, B::Updater, B::None, B::None}},
-        Row{&OperationFacts::updaterBusy,
-            {B::None, B::None, B::None, B::None, B::None, B::Updater}},
-        Row{&OperationFacts::captureBusy,
-            {B::Capture, B::Capture, B::Capture, B::Capture, B::None, B::None}},
-        Row{&OperationFacts::captureInteracting,
-            {B::None, B::None, B::None, B::None, B::Capture, B::Capture}},
+        Row{&OperationFacts::suspended, {B::Suspended, B::Suspended, B::Suspended, B::Suspended}},
+        Row{&OperationFacts::storageChanging, {B::Storage, B::Storage, B::Storage, B::Storage}},
+        Row{&OperationFacts::captureBusy, {B::Capture, B::Capture, B::None, B::None}},
+        Row{&OperationFacts::captureInteracting, {B::None, B::None, B::Capture, B::Capture}},
         Row{&OperationFacts::directCaptureBusy,
-            {B::DirectCapture, B::DirectCapture, B::DirectCapture, B::DirectCapture,
-             B::DirectCapture, B::DirectCapture}},
-        Row{&OperationFacts::unsavedEditors,
-            {B::Editors, B::None, B::Editors, B::Editors, B::None, B::None}},
-        Row{&OperationFacts::ocrBusy, {B::None, B::None, B::None, B::Ocr, B::Ocr, B::Ocr}},
-        Row{&OperationFacts::mcpBusy, {B::None, B::None, B::Mcp, B::Mcp, B::Mcp, B::Mcp}},
+            {B::DirectCapture, B::DirectCapture, B::DirectCapture, B::DirectCapture}},
+        Row{&OperationFacts::unsavedEditors, {B::Editors, B::Editors, B::None, B::None}},
+        Row{&OperationFacts::ocrBusy, {B::None, B::Ocr, B::Ocr, B::Ocr}},
+        Row{&OperationFacts::mcpBusy, {B::None, B::Mcp, B::Mcp, B::Mcp}},
         Row{&OperationFacts::diagnosticsBusy,
-            {B::None, B::None, B::None, B::Diagnostics, B::Diagnostics, B::Diagnostics}},
-        Row{&OperationFacts::exports, {B::None, B::None, B::None, B::Export, B::Export, B::None}},
-        Row{&OperationFacts::globalCanvas,
-            {B::None, B::None, B::None, B::None, B::Interaction, B::None}},
+            {B::None, B::Diagnostics, B::Diagnostics, B::Diagnostics}},
+        Row{&OperationFacts::exports, {B::None, B::Export, B::Export, B::None}},
+        Row{&OperationFacts::globalCanvas, {B::None, B::None, B::Interaction, B::None}},
         Row{&OperationFacts::pinOrToolbarInteraction,
-            {B::None, B::None, B::None, B::None, B::Interaction, B::Interaction}},
-        Row{&OperationFacts::foreground,
-            {B::None, B::None, B::None, B::None, B::None, B::Interaction}},
-        Row{&OperationFacts::administratorPending,
-            {B::None, B::Administrator, B::None, B::None, B::None, B::None}}};
+            {B::None, B::None, B::Interaction, B::Interaction}},
+        Row{&OperationFacts::foreground, {B::None, B::None, B::None, B::Interaction}}};
     for (size_t column = 0; column != operations.size(); ++column) {
         require(inspectOperation(operations[column], {}).allowed(), "empty facts permit operation");
         std::uint32_t combined = 0;
@@ -406,19 +390,17 @@ int main() {
 
     OperationFacts facts;
     facts.mcpBusy = true;
-    require(inspectOperation(ApplicationOperation::Restart, facts).allowed() &&
-                inspectOperation(ApplicationOperation::UpdateRequest, facts).allowed(),
-            "existing restart and initial update policy do not add source/job vetoes");
-    for (auto operation : {ApplicationOperation::UpdateHandoff, ApplicationOperation::Relocation,
-                           ApplicationOperation::Store, ApplicationOperation::Trim})
+    require(inspectOperation(ApplicationOperation::Restart, facts).allowed(),
+            "restart does not add source/job vetoes");
+    for (auto operation : {ApplicationOperation::Relocation, ApplicationOperation::Store,
+                           ApplicationOperation::Trim})
         require(inspectOperation(operation, facts).contains(OperationBlocker::Mcp),
-                "final handoff, relocation, Store and trim protect MCP work");
+                "relocation, Store and trim protect MCP work");
     facts = {};
     facts.unsavedEditors = true;
     require(!inspectOperation(ApplicationOperation::Restart, facts).allowed() &&
-                !inspectOperation(ApplicationOperation::Relocation, facts).allowed() &&
-                inspectOperation(ApplicationOperation::UpdateRequest, facts).allowed(),
-            "restart snapshot veto remains distinct from asynchronous update editor review");
+                !inspectOperation(ApplicationOperation::Relocation, facts).allowed(),
+            "unsaved editors prevent restart and relocation");
     facts = {};
     facts.captureInteracting = true;
     require(inspectOperation(ApplicationOperation::Restart, facts).allowed() &&
@@ -426,17 +408,10 @@ int main() {
                 !inspectOperation(ApplicationOperation::Trim, facts).allowed(),
             "interaction policy is distinct from update blocking capture state");
     facts = {};
-    require(inspectOperation(ApplicationOperation::UpdateHandoff, facts).allowed(),
+    require(inspectOperation(ApplicationOperation::Relocation, facts).allowed(),
             "initial admission can succeed");
     facts.directCaptureBusy = true;
-    require(!inspectOperation(ApplicationOperation::UpdateHandoff, facts).allowed(),
+    require(!inspectOperation(ApplicationOperation::Relocation, facts).allowed(),
             "final admission sees new work instead of retaining an earlier snapshot");
-    facts = {};
-    require(inspectOperation(ApplicationOperation::UpdateRequest, facts).allowed(),
-            "initial update request may proceed without an editor owner");
-    facts.unsavedEditors = true;
-    require(inspectOperation(ApplicationOperation::UpdateHandoff, facts)
-                .contains(OperationBlocker::Editors),
-            "an editor created and dirtied during preparation vetoes final helper commitment");
     return EXIT_SUCCESS;
 }

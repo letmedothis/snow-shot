@@ -21,7 +21,7 @@
 #include "snow_shot/presentation/screenshotoverlayinputhandler.h"
 #include "snow_shot/presentation/screenshotoverlayinteractionadapter.h"
 #include "snow_shot/presentation/screenshotoverlayshortcutcontroller.h"
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/screenshotselectionmodel.h"
 #include "snow_shot/presentation/screenshotshortcutexitconfirmation.h"
 #include "snow_shot/presentation/windowshortcutmanager.h"

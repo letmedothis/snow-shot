@@ -22,13 +22,12 @@
 #include "widgets/platform_compatibility.h"
 #include "snow_shot/presentation/components/screenshothistorypagewidget.h"
 #include "snow_shot/storage/applicationstorage.h"
-#include "snow_shot/update/startupupdate.h"
 #include "snow_shot/diagnostics/diagnostics.h"
 #include "snow_shot/diagnostics/diagnosticspaths.h"
 #include "snow_shot/diagnostics/ffmpegdiagnostics.h"
 #include "diagnosticsbridge.h"
 #include "startupregistrationreport.h"
-#include "updateprobe.h"
+#include "startupprobe.h"
 #include "snow_shot/storage/settingsadapters.h"
 #include "../presentation/capture/screenshotcaptureperfinstrumentation.h"
 #include "../presentation/capture/screenshotscrollingpipeline.h"
@@ -399,7 +398,7 @@ int main(int argc, char* argv[]) {
         return result == SNOW_RECORDING_RESULT_OK ? 0 : 1;
     }
     // A probe runs before diagnostics, singleton acquisition, or any live user-state access.
-    if (const auto probeRequest = snow_shot::app::inspectUpdateProbeRequest(
+    if (const auto probeRequest = snow_shot::app::inspectStartupProbeRequest(
             argc, argv, QCoreApplication::applicationVersion())) {
         if (*probeRequest != 0)
             return *probeRequest;
@@ -407,7 +406,7 @@ int main(int argc, char* argv[]) {
         QApplication probe(argc, argv);
         adqt::widgets::initializePlatformCompatibility(probe);
         auto& storage = snow_shot::storage::ApplicationStorage::instance();
-        return snow_shot::app::runIsolatedUpdateProbe(
+        return snow_shot::app::runIsolatedStartupProbe(
             {[&](const QString& root) {
                  snow_shot::storage::StorageInitializationOptions options{root, root, 8000};
                  options.isolateAuxiliaryStorage = true;
@@ -505,7 +504,6 @@ int main(int argc, char* argv[]) {
         applicationRestart ? snow_shot::app::normalApplicationArguments(QApplication::arguments())
                            : QApplication::arguments();
     auto launchArguments = snow_shot::app::processLaunchOperands(processArguments);
-    launchArguments = snow_shot::update::normalStartupArguments(std::move(launchArguments));
 #ifdef Q_OS_MACOS
     launchArguments = snow_shot::platform::macos::loginItemLaunchArguments(
         launchArguments, snow_shot::platform::macos::initialNativeLoginItemLaunch());
@@ -630,9 +628,6 @@ int main(int argc, char* argv[]) {
     adqt::widgets::AdTooltip::installApplicationTooltips();
 
     snow_shot::app::ApplicationController applicationController(app);
-    singleInstance.setLaunchRequestAdmission([&](const QStringList& arguments) {
-        return applicationController.acceptsLaunchRequest(arguments);
-    });
     applicationController.start(launchArguments, [&] {
 #ifdef Q_OS_WIN
         snow_shot::platform::windows::removeExpiredShellBatches(
@@ -659,8 +654,7 @@ int main(int argc, char* argv[]) {
     QTimer::singleShot(0, &app, [&] {
         singleInstance.setLaunchRequestHandler(
             [&applicationController](const QStringList& arguments) {
-                applicationController.handleLaunchRequest(
-                    snow_shot::update::normalStartupArguments(arguments));
+                applicationController.handleLaunchRequest(arguments);
             });
         singleInstance.finishPrimaryStartup();
     });

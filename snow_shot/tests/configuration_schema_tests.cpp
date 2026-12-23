@@ -1,4 +1,3 @@
-#include "snow_shot/storage/cloudsyncconfiguration.h"
 #include "snow_shot/storage/configurationschema.h"
 #include "snow_shot/storage/configurationstore.h"
 #include "snow_shot/storage/floatingtoolbarsettings.h"
@@ -328,10 +327,8 @@ void nativeDefaultsRemainIntact(const QString& movies, const QString& pictures) 
                 QJsonValue(!snow_shot::app::edition::isMini),
         "edition-specific default booleans must remain intact");
 #ifdef Q_OS_MACOS
-    require(ConfigurationSchema::defaultValue(QStringLiteral("updates/mode")) ==
-                    QStringLiteral("next_launch") &&
-                ConfigurationSchema::defaultValue(QStringLiteral(
-                    "screenshot_ui/selection_display_unit")) == QStringLiteral("logical_pixels"),
+    require(ConfigurationSchema::defaultValue(QStringLiteral(
+                "screenshot_ui/selection_display_unit")) == QStringLiteral("logical_pixels"),
             "native macOS update and coordinate defaults must remain intact");
     for (const auto& binding : {std::pair{"global_shortcuts/screenshot", 18u},
                                 std::pair{"global_shortcuts/screenshot_copy", 19u},
@@ -347,159 +344,12 @@ void nativeDefaultsRemainIntact(const QString& movies, const QString& pictures) 
 #endif
 }
 
-void cloudSyncConfiguration() {
+void localConfigurationWrites() {
     using namespace snow_shot::storage;
-    const auto& keys = cloudSettingKeys();
-    const QSet<QString> unique(keys.cbegin(), keys.cend());
-    const auto shutterOnExportKey = QStringLiteral("screenshot/play_shutter_sound_on_export");
-    const auto ignoredPinExportKey =
-        QStringLiteral("pin_to_screen/ignore_image_processing_on_export");
-    const auto mouseRateKey = QStringLiteral("screen_recording/mouse_effects_frame_rate");
-    const auto exportPresetKey = QStringLiteral("screen_recording/export_encoding_preset");
-    require(keys.size() == 373 &&
-                unique.contains(QStringLiteral("screen_recording/audio_quality")) &&
-                unique.contains(QStringLiteral("system/context_menu_merge")) &&
-                unique.contains(QStringLiteral("pin_to_screen/border_width")) &&
-                unique.contains(QStringLiteral("global_shortcuts/radial_menu")) &&
-                unique.contains(QStringLiteral("global_mouse/radial_menu")) &&
-                unique.size() == keys.size() &&
-                std::count_if(keys.cbegin(), keys.cend(), cloudSettingPlatformSpecific) == 204,
-            "cloud allowlist requires all 373 unique schema keys and 204 platform records");
-    for (const auto& key :
-         {QStringLiteral("pin_to_screen/rectangular_text_selection_when_displayed"),
-          QStringLiteral("pin_to_screen/rectangular_text_selection_prompt_shown"),
-          QStringLiteral("screenshot/auto_execute_after_text_recognition"),
-          QStringLiteral("screenshot/copy_after_recognition_prompt_shown")})
-        require(unique.contains(key) && !cloudSettingPlatformSpecific(key) &&
-                    cloudSettingSupported(key) == !snow_shot::app::edition::isMini,
-                "selection and OCR preferences and prompt history sync across platforms in Full");
-    for (const auto& key : {radialMenuLayoutKey(), radialMenuButtonSizeKey(),
-                            QStringLiteral("image_editing/action_tools_layout")}) {
-        require(
-            unique.contains(key) && !cloudSettingPlatformSpecific(key) &&
-                cloudSettingSupported(key) == !snow_shot::app::edition::isMini,
-            "radial menu preferences and the image editor toolbar sync across platforms in Full");
-    }
-    for (const auto* name :
-         {"pin_to_screen_shortcuts/apply_crop", "pin_to_screen_shortcuts/cancel_crop",
-          "pin_to_screen_mouse/apply_crop", "pin_to_screen_mouse/cancel_crop"}) {
-        const auto key = QString::fromLatin1(name);
-        require(unique.contains(key) && cloudSettingPlatformSpecific(key) &&
-                    cloudSettingSupported(key) == !snow_shot::app::edition::isMini,
-                "pinned crop bindings sync per platform in Full");
-    }
-    require(unique.contains(exportPresetKey) && !cloudSettingPlatformSpecific(exportPresetKey) &&
-                cloudSettingSupported(exportPresetKey) == !snow_shot::app::edition::isMini,
-            "the export encoding preset syncs across platforms in Full");
-    require(unique.contains(mouseRateKey) && !cloudSettingPlatformSpecific(mouseRateKey) &&
-                cloudSettingSupported(mouseRateKey) == !snow_shot::app::edition::isMini,
-            "mouse effects frame rate syncs across platforms in Full");
-    for (const int rate : {30, 60, 120}) {
-        require(ConfigurationSchema::normalize(mouseRateKey, rate).valid,
-                "the mouse effects range includes both endpoints");
-    }
-    for (const double rate : {29.0, 60.5, 121.0}) {
-        require(!ConfigurationSchema::normalize(mouseRateKey, rate).valid,
-                "the mouse effects preference rejects fractional and out of range values");
-    }
-    for (const auto* name : {"applies_to", "minimal_mode", "excluded_actions"}) {
-        const auto key = QStringLiteral("silent_execution/") + QString::fromLatin1(name);
-        require(unique.contains(key) && !cloudSettingPlatformSpecific(key) &&
-                    cloudSettingSupported(key) == !snow_shot::app::edition::isMini,
-                "silent execution preferences sync across platforms in Full");
-    }
-    require(unique.contains(ignoredPinExportKey) &&
-                !cloudSettingPlatformSpecific(ignoredPinExportKey) &&
-                cloudSettingSupported(ignoredPinExportKey) == !snow_shot::app::edition::isMini,
-            "pinned export processing preferences sync across platforms in Full");
-    require(unique.contains(shutterOnExportKey) &&
-                !cloudSettingPlatformSpecific(shutterOnExportKey) &&
-                cloudSettingSupported(shutterOnExportKey) == !snow_shot::app::edition::isMini,
-            "shutter sound export timing syncs across platforms in Full");
-    for (const auto& key : {QStringLiteral("screenshot_shortcuts/add_screenshot_region"),
-                            QStringLiteral("screenshot_shortcuts/subtract_screenshot_region"),
-                            QStringLiteral("screenshot_shortcuts/image_editing")}) {
-        const auto* entry = ConfigurationSchema::entry(key);
-        require(entry && entry->valueKind == ConfigurationValueKind::ShortcutList &&
-                    entry->maximumListItems == 2 && entry->defaultValue == QJsonArray{} &&
-                    unique.contains(key) && cloudSettingPlatformSpecific(key) &&
-                    cloudSettingSupported(key) == !snow_shot::app::edition::isMini,
-                "these capture actions default to unbound shortcuts and sync per platform in Full");
-    }
-    const QString gridGuideKey = QStringLiteral("screenshot_ui/selection_grid_guide_line_color");
-    require(unique.contains(gridGuideKey) && !cloudSettingPlatformSpecific(gridGuideKey) &&
-                cloudSettingSupported(gridGuideKey) == !snow_shot::app::edition::isMini &&
-                ConfigurationSchema::defaultValue(gridGuideKey) == QStringLiteral("#4096FF00"),
-            "the transparent grid default applies in both editions and syncs in Full");
+    require(!ConfigurationSchema::contains(QStringLiteral("updates/mode")),
+            "personal settings omit the update mode");
     const QString themeKey = QStringLiteral("interface/theme_mode");
     const QString fontKey = QStringLiteral("interface/app_font_size");
-    const QString tasksKey = QStringLiteral("export_tasks/screenshot_copy");
-    const auto scopedTasksKey = exportTaskScopedKey(ExportTrigger::ScreenshotCopy);
-    const auto autoUpload = QJsonArray{QStringLiteral("upload_to_cloud")};
-    const auto eligibleTask = QJsonArray{QStringLiteral("auto_save")};
-    const QString layoutKey = QStringLiteral("tray/menu_options");
-    const auto futureLayout =
-        QJsonArray{QStringLiteral("quick.screenshot"), QStringLiteral("future.item")};
-    require(!cloudSettingSupported(QStringLiteral("interface/skin_path")) &&
-                !cloudSettingSupported(QStringLiteral("api_configuration/server_url")) &&
-                !cloudSettingSupported(QStringLiteral("screenshot/unknown_value")),
-            "cloud rejects unlisted settings even with a listed prefix");
-    if constexpr (snow_shot::app::edition::isMini) {
-        require(!cloudSettingSupported(themeKey), "Mini has no settings sync");
-    } else {
-        require(cloudSettingValue(gridGuideKey, QStringLiteral("#12345678")) ==
-                    QStringLiteral("#12345678"),
-                "cloud sync must preserve the selection grid RGBA");
-        const QJsonArray scopedUpload{QStringLiteral("upload_to_cloud.focused_window")};
-        const QJsonArray scopedSave{QStringLiteral("auto_save.scrolling")};
-        require(cloudSettingSupported(scopedTasksKey) &&
-                    cloudSettingValue(tasksKey, scopedSave) == QJsonArray{} &&
-                    cloudSettingValue(scopedTasksKey, eligibleTask) == QJsonArray{} &&
-                    cloudSettingValue(scopedTasksKey, scopedSave) == scopedSave &&
-                    cloudSettingValue(scopedTasksKey, scopedUpload) == QJsonArray{} &&
-                    cloudSettingLocalValue(scopedTasksKey, QJsonArray{}, scopedUpload) ==
-                        scopedUpload,
-                "scoped settings sync independently and keep automatic upload local");
-        require(cloudSettingSupported(themeKey) &&
-                    cloudSettingValue(tasksKey, autoUpload) == QJsonArray{} &&
-                    cloudSettingLocalValue(tasksKey, QJsonArray{}, autoUpload) == autoUpload &&
-                    cloudSettingLocalValue(tasksKey, eligibleTask, autoUpload) ==
-                        QJsonArray{QStringLiteral("auto_save"), QStringLiteral("upload_to_cloud")},
-                "export task projection always preserves local automatic upload");
-        require(!cloudSettingLayoutComplete(layoutKey, futureLayout) &&
-                    cloudSettingLocalValue(layoutKey, futureLayout, {}) ==
-                        QJsonArray{QStringLiteral("quick.screenshot")},
-                "layout display drops unknown commands without losing the incomplete status");
-        const QString languageKey = QStringLiteral("interface/language");
-        require(cloudSettingValue(languageKey, QStringLiteral("system")) ==
-                        QStringLiteral("system") &&
-                    cloudSettingLocalValue(languageKey, QStringLiteral("es_ES"),
-                                           QStringLiteral("en_US"))
-                        .isUndefined(),
-                "locale preferences require a translation catalog on the receiving device");
-        const QString regularTrayIcon = QStringLiteral("tray/icon");
-        const QString darkTrayIcon = QStringLiteral("tray/dark_icon");
-        const QString localIconPath = QStringLiteral("icons/device-specific.png");
-        const QString dedicatedIcon = QStringLiteral("snow-dark");
-        const QString inheritedIcon = QStringLiteral("inherit");
-        require(cloudSettingLocalValue(darkTrayIcon, dedicatedIcon, inheritedIcon, localIconPath)
-                        .isUndefined() &&
-                    cloudSettingLocalValue(darkTrayIcon, dedicatedIcon, inheritedIcon) ==
-                        dedicatedIcon &&
-                    cloudSettingLocalValue(regularTrayIcon, dedicatedIcon,
-                                           QStringLiteral("default"),
-                                           localIconPath) == dedicatedIcon,
-                "dark mode keeps inherited custom artwork while built-in choices still sync");
-        const QString modelKey = QStringLiteral("screenshot_translation/model");
-        if (cloudSettingSupported(modelKey)) {
-            const QString custom = QStringLiteral("translation:local-account-only");
-            const QString builtIn = QStringLiteral("free-translation");
-            require(cloudSettingValue(modelKey, custom).isUndefined() &&
-                        cloudSettingLocalValue(modelKey, builtIn, custom).isUndefined(),
-                    "custom translation services remain local in both directions");
-        }
-    }
-
     QTemporaryDir directory;
     require(directory.isValid(), "configuration test directory should be available");
     const auto path = directory.filePath(QStringLiteral("config.json"));
@@ -518,16 +368,6 @@ void cloudSyncConfiguration() {
                 operations.front().value(themeKey) == unchanged && store.revision() == revision,
             "same-value resets still record the explicit reset operation");
 
-    const QJsonObject syncState{{QStringLiteral("pending"), true}};
-    require(store.setCloudSyncState(syncState, {{themeKey, QStringLiteral("dark")}}) &&
-                origins.back() == ConfigurationWriteOrigin::Remote && store.flushNow().success,
-            "remote settings and their sync state share a durable transaction");
-    const ConfigurationStore reloaded(path, true, false);
-    require(reloaded.cloudSyncState() == syncState &&
-                reloaded.value(themeKey) == QStringLiteral("dark") &&
-                !reloaded.snapshot().contains(QStringLiteral("_cloud_settings_sync")),
-            "only the live configuration document carries private sync state");
-
     origins.clear();
     operations.clear();
     const QSet explicitlyImported{fontKey};
@@ -535,7 +375,7 @@ void cloudSyncConfiguration() {
                 origins == QList{ConfigurationWriteOrigin::Import,
                                  ConfigurationWriteOrigin::ImportDefaults} &&
                 operations.front().size() == 1 && operations.front().contains(fontKey) &&
-                operations.back().contains(themeKey) && store.cloudSyncState() == syncState,
+                operations.back().contains(themeKey),
             "import reports a supplied preference separately from omitted replacement defaults");
 
     const QString syncColorKey = QStringLiteral("drawing/sync_tool_colors");
@@ -547,13 +387,12 @@ void cloudSyncConfiguration() {
             "the test device chooses its own color");
     QMap<QString, QJsonValue> enable{{syncColorKey, true}};
     require(applyDrawingColorPolicy(store, enable) && enable.value(sharedColorKey) == localColor &&
-                store.setCloudSyncState(syncState, enable) &&
-                !store.value(shapeKey).toObject().contains(stroke),
-            "a downloaded color toggle keeps the device's effective local color");
+                store.setValues(enable) && !store.value(shapeKey).toObject().contains(stroke),
+            "a shared color toggle keeps the device's effective local color");
     QMap<QString, QJsonValue> disable{{syncColorKey, false}};
     require(applyDrawingColorPolicy(store, disable) &&
                 disable.value(shapeKey).toObject().value(stroke) == localColor,
-            "turning off shared color on another device preserves local tool appearance");
+            "turning off shared color preserves local tool appearance");
 }
 void boundStylesMigrateOnceAndSurviveRestart() {
     using namespace snow_shot::storage;
@@ -718,40 +557,6 @@ void desktopToolLayouts() {
         "a newly assigned toolbar tool can stay visible in a saved group");
 }
 
-void journalSnapshotsCoalesce() {
-    using namespace snow_shot::storage;
-    QTemporaryDir directory;
-    require(directory.isValid(), "journal checkpoint directory");
-    const auto path = directory.filePath(QStringLiteral("config.json"));
-    const auto font = QStringLiteral("interface/app_font_size");
-    ConfigurationStore store(path, true, true);
-    QJsonObject journal;
-    int snapshots = 0;
-    store.setCloudSyncJournal(
-        [&](auto origin, const auto&, const auto& values) {
-            journal.insert(font, values.value(font));
-            journal.insert(QStringLiteral("reset"), origin == ConfigurationWriteOrigin::Reset);
-            return true;
-        },
-        [&] {
-            ++snapshots;
-            return journal;
-        });
-    for (int size : {18, 20, 22})
-        require(store.setValue(font, size), "edit a preference before the checkpoint");
-    require(snapshots == 0 && store.isDirty(), "edits journal intent without building snapshots");
-    require(store.flushNow().success && snapshots == 1, "one flush materializes one journal");
-    const ConfigurationStore saved(path, true, false);
-    require(saved.value(font).toInt() == 22 && saved.cloudSyncState() == journal,
-            "the latest journal and preference share the checkpoint");
-
-    require(store.setValue(font, 22, ConfigurationWriteOrigin::Reset) && store.isDirty(),
-            "same-value intent can require a journal-only checkpoint");
-    store.setCloudSyncJournal({}, {});
-    require(snapshots == 2 && store.flushNow().success &&
-                ConfigurationStore(path, true, false).cloudSyncState() == journal,
-            "detaching the journal preserves pending intent for shutdown");
-}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -776,8 +581,7 @@ int main(int argc, char** argv) {
     nativeDefaultsRemainIntact(movies, pictures);
     entryReferencesAndCopiesRemainIndependent();
     desktopToolLayouts();
-    cloudSyncConfiguration();
-    journalSnapshotsCoalesce();
+    localConfigurationWrites();
     boundStylesMigrateOnceAndSurviveRestart();
     require(metadata() == before, "copy mutation must not change any public schema field");
     return 0;

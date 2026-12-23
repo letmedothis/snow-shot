@@ -21,7 +21,6 @@ class DeferredStartup final {
   public:
     using Action = std::function<void()>;
     struct Steps {
-        Action startUpdates;
         Action maintainRegistrations;
         Action prewarmCapture;
         Action restorePins;
@@ -45,9 +44,8 @@ class DeferredStartup final {
         if (state->started || state->stopped)
             return;
         state->started = true;
-        state->steps = {std::move(steps.startUpdates), std::move(steps.maintainRegistrations),
-                        std::move(steps.prewarmCapture), std::move(steps.restorePins),
-                        std::move(steps.configureOcr)};
+        state->steps = {std::move(steps.maintainRegistrations), std::move(steps.prewarmCapture),
+                        std::move(steps.restorePins), std::move(steps.configureOcr)};
         schedule(state);
     }
 
@@ -65,7 +63,7 @@ class DeferredStartup final {
     struct State {
         QPointer<QObject> context;
         std::function<bool()> available;
-        std::array<Action, 5> steps;
+        std::array<Action, 4> steps;
         std::size_t next = 0;
         bool started = false;
         bool stopped = false;

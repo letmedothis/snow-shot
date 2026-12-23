@@ -2654,9 +2654,6 @@ bool BuiltInSettingsBackend::importConfigurationSnapshot(
     staged.insert(enabledKey, previous.value(enabledKey));
     staged.insert(elevatedKey, app::distribution::isStoreManaged() ? QJsonValue(false)
                                                                    : previous.value(elevatedKey));
-    if (app::distribution::isStoreManaged())
-        staged.insert(QStringLiteral("updates/mode"),
-                      previous.value(QStringLiteral("updates/mode")));
 #ifdef Q_OS_WIN
     for (const auto& key : menuSettingKeys())
         staged.insert(key, previous.value(key));

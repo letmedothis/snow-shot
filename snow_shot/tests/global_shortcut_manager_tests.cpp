@@ -1,7 +1,7 @@
 #include "snow_shot/platform/focusedfullscreenwindow.h"
 #include "snow_shot/presentation/globalshortcutmanager.h"
 #include "snow_shot/storage/applicationstorage.h"
-#include "snow_shot/storage/cloudsyncconfiguration.h"
+#include "snow_shot/storage/settingsvalidation.h"
 #include "snow_shot/storage/settingsadapters.h"
 
 #include <QCoreApplication>
@@ -462,14 +462,15 @@ void remoteBindingsReconcileAsOneConfiguration() {
     const auto firstValue = shortcuts::shortcutBindingsToJson(firstBindings);
     const auto secondValue = shortcuts::shortcutBindingsToJson(secondBindings);
     const QMap<QString, QJsonValue> swap{{firstKey, secondValue}, {secondKey, firstValue}};
-    require(!snow_shot::storage::cloudSettingShortcutChangesValid(store.snapshot(),
-                                                                  {{firstKey, secondValue}}) &&
-                snow_shot::storage::cloudSettingShortcutChangesValid(store.snapshot(), swap),
+    require(!snow_shot::storage::settingsShortcutChangesValid(store.snapshot(),
+                                                              {{firstKey, secondValue}}) &&
+                snow_shot::storage::settingsShortcutChangesValid(store.snapshot(), swap),
             "shortcut conflict validation uses the final assignment of the whole swap");
 
     manager.setGlobalShortcutsEnabled(false);
     const int disabledRegistrationCalls = native->registerCalls;
-    require(store.setCloudSyncState({}, swap) && native->registerCalls == disabledRegistrationCalls,
+    require(store.setValues(swap, snow_shot::storage::ConfigurationWriteOrigin::Remote) &&
+                native->registerCalls == disabledRegistrationCalls,
             "remote bindings stay unregistered while global shortcuts are disabled");
     requireDisabled(manager, first, secondBindings);
     requireDisabled(manager, second, firstBindings);

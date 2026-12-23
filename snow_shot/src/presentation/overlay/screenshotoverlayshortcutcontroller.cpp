@@ -4,7 +4,7 @@
 #include "snow_shot/shortcuts/shortcutresolver.h"
 #include "snow_shot/presentation/screenshotoverlayshortcutcontroller.h"
 
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/globalmousedragkeys.h"
 #include "snow_shot/presentation/screenshotinteractionstate.h"
 #include "snow_shot/presentation/screenshotintelligentselectionmodel.h"

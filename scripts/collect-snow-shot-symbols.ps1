@@ -3,17 +3,13 @@ param(
     [Parameter(Mandatory = $true)][string]$BuildDirectory,
     [Parameter(Mandatory = $true)][string]$InstallDirectory,
     [string]$OcrAssetManifest,
-    [string]$UpdaterProfileDirectory,
-    [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
-    [ValidateSet('Full', 'Mini')][string]$Edition = 'Full'
+    [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64'
 )
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot 'snow-shot-editions.ps1')
 . (Join-Path $PSScriptRoot 'snow-build-environment.ps1')
 . (Join-Path $PSScriptRoot 'snow-shot-ocr-release-runtime.ps1')
 $target = Get-SnowWindowsTarget -Architecture $Architecture
-$product = Get-SnowShotEdition $Edition
 $buildRoot = (Resolve-Path -LiteralPath $BuildDirectory).Path
 $installRoot = (Resolve-Path -LiteralPath $InstallDirectory).Path
 $dumpbin = (Get-Command dumpbin.exe -ErrorAction Stop).Source
@@ -78,7 +74,7 @@ $symbolRoot = Join-Path $buildRoot ("symbols-" + [guid]::NewGuid().ToString("N")
 New-Item -ItemType Directory -Path $symbolRoot | Out-Null
 $manifest = [ordered]@{
     schema = 1
-    product = $product.Product
+    product = 'snow-shot'
     configuration = "Release"
     platform = $target.Platform
     revision = (& git -C $PSScriptRoot rev-parse HEAD).Trim()
@@ -112,12 +108,8 @@ foreach ($binary in Get-ChildItem -LiteralPath (Join-Path $installRoot "bin") -F
             $record.age = $Matches.age
             $pdb = $Matches.path.Trim()
             if (-not [System.IO.Path]::IsPathRooted($pdb)) {
-                if ($binary.Name -eq "$($product.Product)-updater.exe" -and $UpdaterProfileDirectory) {
-                    $pdb = Join-Path $UpdaterProfileDirectory $pdb
-                } else {
-                    $cargoDirectory = if ($Edition -eq 'Mini') { 'cargo-mini' } else { 'cargo' }
-                    $pdb = Join-Path $buildRoot "$cargoDirectory\$($target.RustTarget)\release\$pdb"
-                }
+                $cargoDirectory = 'cargo'
+                $pdb = Join-Path $buildRoot "$cargoDirectory\$($target.RustTarget)\release\$pdb"
             }
             if (Test-Path -LiteralPath $pdb -PathType Leaf) {
                 Assert-PdbIdentity -Path $pdb -Signature $record.signature -Age $record.age
@@ -127,13 +119,13 @@ foreach ($binary in Get-ChildItem -LiteralPath (Join-Path $installRoot "bin") -F
             break
         }
     }
-    if ($binary.Name -in @("$($product.Executable).exe", "$($product.Product)-updater.exe", "snow-ocr-process.exe") -and -not $record.pdb) {
+    if ($binary.Name -in @("snow_shot.exe", "snow-ocr-process.exe") -and -not $record.pdb) {
         throw "The matching PDB is missing for $($binary.Name); release symbols are incomplete."
     }
     $manifest.binaries += $record
 }
 $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $symbolRoot "manifest.json") -Encoding utf8
-$archive = Join-Path $buildRoot "$($product.Product)-symbols-$($target.Platform).zip"
+$archive = Join-Path $buildRoot "snow-shot-symbols-$($target.Platform).zip"
 if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive -Force }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($symbolRoot, $archive)

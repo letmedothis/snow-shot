@@ -4,20 +4,12 @@
     <context>
         <name>AboutPageWidget</name>
         <message>
-            <source>%1 / %2 MB</source>
-            <translation>%1 / %2 МБ</translation>
-        </message>
-        <message>
             <source>%1 logo</source>
             <translation>Логотип %1</translation>
         </message>
         <message>
             <source>%1 · %2</source>
             <translation>%1 · %2</translation>
-        </message>
-        <message>
-            <source>%1%</source>
-            <translation>%1%</translation>
         </message>
         <message>
             <source>About %1</source>
@@ -28,32 +20,8 @@
             <translation>О программе Snow Shot</translation>
         </message>
         <message>
-            <source>Automatic updates are unavailable for this copy</source>
-            <translation>В этой копии автоматические обновления недоступны</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Отмена</translation>
-        </message>
-        <message>
-            <source>Cancel download</source>
-            <translation>Отменить загрузку</translation>
-        </message>
-        <message>
             <source>Changelog</source>
             <translation>Список изменений</translation>
-        </message>
-        <message>
-            <source>Check</source>
-            <translation>Проверить</translation>
-        </message>
-        <message>
-            <source>Check for updates</source>
-            <translation>Проверить обновления</translation>
-        </message>
-        <message>
-            <source>Checking for updates…</source>
-            <translation>Проверка обновлений…</translation>
         </message>
         <message>
             <source>Copied</source>
@@ -80,30 +48,6 @@
             <translation>Текущая версия: %1</translation>
         </message>
         <message>
-            <source>Details</source>
-            <translation>Подробнее</translation>
-        </message>
-        <message>
-            <source>Download</source>
-            <translation>Скачать</translation>
-        </message>
-        <message>
-            <source>Download update</source>
-            <translation>Скачать обновление</translation>
-        </message>
-        <message>
-            <source>Downloading %1 of %2 MB</source>
-            <translation>Загрузка %1 из %2 МБ</translation>
-        </message>
-        <message>
-            <source>Downloading update…</source>
-            <translation>Загрузка обновления…</translation>
-        </message>
-        <message>
-            <source>Downloading…</source>
-            <translation>Загрузка…</translation>
-        </message>
-        <message>
             <source>Downloads</source>
             <translation>Загрузки</translation>
         </message>
@@ -128,40 +72,12 @@
             <translation>Лицензия</translation>
         </message>
         <message>
-            <source>Microsoft Store</source>
-            <translation>Microsoft Store</translation>
-        </message>
-        <message>
-            <source>Open Microsoft Store</source>
-            <translation>Открыть Microsoft Store</translation>
-        </message>
-        <message>
-            <source>Preparing to restart and update…</source>
-            <translation>Подготовка к перезапуску и обновлению…</translation>
-        </message>
-        <message>
             <source>Preview</source>
             <translation>Предварительная версия</translation>
         </message>
         <message>
-            <source>Ready to install %1</source>
-            <translation>Готово к установке %1</translation>
-        </message>
-        <message>
-            <source>Restart</source>
-            <translation>Перезапустить</translation>
-        </message>
-        <message>
-            <source>Restart and update</source>
-            <translation>Перезапустить и обновить</translation>
-        </message>
-        <message>
             <source>Snow Shot logo</source>
             <translation>Логотип Snow Shot</translation>
-        </message>
-        <message>
-            <source>Software updates</source>
-            <translation>Обновления ПО</translation>
         </message>
         <message>
             <source>Third-party notices</source>
@@ -172,48 +88,12 @@
             <translation>Недоступно</translation>
         </message>
         <message>
-            <source>Update %1 is ready. It will install after you quit and be available on your next launch</source>
-            <translation>Обновление %1 готово. Оно установится после выхода из приложения и будет доступно при следующем запуске</translation>
-        </message>
-        <message>
-            <source>Update %1 will install when you quit</source>
-            <translation>Обновление %1 установится при выходе из приложения</translation>
-        </message>
-        <message>
-            <source>Update available: %1</source>
-            <translation>Доступно обновление: %1</translation>
-        </message>
-        <message>
-            <source>Update download progress</source>
-            <translation>Ход загрузки обновления</translation>
-        </message>
-        <message>
-            <source>Update failed</source>
-            <translation>Ошибка обновления</translation>
-        </message>
-        <message>
-            <source>Updates are managed by Microsoft Store</source>
-            <translation>Обновлениями управляет Microsoft Store</translation>
-        </message>
-        <message>
             <source>User guide</source>
             <translation>Руководство</translation>
         </message>
         <message>
-            <source>Verifying update…</source>
-            <translation>Проверка обновления…</translation>
-        </message>
-        <message>
             <source>Version</source>
             <translation>Версия</translation>
-        </message>
-        <message>
-            <source>View update details</source>
-            <translation>Подробнее об обновлении</translation>
-        </message>
-        <message>
-            <source>You are up to date</source>
-            <translation>У вас последняя версия</translation>
         </message>
     </context>
     <context>
@@ -231,8 +111,8 @@
             <translation>Не удалось запустить приложение замены</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, or updating before restarting</source>
-            <translation>Завершите захват, запись, экспорт или обновление перед перезапуском</translation>
+            <source>Finish capturing, recording, or exporting before restarting</source>
+            <translation>Перед перезапуском завершите захват, запись или экспорт</translation>
         </message>
         <message>
             <source>The replacement application did not acknowledge the restart</source>
@@ -379,12 +259,12 @@
     <context>
         <name>EditionMetadata</name>
         <message>
-            <source>Snow Shot</source>
-            <translation>Snow Shot</translation>
-        </message>
-        <message>
             <source>Snow Shot Mini</source>
             <translation>Snow Shot Mini</translation>
+        </message>
+        <message>
+            <source>Snow Shot Personal</source>
+            <translation>Snow Shot Personal</translation>
         </message>
     </context>
     <context>
@@ -863,44 +743,20 @@
     <context>
         <name>snow_shot::app::ApplicationController</name>
         <message>
-            <source>%1 %2 is available. Open About for update options</source>
-            <translation>Доступна версия %1 %2. Откройте «О программе», чтобы выбрать способ обновления</translation>
-        </message>
-        <message>
-            <source>An update is ready. Open About to restart and update %1</source>
-            <translation>Обновление готово. Откройте «О программе», чтобы перезапустить приложение и обновить %1</translation>
-        </message>
-        <message>
-            <source>An update is ready. Open About to restart and update Snow Shot</source>
-            <translation>Обновление готово. Откройте «О программе», чтобы перезапустить приложение и обновить Snow Shot</translation>
-        </message>
-        <message>
             <source>Could not pin selected files to screen</source>
             <translation>Не удалось закрепить выбранные файлы на экране</translation>
         </message>
         <message>
-            <source>Finish capturing, recording, exporting, recognizing text, or updating before changing storage</source>
-            <translation>Завершите захват, запись, экспорт, распознавание текста или обновление перед изменением хранилища</translation>
-        </message>
-        <message>
-            <source>Finish capturing, recording, or exporting before updating</source>
-            <translation>Завершите захват, запись или экспорт перед обновлением</translation>
+            <source>Finish capturing, recording, exporting, or recognizing text before changing storage</source>
+            <translation>Перед изменением хранилища завершите захват, запись, экспорт или распознавание текста</translation>
         </message>
         <message>
             <source>Restart failed</source>
             <translation>Не удалось перезапустить</translation>
         </message>
         <message>
-            <source>Snow Shot %1 is available. Open About for update options</source>
-            <translation>Доступна версия Snow Shot %1. Откройте «О программе», чтобы выбрать способ обновления</translation>
-        </message>
-        <message>
             <source>The selected file path is invalid</source>
             <translation>Путь к выбранному файлу недопустим</translation>
-        </message>
-        <message>
-            <source>Your settings could not be saved. Please retry before updating</source>
-            <translation>Не удалось сохранить настройки. Повторите попытку перед обновлением</translation>
         </message>
     </context>
     <context>
@@ -919,10 +775,6 @@
         <message>
             <source>Capture</source>
             <translation>Захват</translation>
-        </message>
-        <message>
-            <source>Update</source>
-            <translation>Обновить</translation>
         </message>
         <message>
             <source>Video export completed</source>

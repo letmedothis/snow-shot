@@ -77,7 +77,7 @@ QJsonObject readSnowAnnotations(QFile& file, const QByteArray& dictionary) {
         if (key == "product") {
             snowProduct = value == "Snow Shot" || value == "Snow Shot Mini";
         } else if (key == "role") {
-            if (value == "application" || value == "ocr" || value == "updater")
+            if (value == "application" || value == "ocr")
                 fields.insert(QStringLiteral("process_role"), QString::fromLatin1(value));
         } else if (key == "session") {
             static const QRegularExpression sessionId(QStringLiteral("\\A[a-fA-F0-9]{32}\\z"));

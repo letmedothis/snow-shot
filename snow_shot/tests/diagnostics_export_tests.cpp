@@ -116,13 +116,12 @@ void pathSelection() {
                                  QStringLiteral("snow_shot"),
                                  {}};
     const auto custom = diagnosticsOptionsForPaths(paths);
-    require(
-        custom.directories ==
-                QStringList{QDir(paths.selectedDirectory).filePath("logs"),
-                            QDir(paths.stableDirectory).filePath("logs"),
-                            QDir(paths.temporaryDirectory).filePath("SnowShot/snow_shot/logs")} &&
-            custom.crashCaptureDirectory.isEmpty(),
-        "custom storage takes precedence and capture follows the chosen writable log root");
+    require(custom.directories == QStringList{QDir(paths.selectedDirectory).filePath("logs"),
+                                              QDir(paths.stableDirectory).filePath("logs"),
+                                              QDir(paths.temporaryDirectory)
+                                                  .filePath("SnowShotPersonal/snow_shot/logs")} &&
+                custom.crashCaptureDirectory.isEmpty(),
+            "custom storage takes precedence and capture follows the chosen writable log root");
     for (const auto& unavailable : {QString(), QStringLiteral("relative")}) {
         paths.stableDirectory = unavailable;
         const auto options = diagnosticsOptionsForPaths(paths);
@@ -155,7 +154,7 @@ void pathSelection() {
         QCoreApplication::setOrganizationName(organization);
         QCoreApplication::setApplicationName(application);
     });
-    QCoreApplication::setOrganizationName(QStringLiteral("SnowShot"));
+    QCoreApplication::setOrganizationName(QStringLiteral("SnowShotPersonal"));
     QCoreApplication::setApplicationName(QStringLiteral("snow_shot"));
     paths.stableDirectory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     paths.selectedDirectory.clear();
@@ -210,7 +209,8 @@ void captureFollowsWritableLogDirectory() {
     verify(QDir(paths.stableDirectory).filePath(QStringLiteral("logs")));
     paths.stableDirectory = directory.filePath(QStringLiteral("blocked-appdata"));
     put(paths.stableDirectory, "blocked");
-    verify(QDir(paths.temporaryDirectory).filePath(QStringLiteral("SnowShot/snow_shot/logs")));
+    verify(
+        QDir(paths.temporaryDirectory).filePath(QStringLiteral("SnowShotPersonal/snow_shot/logs")));
     paths.selectedDirectory = directory.filePath(QStringLiteral("standard"));
     paths.stableDirectory = paths.selectedDirectory;
     require(diagnosticsOptionsForPaths(paths).directories.size() == 2,
@@ -698,11 +698,10 @@ void windowsEventExports() {
         xml(QStringLiteral("Application Hang"), 1002,
             QStringLiteral("<Data Name='AppName'>snow-ocr-process-1.5.8-windows-x64.exe</Data>"
                            "<Data Name='HangType'>Unknown</Data>"));
-    const auto wer =
-        xml(QStringLiteral("Windows Error Reporting"), 1001,
-            QStringLiteral(
-                "<Data Name='EventName'>APPCRASH</Data><Data Name='P1'>snow-shot-updater.exe</Data>"
-                "<Data Name='P9'>PRIVATE</Data><Data Name='AttachedFiles'>PRIVATE</Data>"));
+    const auto wer = xml(
+        QStringLiteral("Windows Error Reporting"), 1001,
+        QStringLiteral("<Data Name='EventName'>APPCRASH</Data><Data Name='P1'>snow_shot.exe</Data>"
+                       "<Data Name='P9'>PRIVATE</Data><Data Name='AttachedFiles'>PRIVATE</Data>"));
     const auto handler = xml(QStringLiteral("Application Error"), 1000,
                              QStringLiteral("<Data Name='AppName'>crashpad_handler.exe</Data><Data "
                                             "Name='AppPath'>%1/crashpad_handler.exe</Data>")
@@ -724,8 +723,7 @@ void windowsEventExports() {
                 .replace(QStringLiteral("ReportId"), QStringLiteral("IntegratorReportId")) +
             QStringLiteral("</EventData>"));
     QString handlerWer = wer;
-    handlerWer.replace(QStringLiteral("snow-shot-updater.exe"),
-                       QStringLiteral("crashpad_handler.exe"));
+    handlerWer.replace(QStringLiteral("snow_shot.exe"), QStringLiteral("crashpad_handler.exe"));
     handlerWer.replace(QStringLiteral("</EventData>"),
                        correlationId + QStringLiteral("</EventData>"));
     QStringList records{crash, hang, wer, handlerWer, matchedHandler, unrelated, otherHandler};

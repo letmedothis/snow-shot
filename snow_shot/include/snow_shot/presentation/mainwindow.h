@@ -7,7 +7,7 @@
 #include <optional>
 
 #include "snow_shot/app/edition.h"
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/globalmousetypes.h"
 #include "snow_shot/presentation/historybatchexportrequest.h"
 #include "snow_shot/presentation/windowgeometrymemory.h"

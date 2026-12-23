@@ -1,5 +1,4 @@
 #include "snow_shot/presentation/settings/settingsruntimesession.h"
-#include "snow_shot/storage/cloudsyncconfiguration.h"
 #include "snow_shot/proxyconfiguration.h"
 #if SNOW_SHOT_ENABLE_API_CONFIGURATION
 #include "snow_shot/serverconfiguration.h"
@@ -205,14 +204,6 @@ QStringList SettingsRuntimeSession::dirtyFieldIds() const {
 
 bool SettingsRuntimeSession::submitDraft(const QString& fieldId, const QVariant& value) {
     return submitDraftInternal(fieldId, value, false);
-}
-
-bool SettingsRuntimeSession::submitExplicitDraft(const QString& fieldId, const QVariant& value) {
-    const auto* descriptor = descriptorFor(fieldId);
-    // An explicit assignment can replace an unset or reset cloud operation even when
-    // the accepted value is already displayed locally.
-    return submitDraftInternal(
-        fieldId, value, descriptor && storage::cloudSettingSupported(descriptor->configurationKey));
 }
 
 bool SettingsRuntimeSession::submitDraftInternal(const QString& fieldId, const QVariant& value,

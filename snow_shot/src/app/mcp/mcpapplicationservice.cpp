@@ -7,13 +7,13 @@
 #include "mcpreplayregistry_p.h"
 #include "snow_shot/storage/applicationstorage.h"
 #include "snow_shot/storage/capturehistoryrepository.h"
-#include "snow_shot/storage/cloudsyncconfiguration.h"
+#include "snow_shot/storage/settingsvalidation.h"
+#include "snow_shot/storage/configurationschema.h"
 #include "snow_shot/storage/configurationarchive.h"
 #if SNOW_SHOT_ENABLE_TEXT_TRANSLATION
 #include "snow_shot/translation/translationservice.h"
 #include "snow_shot/translation/translationlanguages.h"
 #endif
-#include "snow_shot/update/updateservice.h"
 #include "snow_shot/platform/windows/monitorgeometry.h"
 #include "snowimageqtcodec.h"
 #include <QBuffer>
@@ -107,23 +107,6 @@ QJsonObject permissionJson(presentation::AppPermissionService* service) {
     return {{QStringLiteral("permissions"), permissions}};
 }
 
-QJsonObject updateJson(update::UpdateService* service) {
-    if (!service)
-        return {{QStringLiteral("state"), QStringLiteral("unavailable")}};
-    const auto& status = service->status();
-    static const QStringList states{
-        QStringLiteral("unavailable"), QStringLiteral("idle"),        QStringLiteral("checking"),
-        QStringLiteral("available"),   QStringLiteral("downloading"), QStringLiteral("verifying"),
-        QStringLiteral("ready"),       QStringLiteral("applying"),    QStringLiteral("failed")};
-    return {{QStringLiteral("state"), states.value(static_cast<int>(status.state))},
-            {QStringLiteral("version"), status.version},
-            {QStringLiteral("received_bytes"), status.received},
-            {QStringLiteral("total_bytes"), status.total},
-            {QStringLiteral("installation"),
-             service->managedByStore()         ? QStringLiteral("microsoft_store")
-             : service->capabilities().install ? QStringLiteral("native_updater")
-                                               : QStringLiteral("official_website")}};
-}
 } // namespace
 
 struct McpApplicationService::Impl {
@@ -134,8 +117,6 @@ struct McpApplicationService::Impl {
 #if SNOW_SHOT_ENABLE_TEXT_TRANSLATION
     QHash<QString, QPointer<translation::TranslationJob>> translations;
 #endif
-    QString activeUpdateJob;
-    quint64 activeUpdateOwner = 0;
     int admittedWork = 0;
     QHash<QString, std::shared_ptr<std::atomic_bool>> pendingReads;
     McpReplayRegistry requests;
@@ -449,8 +430,6 @@ QStringList McpApplicationService::methods() {
         QStringLiteral("snow_shot_storage_cleanup"),
         QStringLiteral("snow_shot_permissions_get"),
         QStringLiteral("snow_shot_permissions_request"),
-        QStringLiteral("snow_shot_updates_status"),
-        QStringLiteral("snow_shot_updates_action"),
         QStringLiteral("snow_shot_templates_list"),
         QStringLiteral("snow_shot_templates_update"),
 #if SNOW_SHOT_ENABLE_TEXT_TRANSLATION
@@ -534,8 +513,7 @@ void McpApplicationService::Impl::handle(const ScreenshotMcpRequest& request,
              {QStringLiteral("platform"), QSysInfo::productType()},
              {QStringLiteral("storage"), storageJson(ports.storage->status())},
              {QStringLiteral("settings_revision"), static_cast<qint64>(configuration().revision())},
-             {QStringLiteral("permissions"), permissionJson(ports.permissions)},
-             {QStringLiteral("updates"), updateJson(ports.updates)}});
+             {QStringLiteral("permissions"), permissionJson(ports.permissions)}});
     } else if (method == u"snow_shot_app_displays") {
         QJsonArray displays;
         for (auto* screen : QGuiApplication::screens()) {
@@ -601,7 +579,7 @@ void McpApplicationService::Impl::handle(const ScreenshotMcpRequest& request,
             if (field &&
                 (field->kind == settings::SettingsFieldKind::ShortcutAction ||
                  field->kind == settings::SettingsFieldKind::LocalShortcut) &&
-                storage::cloudSettingSupported(field->configurationKey)) {
+                storage::ConfigurationSchema::contains(field->configurationKey)) {
                 bindingValues.insert(field->configurationKey, settingsJson(value));
                 bindingFields.append(it.key());
             }
@@ -640,8 +618,8 @@ void McpApplicationService::Impl::handle(const ScreenshotMcpRequest& request,
                         if (bindingsApplied)
                             continue;
                         auto& store = configuration();
-                        if (!storage::cloudSettingShortcutChangesValid(store.snapshot(),
-                                                                       bindingValues) ||
+                        if (!storage::settingsShortcutChangesValid(store.snapshot(),
+                                                                   bindingValues) ||
                             !(hasContextMenuShortcut
                                   ? ports.settings->applyContextMenuShortcutBatch(bindingValues)
                                   : store.setValues(bindingValues))) {
@@ -655,11 +633,10 @@ void McpApplicationService::Impl::handle(const ScreenshotMcpRequest& request,
                         continue;
                     }
                     const auto auxiliary = auxiliaries.constFind(it.key());
-                    const bool submitted =
-                        auxiliary == auxiliaries.cend()
-                            ? ports.settings->submitExplicitDraft(it.key(), it.value())
-                            : ports.settings->applyIntegerValue(auxiliary->binding,
-                                                                it.value().toInt());
+                    const bool submitted = auxiliary == auxiliaries.cend()
+                                               ? ports.settings->submitDraft(it.key(), it.value())
+                                               : ports.settings->applyIntegerValue(
+                                                     auxiliary->binding, it.value().toInt());
                     if (!submitted) {
                         rejected = it.key();
                         return false;
@@ -811,117 +788,6 @@ void McpApplicationService::Impl::handle(const ScreenshotMcpRequest& request,
             return;
         }
         error(QStringLiteral("invalid_parameters"), QStringLiteral("permission"));
-    } else if (method == u"snow_shot_updates_status") {
-        finish(updateJson(ports.updates));
-    } else if (method == u"snow_shot_updates_action") {
-        if (!ports.updates || !ports.updates->capabilities().check) {
-            error(QStringLiteral("unsupported"));
-            return;
-        }
-        const auto action = params.value(QStringLiteral("action")).toString();
-        if (action == u"check" || action == u"download") {
-            if (action == u"download" && !ports.updates->capabilities().download) {
-                error(QStringLiteral("unsupported"));
-                return;
-            }
-            if (ports.updates->busy() || !activeUpdateJob.isEmpty() ||
-                (action == u"check" && !ports.updates->canCheck())) {
-                error(QStringLiteral("busy"));
-                return;
-            }
-            if (action == u"download" &&
-                ports.updates->status().state != update::UpdateState::Available) {
-                error(QStringLiteral("invalid_state"));
-                return;
-            }
-            const auto id = ports.jobs->start(request.connectionId, method);
-            if (!lifetime)
-                return;
-            if (id.isEmpty()) {
-                error(QStringLiteral("queue_full"));
-                return;
-            }
-            activeUpdateJob = id;
-            activeUpdateOwner = request.connectionId;
-            auto* observation = new QObject(&q);
-            ports.jobs->setCancellation(id, [guard = QPointer<McpApplicationService>(&q),
-                                             observation = QPointer<QObject>(observation), id] {
-                if (guard && guard->m_impl->activeUpdateJob == id) {
-                    guard->m_impl->activeUpdateJob.clear();
-                    guard->m_impl->ports.updates->cancel();
-                }
-                if (observation)
-                    observation->deleteLater();
-            });
-            if (!lifetime)
-                return;
-            QObject::connect(ports.updates, &update::UpdateService::statusChanged, observation,
-                             [this, id] {
-                                 if (activeUpdateJob != id)
-                                     return;
-                                 ports.jobs->progress(id, updateJson(ports.updates));
-                             });
-            QObject::connect(ports.updates, &update::UpdateService::operationFinished, observation,
-                             [this, observation = QPointer<QObject>(observation), id,
-                              action](const QString& operation, const QString& outcome) {
-                                 if (activeUpdateJob != id || operation != action)
-                                     return;
-                                 activeUpdateJob.clear();
-                                 if (outcome == u"success")
-                                     ports.jobs->complete(id, updateJson(ports.updates));
-                                 else if (outcome == u"cancelled")
-                                     ports.jobs->cancel(activeUpdateOwner, id);
-                                 else
-                                     ports.jobs->fail(id, QStringLiteral("update_failed"));
-                                 if (observation)
-                                     observation->deleteLater();
-                             });
-            finish({{QStringLiteral("job_id"), id}});
-            if (!lifetime)
-                return;
-            if (action == u"check")
-                ports.updates->check();
-            else
-                ports.updates->download();
-            return;
-        } else if (action == u"cancel") {
-            if (!activeUpdateJob.isEmpty() && activeUpdateOwner != request.connectionId) {
-                error(QStringLiteral("job_not_found"));
-                return;
-            }
-            if (!activeUpdateJob.isEmpty()) {
-                const auto id = activeUpdateJob;
-                const auto owner = activeUpdateOwner;
-                ports.jobs->cancel(owner, id);
-            } else
-                ports.updates->cancel();
-            if (!lifetime)
-                return;
-        } else if (action == u"apply") {
-            if (!ports.updates->capabilities().install) {
-                error(QStringLiteral("unsupported"));
-                return;
-            }
-            if (ports.updates->status().state != update::UpdateState::Ready) {
-                error(QStringLiteral("invalid_state"));
-                return;
-            }
-            if (!ports.restartAllowed || !ports.restartAllowed()) {
-                error(QStringLiteral("busy"));
-                return;
-            }
-            auto response = reply(request, {{QStringLiteral("accepted"), true}});
-            response.afterSend = [service = QPointer<update::UpdateService>(ports.updates)] {
-                if (service)
-                    service->beginApply();
-            };
-            completion(std::move(response));
-            return;
-        } else {
-            error(QStringLiteral("invalid_parameters"), QStringLiteral("action"));
-            return;
-        }
-        finish(updateJson(ports.updates));
     } else if (method == u"snow_shot_history_list") {
         const auto snapshot = ports.storage->captureHistory().recordsSnapshot();
         const auto cursor = params.value(QStringLiteral("cursor")).toString();

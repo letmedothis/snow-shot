@@ -619,7 +619,6 @@ bool downloadOnce(QNetworkAccessManager* manager, const FileDescriptor& descript
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("SnowShot/ocr-assets"));
-    request.setRawHeader("Referer", "https://www.modelscope.cn/");
     QNetworkReply* reply = manager->get(request);
     QEventLoop loop;
     QTimer timeout;

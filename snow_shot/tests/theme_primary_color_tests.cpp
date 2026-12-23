@@ -21,46 +21,6 @@
 namespace {
 using snow_shot::tests::require;
 
-void requireUpdateAppearance() {
-    const auto& resolved = adqt::theme::ThemeManager::instance().globalResolvedTheme();
-    const adqt::theme::ThemeColors& colors = resolved.values;
-    const adqt::theme::ThemeMetrics& metrics = resolved.values;
-    const QJsonObject appearance =
-        snow_shot::presentation::styles::ThemeManager::instance().updateProgressAppearance();
-    require(appearance.size() == 16, "updater appearance contains the complete token contract");
-    const bool dark = resolved.config.scheme == adqt::theme::ThemeScheme::Dark;
-    require(appearance.value(QStringLiteral("background")).toInt() ==
-                    (dark ? 0x1f1f1f : 0xffffff) &&
-                appearance.value(QStringLiteral("text")).toInt() == (dark ? 0xdddddd : 0x1f1f1f) &&
-                appearance.value(QStringLiteral("textSecondary")).toInt() ==
-                    (dark ? 0xb1b1b1 : 0x595959) &&
-                appearance.value(QStringLiteral("textTertiary")).toInt() ==
-                    (dark ? 0x848484 : 0x8c8c8c) &&
-                appearance.value(QStringLiteral("fillSecondary")).toInt() ==
-                    (dark ? 0x3a3a3a : 0xf0f0f0) &&
-                appearance.value(QStringLiteral("fillTertiary")).toInt() ==
-                    (dark ? 0x313131 : 0xf5f5f5),
-            "updater flattens translucent tokens over its elevated surface");
-    const auto rgb = [](const QColor& color) { return static_cast<int>(color.rgb() & 0xffffffU); };
-    require(appearance.value(QStringLiteral("primary")).toInt() == rgb(colors.colorPrimary) &&
-                appearance.value(QStringLiteral("primaryBackground")).toInt() ==
-                    rgb(colors.colorPrimaryBg) &&
-                appearance.value(QStringLiteral("border")).toInt() ==
-                    (dark ? 0x303030 : 0xf0f0f0) &&
-                appearance.value(QStringLiteral("success")).toInt() == rgb(colors.colorSuccess) &&
-                appearance.value(QStringLiteral("error")).toInt() == rgb(colors.colorError),
-            "updater inherits resolved accent and semantic colors");
-    require(appearance.value(QStringLiteral("fontFamily")).toString() ==
-                    QApplication::font().family() &&
-                appearance.value(QStringLiteral("fontSize")).toInt() == qRound(metrics.fontSize) &&
-                appearance.value(QStringLiteral("smallFontSize")).toInt() ==
-                    qRound(metrics.fontSizeSM) &&
-                appearance.value(QStringLiteral("borderRadius")).toInt() ==
-                    qRound(metrics.borderRadiusLG) &&
-                appearance.value(QStringLiteral("motion")).toBool() == resolved.config.motion,
-            "updater inherits application typography, popup radius, and motion preference");
-}
-
 void requireThemeConfigConversions() {
     namespace styles = snow_shot::presentation::styles;
     auto& theme = styles::ThemeManager::instance();
@@ -164,7 +124,6 @@ int main(int argc, char** argv) try {
     theme.initialize(application);
     require(adqt::theme::ThemeManager::instance().config().primary == saved,
             "startup applies saved primary color");
-    requireUpdateAppearance();
     snow_shot::presentation::GlobalShortcutManager shortcuts;
     settings::BuiltInSettingsBackend backend(shortcuts);
     const auto binding = settings::SettingsColorBinding::ThemePrimaryColor;
@@ -176,7 +135,6 @@ int main(int argc, char** argv) try {
                 preferences.themePrimaryColor() == custom && changes == 1 &&
                 adqt::theme::ThemeManager::instance().config().primary == custom,
             "editing primary persists and updates the live theme");
-    requireUpdateAppearance();
     require(appStorage.flushNow().success, "flush custom theme preference");
     const storage::ConfigurationStore reloaded(
         QDir(appStorage.configurationDirectory()).filePath(QStringLiteral("config.json")), true,
@@ -193,7 +151,6 @@ int main(int argc, char** argv) try {
         theme.setThemeMode(mode);
         require(adqt::theme::ThemeManager::instance().config().primary == custom,
                 "appearance changes preserve primary color");
-        requireUpdateAppearance();
     }
     const QString originalFamily = QApplication::font().family();
     const int fontId = QFontDatabase::addApplicationFont(
@@ -201,48 +158,18 @@ int main(int argc, char** argv) try {
     const QString customFont = QStringLiteral("Snow Recording Test Mono");
     require(fontId >= 0 && QFontDatabase::applicationFontFamilies(fontId).contains(customFont) &&
                 QFontDatabase::hasFamily(customFont) && originalFamily != customFont,
-            "load a distinct installed font for the updater preference");
-    require(theme.setAppFontFamily(customFont), "configure updater font through app preference");
-    requireUpdateAppearance();
-    require(theme.updateProgressAppearance().value(QStringLiteral("fontFamily")).toString() ==
-                customFont,
-            "updater receives the configured application font");
-    const QString unavailable = QStringLiteral("Snow Shot Missing Updater Font");
+            "load a distinct installed font for the application preference");
+    require(theme.setAppFontFamily(customFont), "configure font through app preference");
+    const QString unavailable = QStringLiteral("Snow Shot Missing Font");
     require(!QFontDatabase::hasFamily(unavailable) && theme.setAppFontFamily(unavailable) &&
                 theme.appFontFamily() == unavailable &&
                 QApplication::font().family() == originalFamily,
             "an unavailable preference preserves its name but uses the original application font");
-    requireUpdateAppearance();
     require(backend.resetSection(settings::SettingsSectionReset::GeneralSettings) &&
                 preferences.themePrimaryColor() == QColor("#1677ff") &&
                 adqt::theme::ThemeManager::instance().config().primary == QColor("#1677ff"),
             "general reset restores the default primary color immediately");
     theme.setThemeMode(styles::ThemeMode::Light);
-    requireUpdateAppearance();
-    const QJsonObject defaultAppearance = theme.updateProgressAppearance();
-    require(defaultAppearance.value(QStringLiteral("background")).toInt() == 0xffffff &&
-                defaultAppearance.value(QStringLiteral("primary")).toInt() == 0x1677ff &&
-                defaultAppearance.value(QStringLiteral("fontSize")).toInt() == 14 &&
-                defaultAppearance.value(QStringLiteral("smallFontSize")).toInt() == 12 &&
-                defaultAppearance.value(QStringLiteral("borderRadius")).toInt() == 8,
-            "default updater matches Ant's comfortable notification and small progress tokens");
-    const QFont previousFont = QApplication::font();
-    const QString oversizedFamily(64 * 1024, QLatin1Char('A'));
-    QFont oversizedFont = previousFont;
-    oversizedFont.setFamily(oversizedFamily);
-    QApplication::setFont(oversizedFont);
-    const QJsonObject boundedAppearance = theme.updateProgressAppearance();
-    QApplication::setFont(previousFont);
-    require(boundedAppearance.value(QStringLiteral("fontFamily")).toString() ==
-                    oversizedFamily.left(63) &&
-                QJsonDocument(boundedAppearance).toJson(QJsonDocument::Compact).size() < 2048,
-            "imported font names are bounded before updater protocol serialization");
-    auto motionConfig = adqt::theme::ThemeManager::instance().config();
-    motionConfig.motion = false;
-    adqt::theme::ThemeManager::instance().setConfig(motionConfig);
-    requireUpdateAppearance();
-    require(!theme.updateProgressAppearance().value(QStringLiteral("motion")).toBool(),
-            "updater respects disabled Ant motion");
     requireThemeConfigConversions();
     require(appStorage.flushNow().success, "flush theme preferences");
     return 0;

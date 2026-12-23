@@ -8,7 +8,7 @@
 
 namespace snow_shot::app {
 // Own only successfully acquired pause handles. Release in reverse order once, even after
-// partial preparation. Transaction state and commitment remain in storage/the updater.
+// partial preparation. Transaction state and commitment remain in the owning service.
 class QuiescenceSession final {
   public:
     QuiescenceSession() = default;

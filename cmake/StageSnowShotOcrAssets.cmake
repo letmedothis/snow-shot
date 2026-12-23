@@ -154,7 +154,6 @@ function(_snow_ocr_fetch _url _size _sha256 _dest _out)
         TIMEOUT 600
         INACTIVITY_TIMEOUT 120
         TLS_VERIFY ON
-        HTTPHEADER "Referer: https://www.modelscope.cn/"
     )
     list(GET _status 0 _status_code)
     list(GET _status 1 _status_text)

@@ -1,7 +1,7 @@
 #ifndef SNOW_SHOT_PRESENTATION_APPPERMISSIONSERVICE_H
 #define SNOW_SHOT_PRESENTATION_APPPERMISSIONSERVICE_H
 
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/globalmousetypes.h"
 #include <QObject>
 #include <QSet>

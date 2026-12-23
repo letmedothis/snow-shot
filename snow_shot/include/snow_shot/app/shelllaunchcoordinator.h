@@ -8,9 +8,8 @@
 
 namespace snow_shot::app {
 
-// GUI-thread owner of accepted launch intent while storage or the updater holds admission.
-// Inspection does not reserve capacity: the transport owns receipts, and the updater owns
-// durable transfer/acknowledgement. Accepted paths preserve invocation order, including repeats.
+// GUI-thread owner of accepted launch intent during storage moves and OS shutdown.
+// Accepted paths preserve invocation order, including repeats.
 class ShellLaunchCoordinator final {
   public:
     struct Request {
@@ -27,14 +26,11 @@ class ShellLaunchCoordinator final {
         QStringList fileArguments;
         bool foreground = false;
 
-        // Normal replay arguments omit updater-private flags. An empty intent is not a launch.
+        // An empty intent is not a launch.
         [[nodiscard]] QStringList replayArguments() const;
     };
-    using UpdateAdmission = std::function<bool(const Intent&)>;
 
     [[nodiscard]] static Request parse(const QStringList& arguments);
-    [[nodiscard]] bool acceptsUpdate(const Request& request, bool accepting,
-                                     const UpdateAdmission& admission) const;
     [[nodiscard]] Intent retainUpdate(const Request& request);
     void retainStorage(const Request& request);
     // Taking transfers ownership before replay, so reentrant input belongs to the next batch.

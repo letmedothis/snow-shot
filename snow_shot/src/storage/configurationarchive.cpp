@@ -1,7 +1,7 @@
 #include "snow_shot/mouseoperations.h"
 #include "snow_shot/storage/configurationarchive.h"
 #include "snow_shot/app/edition.h"
-#include "snow_shot/storage/cloudsyncconfiguration.h"
+#include "snow_shot/storage/settingsvalidation.h"
 #include "snow_shot/storage/configurationschema.h"
 #include "snow_shot/platform/minizippath.h"
 
@@ -375,7 +375,7 @@ ConfigurationArchiveReadResult ConfigurationArchive::read(const QString& archive
                 const bool listIntact = !raw.isArray() || !supplied.value.isArray() ||
                                         raw.toArray().size() == supplied.value.toArray().size();
                 if (supplied.valid && supplied.value == normalized.value && listIntact &&
-                    cloudSettingLayoutComplete(it.key(), raw))
+                    settingsLayoutComplete(it.key(), raw))
                     result.explicitlyImported.insert(it.key());
             }
         }

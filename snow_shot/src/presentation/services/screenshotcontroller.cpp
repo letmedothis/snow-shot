@@ -24,7 +24,7 @@
 #endif
 #include "snow_shot/presentation/screenshotexportnaming.h"
 #include "snow_shot/presentation/screenshotlivewindowrequest.h"
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/presentation/screenshotprintservice.h"
 #include "snow_shot/presentation/screenshotairdropservice.h"
 #include "screenshotprintinteractionguard.h"

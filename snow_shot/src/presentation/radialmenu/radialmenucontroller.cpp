@@ -2,7 +2,7 @@
 #include "radialmenucontroller.h"
 
 #include "radialmenupopup.h"
-#include "snow_shot/presentation/globalactiontraits.h"
+#include "snow_shot/shortcuts/globalactiontraits.h"
 #include "snow_shot/presentation/globalshortcutmanager.h"
 #include "snow_shot/storage/applicationstorage.h"
 #include "snow_shot/storage/radialmenusettings.h"

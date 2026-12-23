@@ -189,15 +189,6 @@ choices!(CleanupKind {
 });
 input!(Cleanup { kind: CleanupKind });
 input!(Permission { permission: String, open_settings: Option<bool> });
-choices!(UpdateAction {
-    Check,
-    Download,
-    Cancel,
-    Apply
-});
-input!(UpdateInput {
-    action: UpdateAction
-});
 choices!(TemplateKind { Drawing, Watermark });
 input!(TemplateList { kind: TemplateKind });
 input!(Template { name: String, payload: Option<Map<String, Value>>, text: Option<String> });
@@ -720,16 +711,6 @@ pub const TOOLS: &[(&str, &str, bool)] = &[
         false,
     ),
     (
-        "snow_shot_updates_status",
-        "Read application update state.",
-        true,
-    ),
-    (
-        "snow_shot_updates_action",
-        "Check, download, cancel, or apply an application update.",
-        false,
-    ),
-    (
         "snow_shot_templates_list",
         "List drawing or watermark templates.",
         true,
@@ -986,7 +967,6 @@ pub fn schema(name: &str, input: Option<Value>) -> Result<Map<String, Value>, se
         | "snow_shot_app_displays"
         | "snow_shot_storage_status"
         | "snow_shot_permissions_get"
-        | "snow_shot_updates_status"
         | "snow_shot_document_list"
         | "snow_shot_job_list"
         | "snow_shot_group_list" => model::<Empty>(input),
@@ -1010,7 +990,6 @@ pub fn schema(name: &str, input: Option<Value>) -> Result<Map<String, Value>, se
         "snow_shot_configuration_import" => model::<Revision<FilePath>>(input),
         "snow_shot_storage_cleanup" => model::<Revision<Cleanup>>(input),
         "snow_shot_permissions_request" => model::<Permission>(input),
-        "snow_shot_updates_action" => model::<UpdateInput>(input),
         "snow_shot_templates_list" => model::<TemplateList>(input),
         "snow_shot_templates_update" => model::<Revision<TemplateUpdate>>(input),
         #[cfg(not(feature = "mini"))]

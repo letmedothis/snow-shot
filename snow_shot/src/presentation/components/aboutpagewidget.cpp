@@ -5,14 +5,11 @@
 #include "snow_shot/presentation/components/pagecontainerwidget.h"
 #include "snow_shot/presentation/styles/mainwindowcomponenttoken.h"
 #include "snow_shot/presentation/styles/thememanager.h"
-#include "snow_shot/update/updateservice.h"
 
 #include "antd_icons.h"
 #include "icon_renderer.h"
 #include "widgets/button.h"
 #include "widgets/divider.h"
-#include "widgets/progress.h"
-#include "widgets/spin.h"
 #include "theme/theme.h"
 #include "widgets/scroll_area.h"
 
@@ -42,8 +39,6 @@ namespace custom = snow_shot::presentation::icons::custom;
 namespace outlined = adqt::icons::antd::outlined;
 using adqt::widgets::AdButton;
 using adqt::widgets::AdDivider;
-using adqt::widgets::AdProgress;
-using adqt::widgets::AdSpin;
 
 // Link palettes are derived from an opaque seed, while the text tokens use alpha.
 QColor linkColor(const QColor& text, const QColor& surface) {
@@ -158,25 +153,6 @@ struct AboutPageWidget::Ui {
     AdButton* notices = nullptr;
     AdButton* licenseLink = nullptr;
     QTimer* copyFeedbackTimer = nullptr;
-    snow_shot::update::UpdateService* updates = nullptr;
-    QGridLayout* updateSlot = nullptr;
-    QFrame* versionPanel = nullptr;
-    QBoxLayout* updateLayout = nullptr;
-    QHBoxLayout* statusRow = nullptr;
-    QVBoxLayout* statusDetails = nullptr;
-    QLabel* updateStatus = nullptr;
-    QLabel* updatePercent = nullptr;
-    QLabel* updateReason = nullptr;
-    QLabel* updateIcon = nullptr;
-    AdSpin* updateSpin = nullptr;
-    AdProgress* updateProgress = nullptr;
-    bool downloading = false;
-    QWidget* updateActionRow = nullptr;
-    QHBoxLayout* actionLayout = nullptr;
-    bool compactActions = false;
-    AdButton* updateCheck = nullptr;
-    AdButton* updateAction = nullptr;
-    AdButton* updateCancel = nullptr;
     QGridLayout* resourceLayout = nullptr;
     std::array<AdButton*, 4> resources{};
     QLabel* linkError = nullptr;
@@ -185,8 +161,7 @@ struct AboutPageWidget::Ui {
     int resourceColumns = 0;
 };
 
-AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
-                                 snow_shot::update::UpdateService* updates)
+AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener)
     : QWidget(parent), m_version(QCoreApplication::applicationVersion()),
       m_urlOpener(urlOpener ? std::move(urlOpener) : QDesktopServices::openUrl),
       m_ui(std::make_unique<Ui>()) {
@@ -245,110 +220,6 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
     m_ui->versionLayout->addWidget(m_ui->releaseNotes, 0, Qt::AlignCenter);
     layout->addLayout(m_ui->versionLayout);
 
-    m_ui->updates =
-        updates != nullptr ? updates : qApp->findChild<snow_shot::update::UpdateService*>();
-    if (m_ui->updates && !m_ui->updates->managedByStore() && !m_ui->updates->capabilities().check)
-        m_ui->updates = nullptr;
-    if (m_ui->updates != nullptr) {
-        m_ui->versionPanel = new QFrame(content);
-        m_ui->versionPanel->setObjectName(QStringLiteral("aboutVersionPanel"));
-        m_ui->updateSlot = new QGridLayout;
-        m_ui->updateSlot->addWidget(m_ui->versionPanel, 0, 0, Qt::AlignVCenter);
-        layout->addLayout(m_ui->updateSlot);
-        m_ui->updateLayout = new QBoxLayout(QBoxLayout::LeftToRight, m_ui->versionPanel);
-        m_ui->statusRow = new QHBoxLayout;
-        m_ui->updateIcon = new QLabel(m_ui->versionPanel);
-        m_ui->updateIcon->setObjectName(QStringLiteral("aboutUpdateIcon"));
-        m_ui->updateIcon->setAlignment(Qt::AlignCenter);
-        m_ui->statusRow->addWidget(m_ui->updateIcon, 0, Qt::AlignVCenter);
-        m_ui->updateSpin = new AdSpin(m_ui->versionPanel);
-        m_ui->updateSpin->setObjectName(QStringLiteral("aboutUpdateSpin"));
-        m_ui->updateSpin->setSizeClass(AdSpin::SizeClass::Small);
-        m_ui->statusRow->addWidget(m_ui->updateSpin, 0, Qt::AlignVCenter);
-
-        m_ui->statusDetails = new QVBoxLayout;
-        m_ui->updateStatus = aboutLabel(QStringLiteral("aboutUpdateStatus"), m_ui->versionPanel);
-        m_ui->updateReason = aboutLabel(QStringLiteral("aboutUpdateReason"), m_ui->versionPanel);
-        m_ui->updateProgress = new AdProgress(m_ui->versionPanel);
-        m_ui->updateProgress->setObjectName(QStringLiteral("aboutUpdateProgress"));
-        m_ui->updateProgress->setType(AdProgress::Type::Line);
-        m_ui->updateProgress->setSizeClass(AdProgress::Size::Small);
-        m_ui->updateProgress->setStatus(AdProgress::Status::Active);
-        // Keep Ant's active highlight, but follow incoming bytes without restarting a tween.
-        AdProgress::ComponentTokens progressTokens;
-        progressTokens.metrics.animationDurationMs = 0;
-        m_ui->updateProgress->setComponentTokens(progressTokens);
-        // Keep the track width independent of the number of digits in the readout.
-        m_ui->updateProgress->setShowInfo(false);
-        m_ui->updateProgress->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
-        m_ui->statusDetails->addStretch();
-        auto* readout = new QHBoxLayout;
-        readout->addWidget(m_ui->updateStatus, 1);
-        m_ui->updatePercent = new QLabel(m_ui->versionPanel);
-        m_ui->updatePercent->setObjectName(QStringLiteral("aboutUpdatePercent"));
-        m_ui->updatePercent->setTextFormat(Qt::PlainText);
-        m_ui->updatePercent->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        readout->addWidget(m_ui->updatePercent);
-        m_ui->statusDetails->addLayout(readout);
-        m_ui->statusDetails->addWidget(m_ui->updateReason);
-        m_ui->statusDetails->addWidget(m_ui->updateProgress);
-        m_ui->statusDetails->addStretch();
-        m_ui->statusRow->addLayout(m_ui->statusDetails, 1);
-        m_ui->updateLayout->addLayout(m_ui->statusRow, 1);
-
-        m_ui->updateActionRow = new QWidget(m_ui->versionPanel);
-        m_ui->actionLayout = new QHBoxLayout(m_ui->updateActionRow);
-        m_ui->actionLayout->setContentsMargins(0, 0, 0, 0);
-        m_ui->updateCheck = aboutButton(m_ui->updateActionRow, QStringLiteral("aboutUpdateCheck"),
-                                        AdButton::ButtonStyle::Text);
-        m_ui->updateCheck->setIconRef(outlined::Sync());
-        m_ui->updateAction = aboutButton(m_ui->updateActionRow, QStringLiteral("aboutUpdateAction"),
-                                         AdButton::ButtonStyle::Outline);
-        m_ui->updateCancel = aboutButton(m_ui->updateActionRow, QStringLiteral("aboutUpdateCancel"),
-                                         AdButton::ButtonStyle::Outline);
-        for (auto* button : {m_ui->updateCheck, m_ui->updateAction, m_ui->updateCancel}) {
-            button->setSizeClass(AdButton::SizeClass::Medium);
-            m_ui->actionLayout->addWidget(button);
-        }
-        m_ui->updateLayout->addWidget(m_ui->updateActionRow, 0, Qt::AlignVCenter);
-        connect(m_ui->updates, &snow_shot::update::UpdateService::statusChanged, this, [this] {
-            // A byte-count notification only needs to refresh the download readout.
-            const auto& status = m_ui->updates->status();
-            if (m_ui->downloading && status.state == snow_shot::update::UpdateState::Downloading &&
-                (status.total <= 0) == m_ui->updateProgress->isHidden() &&
-                m_ui->updates->canCancel() == !m_ui->updateCancel->isHidden()) {
-                refreshDownloadProgress();
-                return;
-            }
-            refreshUpdateStatus();
-        });
-        connect(m_ui->updateCheck, &AdButton::clicked, m_ui->updates,
-                [service = m_ui->updates] { service->check(); });
-        connect(m_ui->updateCancel, &adqt::widgets::AdButton::clicked, m_ui->updates,
-                &snow_shot::update::UpdateService::cancel);
-        connect(m_ui->updateAction, &adqt::widgets::AdButton::clicked, this, [this] {
-            if (m_ui->updates->managedByStore()) {
-                openProjectLink(QUrl(QStringLiteral("ms-windows-store://downloadsandupdates")));
-                return;
-            }
-            using snow_shot::update::UpdateState;
-            switch (m_ui->updates->status().state) {
-            case UpdateState::Available:
-                if (m_ui->updates->capabilities().download)
-                    m_ui->updates->download();
-                else
-                    openProjectLink(m_ui->updates->status().downloadUrl);
-                break;
-            case UpdateState::Ready:
-                m_ui->updates->requestRestart();
-                break;
-            default:
-                m_ui->updates->check();
-                break;
-            }
-        });
-    }
-
     m_ui->resourceLayout = new QGridLayout;
     m_ui->resourceLayout->setAlignment(Qt::AlignVCenter);
     const auto resource = [this, content](const QString& name, const adqt::icons::IconRef& icon) {
@@ -404,7 +275,7 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
         button->setToolTip(url.toDisplayString());
         connect(button, &QAbstractButton::clicked, this, [this, url] { openProjectLink(url); });
     };
-    bindLink(m_ui->releaseNotes, QStringLiteral("/commits/main/"));
+    bindLink(m_ui->releaseNotes, QStringLiteral("/blob/main/CHANGELOG.md"));
     bindLink(m_ui->resources[0], QStringLiteral("/actions/workflows/windows.yml"));
     bindLink(m_ui->resources[1], {});
     bindLink(m_ui->resources[2], QStringLiteral("/issues"));
@@ -443,8 +314,7 @@ void AboutPageWidget::applyTheme(const styles::ThemeColorScheme& scheme) {
     m_ui->copyButton->setIconSize(iconSize);
     m_ui->versionNumber->setSpacing(metric.paddingXXS);
     m_ui->versionLayout->setSpacing(metric.paddingXXS);
-    m_ui->versionLayout->setContentsMargins(0, 0, 0,
-                                            m_ui->updates ? metric.padding : metric.paddingXL);
+    m_ui->versionLayout->setContentsMargins(0, 0, 0, metric.paddingXL);
     m_ui->versionDivider->setFixedHeight(metric.fontSizeSM);
     AdDivider::ComponentTokens divider;
     divider.colors.splitColor = colors.colorSplit;
@@ -468,20 +338,6 @@ void AboutPageWidget::applyTheme(const styles::ThemeColorScheme& scheme) {
         theme.setScopeOverride(button, mutedLink);
     }
     styleAboutLabel(m_ui->license, metric.fontSizeSM, QFont::Normal, colors.colorTextTertiary);
-    if (m_ui->updates) {
-        m_ui->updateLayout->setSpacing(metric.paddingSM);
-        m_ui->statusDetails->setSpacing(metric.paddingXXS);
-        m_ui->updateIcon->setFixedSize(iconSize);
-        m_ui->updateSpin->setFixedSize(iconSize);
-        m_ui->statusRow->setSpacing(metric.paddingXS);
-        // CJK and numeric runs can have different line heights even at the same font size.
-        m_ui->updateStatus->setMinimumHeight(
-            qRound(metric.fontSize * scheme.metricMap.font.lineHeight));
-        m_ui->actionLayout->setSpacing(metric.paddingXS);
-        for (auto* button : {m_ui->updateCheck, m_ui->updateAction}) {
-            button->setIconSize(iconSize);
-        }
-    }
     updateBackgroundStyles();
     retranslateUi();
 }
@@ -506,21 +362,6 @@ void AboutPageWidget::updateBackgroundStyles() {
             .arg(metric.borderRadiusSM)
             .arg(metric.lineWidth)
             .arg(metric.paddingXS));
-    if (!m_ui->updates) {
-        return;
-    }
-    m_ui->versionPanel->setStyleSheet(
-        QStringLiteral("QFrame#aboutVersionPanel { background-color: %1; border-radius: %2px; }")
-            .arg(styles::mainWindowBackgroundColor(m_ui->versionPanel, colors.colorFillQuaternary)
-                     .name(QColor::HexArgb))
-            .arg(metric.borderRadiusLG));
-    m_ui->updateProgress->setRailColor(
-        styles::mainWindowBackgroundColor(m_ui->updateProgress, colors.colorFillSecondary));
-    // Re-polishing the frame can reset its children's palettes during a theme change.
-    styleAboutLabel(m_ui->updatePercent, metric.fontSizeSM, QFont::Normal,
-                    colors.colorTextSecondary);
-    styleAboutLabel(m_ui->updateReason, metric.fontSizeSM, QFont::Normal,
-                    colors.colorTextSecondary);
 }
 
 void AboutPageWidget::retranslateUi() {
@@ -556,11 +397,6 @@ void AboutPageWidget::retranslateUi() {
         tr("Free and open-source software. Distributed without any warranty"));
     m_ui->license->setAccessibleDescription(m_ui->license->toolTip());
     refreshLinkError();
-    if (m_ui->updateProgress) {
-        m_ui->updateProgress->setFormat(
-            [](qreal percent, qreal) { return tr("%1%").arg(qFloor(percent)); });
-    }
-    refreshUpdateStatus();
     updateLayout();
 }
 
@@ -607,8 +443,7 @@ void AboutPageWidget::updateLayout() {
     // Keep the strip and resource links aligned, allowing space for longer translations.
     const int sideMargin = qMax(0, (width - qMax(32 * metric.fontSize, rowWidth)) / 2);
     const int stripWidth = width - 2 * sideMargin;
-    m_ui->resourceLayout->setContentsMargins(sideMargin, m_ui->updates ? metric.paddingXXS : 0,
-                                             sideMargin, 0);
+    m_ui->resourceLayout->setContentsMargins(sideMargin, 0, sideMargin, 0);
 
     namespace icons = snow_shot::presentation::icons;
     const int wordmarkHeight =
@@ -632,48 +467,6 @@ void AboutPageWidget::updateLayout() {
     m_ui->versionDivider->setVisible(versionWidth <= width);
     m_ui->versionLayout->setDirection(versionWidth <= width ? QBoxLayout::LeftToRight
                                                             : QBoxLayout::TopToBottom);
-    if (m_ui->updates) {
-        // Use the same breakpoint for every state, including the longest translated actions.
-        m_ui->updateSlot->setContentsMargins(sideMargin, 0, sideMargin, 0);
-        const int panelWidth = stripWidth - 2 * metric.padding;
-        const bool compact = panelWidth < 19 * metric.fontSize;
-        if (m_ui->compactActions != compact) {
-            m_ui->compactActions = compact;
-            refreshUpdateStatus();
-        }
-        const auto fm = m_ui->updateStatus->fontMetrics();
-        const int recheck = m_ui->updateCheck->sizeHint().width() + m_ui->actionLayout->spacing();
-        const int actionWidth =
-            std::max({fm.horizontalAdvance(tr("Check for updates")),
-                      fm.horizontalAdvance(tr("Restart and update")),
-                      fm.horizontalAdvance(tr("Cancel download")),
-                      fm.horizontalAdvance(tr("Open Microsoft Store")),
-                      fm.horizontalAdvance(tr("Download update")) + recheck,
-                      fm.horizontalAdvance(tr("View update details")) + recheck}) +
-            2 * metric.controlPaddingHorizontal + metric.fontSize + metric.paddingXS;
-        const int textWidth = panelWidth - m_ui->updateIcon->width() - m_ui->statusRow->spacing();
-        const bool stacked =
-            textWidth < actionWidth + m_ui->updateLayout->spacing() + 11 * metric.fontSize;
-        const int inset = stacked ? metric.paddingSM : metric.padding;
-        const int vertical = stacked ? metric.paddingSM : metric.paddingXS;
-        m_ui->updateLayout->setContentsMargins(inset, vertical, inset, vertical);
-        m_ui->updateLayout->setDirection(stacked ? QBoxLayout::TopToBottom
-                                                 : QBoxLayout::LeftToRight);
-        for (auto* button : {m_ui->updateAction, m_ui->updateCancel}) {
-            button->setSizePolicy(stacked ? QSizePolicy::Expanding : QSizePolicy::Maximum,
-                                  QSizePolicy::Fixed);
-        }
-        // Let a wrapped explanation use the gaps above and below the strip before moving
-        // the logo or links. Stacked actions keep their space even while checking.
-        const int statusHeight =
-            qMax(2 * metric.controlHeight, 3 * fm.lineSpacing()) + (compact ? metric.paddingSM : 0);
-        const int actionHeight =
-            stacked ? m_ui->updateLayout->spacing() + m_ui->updateAction->sizeHint().height() : 0;
-        const int stripHeight = statusHeight + actionHeight;
-        m_ui->updateSlot->setRowMinimumHeight(0, stripHeight + 2 * metric.padding);
-        m_ui->versionPanel->setMinimumHeight(stripHeight);
-    }
-
     const int columns = rowWidth <= stripWidth ? 4 : pairWidth <= stripWidth ? 2 : 1;
     if (m_ui->resourceColumns != columns) {
         for (auto* resource : m_ui->resources) {
@@ -703,194 +496,6 @@ void AboutPageWidget::openProjectLink(const QUrl& url) {
                 m_ui->container->scrollArea()->ensureWidgetVisible(m_ui->linkError);
             }
         });
-    }
-}
-
-void AboutPageWidget::refreshUpdateStatus() {
-    if (m_ui->updates == nullptr || m_ui->updateStatus == nullptr) {
-        return;
-    }
-    using snow_shot::update::UpdateState;
-    const auto& status = m_ui->updates->status();
-    const bool storeManaged = m_ui->updates->managedByStore();
-    const auto& colors = m_ui->scheme.map;
-    const auto& metric = m_ui->scheme.metricAlias;
-    QColor statusColor = colors.colorTextSecondary;
-    QColor iconColor = colors.colorPrimary;
-    auto statusIcon = outlined::InfoCircle();
-    auto actionIcon = outlined::Sync();
-    QString text;
-    const QString checkAction = tr("Check for updates");
-    QString action = checkAction;
-    QString compactAction = tr("Check");
-    switch (status.state) {
-    case UpdateState::Unavailable:
-        iconColor = statusColor = colors.colorTextSecondary;
-        text = status.error.isEmpty() ? tr("Automatic updates are unavailable for this copy")
-                                      : status.error;
-        break;
-    case UpdateState::Idle:
-        statusIcon = outlined::CloudDownload();
-        text = status.version.isEmpty() ? tr("Software updates") : tr("You are up to date");
-        if (!status.version.isEmpty()) {
-            statusIcon = outlined::CheckCircle();
-            iconColor = colors.colorSuccess;
-        }
-        break;
-    case UpdateState::Checking:
-        text = tr("Checking for updates…");
-        break;
-    case UpdateState::Available:
-        text = tr("Update available: %1").arg(status.version);
-        statusIcon = outlined::CloudDownload();
-        if (m_ui->updates->capabilities().download) {
-            action = tr("Download update");
-            compactAction = tr("Download");
-            actionIcon = outlined::Download();
-        } else {
-            action = tr("View update details");
-            compactAction = tr("Details");
-            actionIcon = outlined::Export();
-        }
-        break;
-    case UpdateState::Downloading:
-        statusIcon = outlined::CloudDownload();
-        break;
-    case UpdateState::Verifying:
-        text = tr("Verifying update…");
-        break;
-    case UpdateState::Ready:
-        text = m_ui->updates->installsOnQuit()
-                   ? tr("Update %1 will install when you quit").arg(status.version)
-                   : tr("Ready to install %1").arg(status.version);
-        action = tr("Restart and update");
-        compactAction = tr("Restart");
-        statusIcon = outlined::CheckCircle();
-        actionIcon = outlined::Reload();
-        iconColor = colors.colorSuccess;
-        break;
-    case UpdateState::Applying:
-        text = tr("Preparing to restart and update…");
-        break;
-    case UpdateState::Failed:
-        text = tr("Update failed");
-        statusIcon = outlined::ExclamationCircle();
-        iconColor = colors.colorError;
-        statusColor = colors.colorErrorText;
-        break;
-    }
-    if (storeManaged) {
-        text = tr("Updates are managed by Microsoft Store");
-        action = tr("Open Microsoft Store");
-        compactAction = tr("Microsoft Store");
-        statusIcon = outlined::InfoCircle();
-        actionIcon = outlined::Link();
-        iconColor = statusColor = colors.colorTextSecondary;
-    }
-    if (!status.error.isEmpty() && status.state == UpdateState::Ready) {
-        statusIcon = outlined::ExclamationCircle();
-        iconColor = colors.colorWarning;
-        statusColor = colors.colorWarningText;
-    }
-    styleAboutLabel(m_ui->updateStatus, metric.fontSize, QFont::Normal, statusColor);
-    m_ui->downloading = !storeManaged && status.state == UpdateState::Downloading;
-    const bool hasProgress = m_ui->downloading && status.total > 0;
-    const bool busy =
-        !storeManaged &&
-        (status.state == UpdateState::Checking || status.state == UpdateState::Verifying ||
-         status.state == UpdateState::Applying || (m_ui->downloading && status.total <= 0));
-    m_ui->updateSpin->setVisible(busy);
-    m_ui->updateIcon->setVisible(!busy);
-    if (!busy) {
-        m_ui->updateIcon->setPixmap(
-            aboutIcon(statusIcon, m_ui->updateIcon->size(), this, iconColor));
-    }
-    const bool showReason =
-        !storeManaged && !status.error.isEmpty() &&
-        (status.state == UpdateState::Failed || status.state == UpdateState::Ready);
-    m_ui->updateReason->setText(showReason ? status.error : QString());
-    m_ui->updateReason->setVisible(showReason);
-    m_ui->updatePercent->setVisible(hasProgress);
-    if (m_ui->downloading) {
-        m_ui->updateProgress->setAccessibleName(tr("Update download progress"));
-        refreshDownloadProgress();
-    } else {
-        m_ui->updateStatus->setText(text);
-        m_ui->updateStatus->setAccessibleName(text);
-    }
-    m_ui->updateProgress->setVisible(hasProgress);
-    const QString detail = status.state == UpdateState::Ready && m_ui->updates->installsOnQuit()
-                               ? tr("Update %1 is ready. It will install after you quit and be "
-                                    "available on your next launch")
-                                     .arg(status.version)
-                               : QString();
-    m_ui->updateStatus->setToolTip(showReason ? status.error : detail);
-    m_ui->updateStatus->setAccessibleDescription(m_ui->updateStatus->toolTip());
-    const auto setActionState = [this](AdButton* button, bool visible, bool enabled) {
-        // Keep Tab navigation at the update status. Hiding or disabling a focused
-        // button would otherwise advance focus to the website link.
-        if ((!visible || !enabled) && button->hasFocus()) {
-            m_ui->updateStatus->setFocus(Qt::OtherFocusReason);
-        }
-        button->setVisible(visible);
-        button->setEnabled(enabled);
-    };
-    const bool canCheck = m_ui->updates->canCheck();
-    m_ui->updateCheck->setToolTip(checkAction);
-    m_ui->updateCheck->setAccessibleName(checkAction);
-    setActionState(m_ui->updateCheck, !storeManaged && status.state == UpdateState::Available,
-                   canCheck);
-    m_ui->updateAction->setText(m_ui->compactActions ? compactAction : action);
-    m_ui->updateAction->setAccessibleName(action);
-    m_ui->updateAction->setIconRef(actionIcon);
-    const bool primaryAction =
-        status.state == UpdateState::Available || status.state == UpdateState::Ready;
-    m_ui->updateAction->setButtonStyle(primaryAction ? AdButton::ButtonStyle::Solid
-                                                     : AdButton::ButtonStyle::Outline);
-    m_ui->updateAction->setAccentRole(primaryAction ? AdButton::AccentRole::Primary
-                                                    : AdButton::AccentRole::Neutral);
-    // A helper launch failure also reports Unavailable, but can be retried manually.
-    const bool checkState = status.state == UpdateState::Idle ||
-                            status.state == UpdateState::Failed ||
-                            (status.state == UpdateState::Unavailable && !status.error.isEmpty());
-    const bool showAction = storeManaged || primaryAction || (checkState && canCheck);
-    setActionState(m_ui->updateAction, showAction, showAction);
-    m_ui->updateAction->setToolTip(storeManaged
-                                       ? QStringLiteral("ms-windows-store://downloadsandupdates")
-                                       : (m_ui->compactActions ? action : QString()));
-    const auto cancel = tr("Cancel download");
-    m_ui->updateCancel->setText(m_ui->compactActions ? tr("Cancel") : cancel);
-    m_ui->updateCancel->setAccessibleName(cancel);
-    m_ui->updateCancel->setToolTip(m_ui->compactActions ? cancel : QString());
-    const bool cancelable = m_ui->downloading && m_ui->updates->canCancel();
-    setActionState(m_ui->updateCancel, cancelable, true);
-    m_ui->updateActionRow->setVisible(cancelable || showAction);
-}
-
-void AboutPageWidget::refreshDownloadProgress() {
-    const auto& status = m_ui->updates->status();
-    const bool known = status.total > 0;
-    const qint64 bytes = known ? std::clamp(status.received, qint64{0}, status.total) : 0;
-    constexpr qint64 bytesPerMB = 1024 * 1024;
-    const auto received = bytes / bytesPerMB;
-    const auto total = status.total / bytesPerMB;
-    const QString description = total > 0 ? tr("Downloading %1 of %2 MB").arg(received).arg(total)
-                                          : tr("Downloading update…");
-    // Keep the readout on one line as the total becomes known and the digit count grows.
-    const QString text =
-        (m_ui->compactActions || total >= 1000)
-            ? (total > 0 ? tr("%1 / %2 MB").arg(received).arg(total) : tr("Downloading…"))
-            : description;
-    if (text != m_ui->updateStatus->text()) {
-        m_ui->updateStatus->setText(text);
-    }
-    if (description != m_ui->updateStatus->accessibleName()) {
-        m_ui->updateStatus->setAccessibleName(description);
-    }
-    if (known) {
-        m_ui->updateProgress->setPercent(100.0 * static_cast<double>(bytes) /
-                                         static_cast<double>(status.total));
-        m_ui->updatePercent->setText(m_ui->updateProgress->formattedText());
     }
 }
 

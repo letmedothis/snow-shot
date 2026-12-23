@@ -15,7 +15,7 @@ $projects = @(
 )
 $extensions = @(".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".mm")
 $files = foreach ($project in $projects) {
-    # Enumerate each project in its own Git context, including the drawing submodules.
+    # Enumerate each project in its own Git context, including the drawing libraries.
     $projectRoot = Join-Path $workspaceRoot $project
     git -C $projectRoot ls-files --cached --others --exclude-standard -- . |
         Where-Object { $extensions -contains [System.IO.Path]::GetExtension($_).ToLowerInvariant() } |

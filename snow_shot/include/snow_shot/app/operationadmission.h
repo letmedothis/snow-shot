@@ -4,12 +4,11 @@
 #include <cstdint>
 
 namespace snow_shot::app {
-enum class ApplicationOperation { Restart, UpdateRequest, UpdateHandoff, Relocation, Store, Trim };
+enum class ApplicationOperation { Restart, Relocation, Store, Trim };
 enum class OperationBlocker : std::uint32_t {
     None = 0,
     Suspended = 1u << 0,
     Storage = 1u << 1,
-    Updater = 1u << 2,
     Capture = 1u << 3,
     DirectCapture = 1u << 4,
     Editors = 1u << 5,
@@ -18,13 +17,10 @@ enum class OperationBlocker : std::uint32_t {
     Diagnostics = 1u << 8,
     Export = 1u << 9,
     Interaction = 1u << 10,
-    Administrator = 1u << 11
 };
 struct OperationFacts {
     bool suspended = false;
     bool storageChanging = false;
-    bool updaterUnavailableOrApplying = false;
-    bool updaterBusy = false;
     bool captureBusy = false;
     bool captureInteracting = false;
     bool directCaptureBusy = false;
@@ -36,7 +32,6 @@ struct OperationFacts {
     bool globalCanvas = false;
     bool pinOrToolbarInteraction = false;
     bool foreground = false;
-    bool administratorPending = false;
 };
 struct OperationAdmission {
     std::uint32_t blockers = 0;
@@ -61,29 +56,20 @@ struct OperationAdmission {
     const bool trim = operation == ApplicationOperation::Trim;
     const bool store = operation == ApplicationOperation::Store;
     const bool relocation = operation == ApplicationOperation::Relocation;
-    const bool handoff = operation == ApplicationOperation::UpdateHandoff;
-    // A reported pause belongs to a competing transition. Post-pause handoff validation
-    // excludes only its own acquired reservation when collecting these live facts.
-    block((restartOrRelocation || trim || handoff || store) && facts.suspended,
-          OperationBlocker::Suspended);
-    block((restartOrRelocation || trim || store || handoff) && facts.storageChanging,
+    block((restartOrRelocation || trim || store) && facts.suspended, OperationBlocker::Suspended);
+    block((restartOrRelocation || trim || store) && facts.storageChanging,
           OperationBlocker::Storage);
-    block((restartOrRelocation && facts.updaterUnavailableOrApplying) ||
-              (trim && facts.updaterBusy),
-          OperationBlocker::Updater);
     block((trim || store) ? facts.captureInteracting : facts.captureBusy,
           OperationBlocker::Capture);
     block(facts.directCaptureBusy, OperationBlocker::DirectCapture);
-    block((restartOrRelocation || handoff) && facts.unsavedEditors, OperationBlocker::Editors);
+    block(restartOrRelocation && facts.unsavedEditors, OperationBlocker::Editors);
     block((relocation || trim || store) && facts.ocrBusy, OperationBlocker::Ocr);
-    block((relocation || trim || store || handoff) && facts.mcpBusy, OperationBlocker::Mcp);
+    block((relocation || trim || store) && facts.mcpBusy, OperationBlocker::Mcp);
     block((relocation || trim || store) && facts.diagnosticsBusy, OperationBlocker::Diagnostics);
     block((relocation || store) && facts.exports, OperationBlocker::Export);
     block(((trim || store) && facts.pinOrToolbarInteraction) || (store && facts.globalCanvas) ||
               (trim && facts.foreground),
           OperationBlocker::Interaction);
-    block(operation == ApplicationOperation::UpdateRequest && facts.administratorPending,
-          OperationBlocker::Administrator);
     return result;
 }
 } // namespace snow_shot::app

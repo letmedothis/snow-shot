@@ -37,7 +37,7 @@
         "SNOW_APPS_BUILD_SNOW_IMAGE": "ON",
         "SNOW_APPS_BUILD_DRAW_ENGINE": "ON",
         "SNOW_APPS_BUILD_SNOW_SHOT": "ON",
-        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "ON"
+        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "OFF"
       },
       "condition": {
         "type": "equals",
@@ -168,7 +168,7 @@
         "SNOW_APPS_BUILD_SNOW_IMAGE": "ON",
         "SNOW_APPS_BUILD_DRAW_ENGINE": "ON",
         "SNOW_APPS_BUILD_SNOW_SHOT": "ON",
-        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "ON",
+        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "OFF",
         "SNOW_RUST_TARGET": "aarch64-pc-windows-msvc"
       },
       "condition": {
@@ -233,7 +233,7 @@
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "ON",
         "SNOW_APPS_API_BASE_URL": "",
         "SNOW_IMAGE_PROFILE": "redistributable",
-        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "ON"
+        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "OFF"
       }
     },
     {

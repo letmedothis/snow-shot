@@ -195,7 +195,7 @@ set(_snow_shot_static_qt_plugins
     # The full-color application icon embeds SVG images. QtSvg renders the
     # outer document, but QImageReader needs this plugin for those images.
     Qt6::QSvgPlugin
-    # The --update-probe startup path switches QT_QPA_PLATFORM to "offscreen"
+    # The --startup-probe startup path switches QT_QPA_PLATFORM to "offscreen"
     # before constructing QApplication. Static Qt registers platform plugins
     # at link time, so the release binary must import it here or the packaged
     # startup probe blocks forever on the missing-plugin dialog.
@@ -729,7 +729,7 @@ set(SNOW_SHOT_STORAGE_SOURCES
     include/snow_shot/storage/capturehistoryrepository.h
     include/snow_shot/storage/capturehistorytypes.h
     include/snow_shot/storage/configurationarchive.h
-    include/snow_shot/storage/cloudsyncconfiguration.h
+    include/snow_shot/storage/settingsvalidation.h
     include/snow_shot/storage/configurationstore.h
     include/snow_shot/storage/configurationschema.h
     include/snow_shot/storage/exportfilename.h
@@ -747,7 +747,7 @@ set(SNOW_SHOT_STORAGE_SOURCES
     src/storage/capturehistorypolicy_p.h
     src/storage/capturehistoryrepository.cpp
     src/storage/configurationarchive.cpp
-    src/storage/cloudsyncconfiguration.cpp
+    src/storage/settingsvalidation.cpp
     src/storage/configurationstore.cpp
     src/storage/configurationschema.cpp
     src/storage/exporttasks.cpp
@@ -1070,7 +1070,7 @@ set(SNOW_SHOT_GLOBAL_SHORTCUT_SOURCES
     src/platform/gamewindowclassification.cpp
     include/snow_shot/platform/focusedfullscreenwindow.h
     include/snow_shot/presentation/globalshortcutmanager.h
-    include/snow_shot/presentation/globalshortcuttypes.h
+    include/snow_shot/shortcuts/globalshortcuttypes.h
     src/presentation/services/globalshortcutbackend_p.h
     src/presentation/services/globalshortcutbackend.cpp
     src/presentation/services/globalshortcutmanager.cpp
@@ -1875,7 +1875,7 @@ set(PROJECT_HEADERS
     include/snow_shot/presentation/windowgroupswitchercontroller.h
     include/snow_shot/presentation/windowgroupswitcherpopup.h
     include/snow_shot/presentation/pinnedwindowgroupmanager.h
-    include/snow_shot/presentation/globalshortcuttypes.h
+    include/snow_shot/shortcuts/globalshortcuttypes.h
     include/snow_shot/presentation/screenshotdefaultstyles.h
     include/snow_shot/presentation/canvasdrawingpreferences.h
     include/snow_shot/presentation/screenshotcanvastoolstyles.h
@@ -2330,7 +2330,6 @@ target_link_libraries(snow_shot PRIVATE
     snow_shot_image_codec
     MINIZIP::minizip-ng
 )
-include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/SnowShotUpdates.cmake")
 if(WIN32)
     target_link_libraries(snow_shot PRIVATE dwmapi ole32 oleaut32 shell32 uuid)
 endif()
@@ -2456,35 +2455,6 @@ if(SNOW_SHOT_BUILD_TESTS)
         set_tests_properties(snow-shot-windows-architecture-tests PROPERTIES
             LABELS "unit;windows" TIMEOUT 120)
         find_program(SNOW_SHOT_INSTALLER_TEST_POWERSHELL NAMES pwsh powershell REQUIRED)
-        add_test(NAME snow-shot-msix-packaging-tests
-            COMMAND "${SNOW_SHOT_INSTALLER_TEST_POWERSHELL}" -NoProfile -ExecutionPolicy Bypass
-                -File "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test-snow-shot-msix.ps1")
-        set_tests_properties(snow-shot-msix-packaging-tests PROPERTIES
-            LABELS "unit;windows" TIMEOUT 120)
-        add_test(NAME snow-shot-installer-running-app-tests
-            COMMAND "${SNOW_SHOT_INSTALLER_TEST_POWERSHELL}" -NoProfile -ExecutionPolicy Bypass
-                -File "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test-snow-shot-installer.ps1")
-        set_tests_properties(snow-shot-installer-running-app-tests PROPERTIES
-            LABELS "unit;windows" TIMEOUT 180)
-        if(TARGET snow-shot-updater-binary)
-            add_test(NAME snow-shot-installer-upgrade-tests
-                COMMAND "${SNOW_SHOT_INSTALLER_TEST_POWERSHELL}" -NoProfile -ExecutionPolicy Bypass
-                    -File "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test-snow-shot-installer-upgrade.ps1"
-                    -HelperPath "$<TARGET_FILE:snow-shot-updater-binary>"
-                    -Architecture "${SNOW_WINDOWS_ARCHITECTURE}")
-            set_tests_properties(snow-shot-installer-upgrade-tests PROPERTIES
-                LABELS "unit;windows" TIMEOUT 180)
-        endif()
-        add_test(NAME snow-shot-installer-i18n-tests
-            COMMAND "${SNOW_SHOT_INSTALLER_TEST_POWERSHELL}" -NoProfile -ExecutionPolicy Bypass
-                -File "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test-snow-shot-installer-i18n.ps1")
-        set_tests_properties(snow-shot-installer-i18n-tests PROPERTIES
-            LABELS "unit;windows" TIMEOUT 180)
-        add_test(NAME snow-shot-package-compression-tests
-            COMMAND "${SNOW_SHOT_INSTALLER_TEST_POWERSHELL}" -NoProfile -ExecutionPolicy Bypass
-                -File "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test-snow-shot-package-compression.ps1")
-        set_tests_properties(snow-shot-package-compression-tests PROPERTIES
-            LABELS "unit;windows" TIMEOUT 60)
         add_test(NAME snow-shot-codec-profile-tests
             COMMAND "${SNOW_SHOT_INSTALLER_TEST_POWERSHELL}" -NoProfile -ExecutionPolicy Bypass
                 -File "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test-snow-shot-codec-profile.ps1")
@@ -2723,10 +2693,6 @@ if(SNOW_SHOT_BUILD_TESTS)
     add_test(NAME snow-shot-local-shortcut-migration-tests
         COMMAND snow-shot-application-storage-tests --local-shortcut-migration-only)
     set_tests_properties(snow-shot-local-shortcut-migration-tests PROPERTIES LABELS "unit"
-        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>")
-    add_test(NAME snow-shot-update-settings-tests
-        COMMAND snow-shot-application-storage-tests --update-settings-only)
-    set_tests_properties(snow-shot-update-settings-tests PROPERTIES LABELS "unit" TIMEOUT 30
         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>")
     if(APPLE)
         add_test(NAME snow-shot-storage-startup-directory-tests
@@ -3438,16 +3404,10 @@ if(SNOW_SHOT_BUILD_TESTS)
             "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>;QT_SCREEN_SCALE_FACTORS=unset:;QT_SCALE_FACTOR=unset:")
     add_test(NAME snow-shot-about-website-links-tests
         COMMAND snow-shot-about-page-tests --website-links-only)
-    target_link_libraries(snow-shot-about-page-tests PRIVATE snow_shot_updates)
     set_tests_properties(snow-shot-about-page-tests snow-shot-about-website-links-tests PROPERTIES
         ENVIRONMENT "${_SNOW_SHOT_OFFSCREEN_QPA_ENVIRONMENT}"
         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>"
     )
-    add_test(NAME snow-shot-about-update-tests
-        COMMAND snow-shot-about-page-tests --updates-only -platform offscreen)
-    set_tests_properties(snow-shot-about-update-tests PROPERTIES LABELS unit TIMEOUT 60
-        ENVIRONMENT "${_SNOW_SHOT_OFFSCREEN_QPA_ENVIRONMENT}"
-        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>")
     add_test(NAME snow-shot-tray-click-settings-tests
         COMMAND snow-shot-about-page-tests --tray-click-settings-only -platform offscreen)
     set_tests_properties(snow-shot-tray-click-settings-tests PROPERTIES LABELS "unit" TIMEOUT 60
@@ -3469,7 +3429,7 @@ if(SNOW_SHOT_BUILD_TESTS)
         ${_main_window_font_sources}
     )
     target_link_libraries(snow-shot-main-window-font-tests PRIVATE
-        snow_shot_settings snow_shot_image_codec snow_shot_updates)
+        snow_shot_settings snow_shot_image_codec)
     if(APPLE)
         target_link_libraries(snow-shot-main-window-font-tests PRIVATE "-framework AppKit")
     endif()
@@ -3501,7 +3461,7 @@ if(SNOW_SHOT_BUILD_TESTS)
         ${_window_geometry_memory_sources}
     )
     target_link_libraries(snow-shot-window-geometry-memory-tests PRIVATE
-        snow_shot_settings snow_shot_image_codec snow_shot_updates)
+        snow_shot_settings snow_shot_image_codec)
     if(APPLE)
         target_link_libraries(snow-shot-window-geometry-memory-tests PRIVATE "-framework AppKit")
     endif()
@@ -10326,7 +10286,7 @@ if(SNOW_SHOT_BUILD_TESTS)
     snow_shot_link_macos_window_platform(snow-shot-mcp-document-tests)
     target_include_directories(snow-shot-mcp-document-tests PRIVATE include src/image)
     target_link_libraries(snow-shot-mcp-document-tests PRIVATE snow_shot_translation
-        snow_shot_settings snow_shot_updates
+        snow_shot_settings
         snow_shot_diagnostics snow_shot_storage snow_shot_image_codec snow_shot_window_shortcuts
         snow_draw_qt ant_design_qt Qt6::Widgets Qt6::Network)
     if(WIN32)
@@ -10879,7 +10839,7 @@ if(SNOW_SHOT_BUILD_BENCHMARKS)
             "-framework AppKit")
     endif()
     target_link_libraries(snow-shot-main-window-no-skin-performance-benchmark PRIVATE
-        snow_shot_settings snow_shot_image_codec snow_shot_updates)
+        snow_shot_settings snow_shot_image_codec)
     snow_shot_import_offscreen_platform(snow-shot-main-window-no-skin-performance-benchmark)
     snow_shot_add_translations(snow-shot-main-window-no-skin-performance-benchmark)
 
@@ -11902,7 +11862,6 @@ if(APPLE AND SNOW_APPS_BUILD_BENCHMARKS)
 endif()
 
 snow_shot_add_translations(snow_shot)
-include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/SnowShotUpdateUiTests.cmake")
 
 foreach(_ocr_process_host_target IN ITEMS snow_shot snow-shot-ocr-recognition-service-tests)
     if(TARGET ${_ocr_process_host_target})
@@ -12619,6 +12578,12 @@ if(SNOW_SHOT_BUILD_TESTS)
     add_test(NAME snow-shot-deferred-presentation-tests COMMAND snow-shot-deferred-presentation-tests)
     set_tests_properties(snow-shot-deferred-presentation-tests PROPERTIES LABELS "unit" TIMEOUT 10
         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>")
+    add_executable(snow-shot-startup-probe-tests tests/startup_probe_tests.cpp)
+    target_link_libraries(snow-shot-startup-probe-tests PRIVATE Qt6::Core)
+    add_test(NAME snow-shot-startup-probe-tests COMMAND snow-shot-startup-probe-tests)
+    set_tests_properties(snow-shot-startup-probe-tests PROPERTIES LABELS unit TIMEOUT 10
+        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>")
+
     add_executable(snow-shot-application-coordination-tests tests/application_coordination_tests.cpp)
     target_include_directories(snow-shot-application-coordination-tests PRIVATE include)
     target_link_libraries(snow-shot-application-coordination-tests PRIVATE Qt6::Core)

@@ -1,7 +1,7 @@
 #ifndef SNOW_SHOT_PRESENTATION_GLOBALSHORTCUTMANAGER_H
 #define SNOW_SHOT_PRESENTATION_GLOBALSHORTCUTMANAGER_H
 
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 
 #include <QList>
 #include <QObject>

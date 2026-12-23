@@ -7,9 +7,6 @@
 #include <functional>
 #include <memory>
 
-namespace snow_shot::update {
-class UpdateService;
-}
 namespace snow_shot::presentation::styles {
 struct ThemeColorScheme;
 }
@@ -20,8 +17,7 @@ class AboutPageWidget final : public QWidget {
   public:
     using UrlOpener = std::function<bool(const QUrl&)>;
 
-    explicit AboutPageWidget(QWidget* parent = nullptr, UrlOpener urlOpener = {},
-                             snow_shot::update::UpdateService* updates = nullptr);
+    explicit AboutPageWidget(QWidget* parent = nullptr, UrlOpener urlOpener = {});
     ~AboutPageWidget() override;
 
   protected:
@@ -36,8 +32,6 @@ class AboutPageWidget final : public QWidget {
     void retranslateUi();
     void refreshCopyButton();
     void refreshLinkError();
-    void refreshUpdateStatus();
-    void refreshDownloadProgress();
     void updateLayout();
     void openProjectLink(const QUrl& url);
 

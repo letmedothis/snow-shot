@@ -91,14 +91,14 @@ included in the generated vcpkg license bundle.
 Little CMS (MIT) creates the embedded sRGB color profile for TIFF exports; its
 resolved notice is included in the same bundle.
 
-The OCR worker uses the Apache-2.0 `simd-paddle-ocr-rs` Git submodule for
+The OCR worker uses the Apache-2.0 `simd-paddle-ocr-rs` source tree for
 CPU inference and optional Vulkan/Metal acceleration. It includes adaptations of Sdcb.SimdPaddleOCR (Apache-2.0),
 .NET runtime reading-order sorting (MIT), AMD win-libm exponential
 approximation (MIT), OpenCV rectangle and perspective geometry (see upstream notices),
 and recognition aspect-ratio sorting from Intel x86-simd-sort and NumPy
-(BSD 3-Clause). The generated bundle includes the submodule's LICENSE,
+(BSD 3-Clause). The generated bundle includes the source tree's LICENSE,
 NOTICE, and component notices from its `licenses/` directory, along with
-its resolved dependencies. The worker is built using the submodule's pinned
+its resolved dependencies. The worker is built using the source tree's pinned
 nightly toolchain. Runtime 1.2.1 uses ash (MIT OR Apache-2.0), gpu-allocator
 (MIT OR Apache-2.0), and shaderc (Apache-2.0) for Vulkan; shaderc and its bundled
 shader compiler sources are build dependencies. Apple Silicon builds use the
@@ -115,31 +115,20 @@ Vulkan shaders, like Metal resources, use miniz_oxide (MIT OR Zlib OR Apache-2.0
 for build-time compression and lazy runtime decompression. Its resolved
 dependency licenses are included in the generated Rust dependency notice bundle.
 
-The GPL-3.0-only `snow-shot-updater` sidecar is maintained in the
-[Snow Updater](https://github.com/mg-chao/snow-updater) Git submodule and
-distributed as part of Snow Shot. Its resolved normal and build dependency
-graph—including Tokio, Reqwest with native platform TLS, Serde, RustCrypto RSA
-(MIT OR Apache-2.0) for RSA-PSS/SHA-256 release verification,
-SemVer, ZIP/Deflate, and Microsoft windows-rs—is collected into the same
-versioned notice bundle from its independently locked Cargo package.
-ZIP processing uses `zip` (MIT), `flate2` (MIT OR Apache-2.0), and the pure Rust
-`zlib-rs` backend (Zlib). Archive path handling uses `typed-path` (MIT OR
-Apache-2.0); Unix filesystem support also uses `nix` (MIT). Their resolved
-license texts are included in the same generated dependency bundle.
 
 The three PP-OCRv6 model bundles and dictionaries retain their existing
 PaddleOCR Apache-2.0 licensing. Snow Shot uses the unchanged Tiny, Small, and
-Medium files from https://www.modelscope.cn/models/mgchao/SnowShotOCR, with
+Medium files mirrored in the [OCR assets branch](https://github.com/letmedothis/snow-shot/tree/ocr-assets), with
 sizes and SHA-256 hashes pinned in `packaging/snow-shot-ocr-asset-manifest.json`.
 The Russian and Korean PP-OCRv5 mobile recognition weights are PaddleOCR
 Apache-2.0 models exported to ONNX by Ultralytics. Snow Shot downloads the
 verified weights and matching PaddleOCR dictionaries from the same model repository.
 
 Local crash diagnostics on Windows and macOS use Crashpad (Apache-2.0), pinned by the vcpkg baseline
-and the repository's Crashpad overlay. The application, OCR runtime, and Windows updater
+and the repository's Crashpad overlay. The application and OCR runtime
 share the local crash collector. The client, handler, Chromium base code, and their bundled
 notices are included in the vcpkg license collection. The Qt-independent crash bridge and shared
-Rust panic hook under `snow-crates/` and the updater's adapter are GPL-3.0-or-later.
+Rust panic hook under `snow-crates/` are GPL-3.0-or-later.
 
 In-process barcode recognition and Smart Erase reconstruction use OpenCV
 (Apache-2.0), pinned by the vcpkg
@@ -394,8 +383,3 @@ The packaging license collector includes each package's original license and not
 | windows-link-0.2.1 | MIT OR Apache-2.0 |
 | windows-sys-0.61.2 | MIT OR Apache-2.0 |
 | zmij-1.0.23 | MIT |
-
-macOS application updates use Sparkle 2.10.1 (MIT), including its native installer
-and bundled components. `licenses/sparkle/` preserves the upstream aggregate
-license and provenance. Both Full and Mini include that notice in their bundles;
-Windows continues to use its existing updater and does not include Sparkle.

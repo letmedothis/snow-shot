@@ -245,7 +245,6 @@ impl SnowShotMcp {
                 | "snow_shot_document_recognize"
                 | "snow_shot_document_auto_filter"
                 | "snow_shot_translation_start"
-                | "snow_shot_updates_action"
                 | "snow_shot_document_open"
                 | "snow_shot_settings_action"
                 | "snow_shot_settings_update"
@@ -404,7 +403,6 @@ fn open_world(name: &str) -> bool {
             | "snow_shot_document_recognize"
             | "snow_shot_document_auto_filter"
             | "snow_shot_pinned_edit"
-            | "snow_shot_updates_action"
             | "snow_shot_translation_start"
     )
 }

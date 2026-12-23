@@ -54,7 +54,7 @@ function(snow_workspace_configure_paths)
        (NOT EXISTS "${SNOW_DRAW_ENGINE_DIR}/Cargo.toml" OR
         NOT EXISTS "${SNOW_DRAW_QT_SOURCE_DIR}/CMakeLists.txt"))
         message(FATAL_ERROR
-            "Initialize drawing dependencies with git submodule update --init -- snow-draw-engine snow_draw_qt")
+            "The checked-in drawing sources are missing from this checkout.")
     endif()
 
     foreach(_required_dir IN ITEMS

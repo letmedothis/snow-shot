@@ -1,6 +1,6 @@
 #include "snow_shot/presentation/apppermissionservice.h"
 #include "snow_shot/app/applicationactiongate.h"
-#include "snow_shot/presentation/globalactiontraits.h"
+#include "snow_shot/shortcuts/globalactiontraits.h"
 #include "snow_shot/presentation/components/sectionheaderwidget.h"
 #include "snow_shot/presentation/components/settingspagewidget.h"
 #include "snow_shot/presentation/globalshortcutmanager.h"

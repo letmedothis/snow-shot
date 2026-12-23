@@ -8,7 +8,7 @@
 #include <cstddef>
 #include <memory>
 
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/platform/systemnotification.h"
 
 namespace snow_shot::presentation::settings {
@@ -40,7 +40,6 @@ class SystemTrayController final : public QObject {
     void hide();
     void showCaptureMessage(const QString& message, bool warning);
     void showWarningMessage(const QString& title, const QString& message);
-    void showUpdateMessage(const QString& message);
     void showRecordingExportMessage(const QString& path);
     void setEnabled(bool enabled);
     [[nodiscard]] bool isEnabled() const;
@@ -74,7 +73,6 @@ class SystemTrayController final : public QObject {
     void showMainWindowRequested();
     void restartRequested();
     void openFunctionSettingsRequested();
-    void openAboutRequested();
     void openRecordingFileRequested(const QString& path);
     void quickActionRequested(snow_shot::presentation::GlobalShortcutAction action);
     void exitRequested();

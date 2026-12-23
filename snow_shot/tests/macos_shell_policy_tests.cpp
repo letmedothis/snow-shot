@@ -1,5 +1,5 @@
 #include "snow_shot/app/applicationactiongate.h"
-#include "snow_shot/presentation/globalactiontraits.h"
+#include "snow_shot/shortcuts/globalactiontraits.h"
 
 #include <cstdlib>
 #include <iostream>

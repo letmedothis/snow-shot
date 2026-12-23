@@ -2,7 +2,7 @@
 #pragma once
 
 #include "snow_shot/presentation/globalmousegesture.h"
-#include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/shortcuts/globalshortcuttypes.h"
 #include "snow_shot/storage/radialmenusettings.h"
 #include <QPointer>
 #include <QSet>
