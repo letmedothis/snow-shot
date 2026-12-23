@@ -368,6 +368,10 @@ void localConfigurationWrites() {
                 operations.front().value(themeKey) == unchanged && store.revision() == revision,
             "same-value resets still record the explicit reset operation");
 
+    const auto defaultTheme = store.defaultValue(themeKey);
+    require(store.setValue(themeKey, QStringLiteral("dark")) &&
+                store.value(themeKey) != defaultTheme,
+            "start the import with a non-default local theme");
     origins.clear();
     operations.clear();
     const QSet explicitlyImported{fontKey};
@@ -375,7 +379,9 @@ void localConfigurationWrites() {
                 origins == QList{ConfigurationWriteOrigin::Import,
                                  ConfigurationWriteOrigin::ImportDefaults} &&
                 operations.front().size() == 1 && operations.front().contains(fontKey) &&
-                operations.back().contains(themeKey),
+                operations.back().contains(themeKey) &&
+                operations.back().value(themeKey) == defaultTheme &&
+                store.value(themeKey) == defaultTheme,
             "import reports a supplied preference separately from omitted replacement defaults");
 
     const QString syncColorKey = QStringLiteral("drawing/sync_tool_colors");

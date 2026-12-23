@@ -65,7 +65,12 @@ jobs:
 
       - name: Check MCP contracts
         run: |
-          cargo test --locked --manifest-path snow_shot/rust/snow-shot-mcp/Cargo.toml -- domain_schemas::
+          $test = 'schemas::domains::tests::all_domain_contracts_have_unique_schemas_and_mutations_are_revisioned'
+          cargo test --locked --manifest-path snow_shot/rust/snow-shot-mcp/Cargo.toml -- --exact $test |
+            Tee-Object -Variable result
+          if ($LASTEXITCODE -or !($result -match '^test result: ok\. 1 passed;')) {
+            throw "MCP contract test did not pass or was not selected ($test)"
+          }
 
       - name: Restore vcpkg
         id: vcpkg-cache
