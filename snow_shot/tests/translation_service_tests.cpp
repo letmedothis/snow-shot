@@ -14,6 +14,49 @@ using namespace snow_shot::translation;
 using snow_shot::storage::ConfigurationStore;
 
 namespace {
+void savedServerModelWithoutServerUsesFreeTranslation(const QString& directory) {
+    SnowShotApiClient client{QString()};
+    ConfigurationStore settings(directory + QStringLiteral("/no-server.json"), true, true, 60000);
+    require(settings.setValue(QStringLiteral("screenshot_translation/model"), fastTranslationId),
+            "seed a saved server selection");
+    auto& service = TranslationService::forClient(client, settings, QLocale::English);
+    service.refreshModels();
+    require(service.preferences().modelId == freeTranslationId && service.models().size() == 1 &&
+                service.models().first().id == freeTranslationId && !service.loadingModels() &&
+                service.errorText().isEmpty(),
+            "free translation remains available without a server or account");
+}
+
+void customTranslationNeedsNoServer(const QString& directory) {
+    Server provider;
+    provider.streamPath = QByteArrayLiteral("/chat/completions");
+    snow_shot::CustomAiModelConfiguration model{
+        QStringLiteral("11111111-1111-4111-8111-111111111111"), QStringLiteral("My translator"),
+        provider.url(), QStringLiteral("test-key"), QStringLiteral("test-model")};
+    model.provider = QStringLiteral("deepseek");
+    ConfigurationStore settings(directory + QStringLiteral("/direct.json"), true, true, 60000);
+    require(settings.setValue(QStringLiteral("api_configuration/custom_models"),
+                              snow_shot::customAiModelsToJson({model})) &&
+                settings.setValue(QStringLiteral("screenshot_translation/model"), model.selectionId()),
+            "select a personal translation model");
+    SnowShotApiClient client{QString{}};
+    auto& service = TranslationService::forClient(client, settings, QLocale::English);
+    service.refreshModels();
+    QObject owner;
+    auto* job = service.createJob({QStringLiteral("Hello")}, &owner);
+    job->start();
+    waitUntil([&] { return provider.streams.size() == 1; }, "send directly to the provider");
+    const auto& request = provider.streams.first();
+    require(request.body.value(QStringLiteral("model")) == model.model &&
+                request.headers.contains("Authorization: Bearer test-key") &&
+                service.preferences().modelId == model.selectionId(),
+            "preserve the custom selection, model ID and provider credentials");
+    provider.delta(0, QStringLiteral("Bonjour"));
+    provider.finish(0);
+    waitUntil([&] { return job->state() == TranslationJob::State::Completed; },
+              "custom translation completes without a Snow Shot server");
+}
+
 void fastTranslationDiscoveryRecoversFromFailure() {
     Server server;
     server.fastAvailable = true;
@@ -67,7 +110,6 @@ void fastTranslationBatchesAndRetriesInOrder() {
     Server server;
     server.fastAvailable = true;
     SnowShotApiClient client(server.url());
-    client.setAccountAccessToken("account-session");
     QTemporaryDir directory;
     require(directory.isValid(), "create temporary translation configuration directory");
     ConfigurationStore settings(directory.filePath(QStringLiteral("settings.json")), true, true);
@@ -97,9 +139,9 @@ void fastTranslationBatchesAndRetriesInOrder() {
                     QJsonArray{QStringLiteral("one"), QStringLiteral("two"), firstPart} &&
                 first.body.value(QStringLiteral("type")).toInt() == 1 &&
                 first.body.value(QStringLiteral("to")).toString() == QStringLiteral("zh-CHS") &&
-                first.headers.toLower().contains("authorization: bearer account-session") &&
+                !first.headers.toLower().contains("authorization:") &&
                 first.headers.toLower().contains("x-request-id:"),
-            "batch distinct inputs, split at a paragraph, and attach the account and request IDs");
+            "batch distinct inputs, split at a paragraph, and attach only the request ID");
 
     server.finishFast(0, {QStringLiteral("first"), QStringLiteral("second"), QStringLiteral("A")});
     waitUntil([&] { return server.fastRequests.size() == 2; }, "send the remaining long input");
@@ -192,7 +234,6 @@ void temporaryRateLimitsRetryWithoutLosingResults() {
         return rateLimitResponse();
     };
     SnowShotApiClient client(server.url());
-    client.setAccountAccessToken("account-session");
     QObject receiver;
     int completions = 0;
     QString output;
@@ -213,8 +254,8 @@ void temporaryRateLimitsRetryWithoutLosingResults() {
     require(rejectedAt.elapsed() >= 1000, "automatic retry respects Retry-After");
     require(server.streams[0].body == server.streams[1].body &&
                 server.streams[0].headers == server.streams[1].headers &&
-                server.streams[0].headers.contains("Authorization: Bearer account-session"),
-            "retry preserves the billing identity and official account authorization");
+                !server.streams[0].headers.toLower().contains("authorization:"),
+            "retry preserves the request ID without sending credentials");
     server.delta(1, QStringLiteral("translated"));
     server.finish(1);
     waitUntil([&] { return completions == 1; }, "retried translation completes once");
@@ -455,19 +496,16 @@ void builtInConcurrencyUsesEightRequests(const QString& directory) {
             "built-in translation completes after replenishing capacity");
 }
 
-void accountRejectionStopsTheBatchAndKeepsItsError(const QString& directory) {
+void serverRejectionStopsTheBatchAndKeepsItsError(const QString& directory) {
     struct Scenario {
         bool billing;
         bool expert;
         QStringView message;
     };
     const Scenario scenarios[] = {
-        {false, false, u"Sign in to your Snow Shot account to use this service"},
-        {true, false,
-         u"Your available credits cannot cover this request. Purchase credits in Account"},
-        {true, true,
-         u"Your credits cannot cover this Expert Model request. "
-         u"Purchase credits from Account to continue"},
+        {false, false, u"HTTP 401"},
+        {true, false, u"HTTP 402"},
+        {true, true, u"HTTP 402"},
     };
     for (const auto& [billing, expert, message] : scenarios) {
         Server server;
@@ -496,12 +534,12 @@ void accountRejectionStopsTheBatchAndKeepsItsError(const QString& directory) {
         job->start();
         waitUntil([&] { return server.streams.size() >= 2; }, "start the first translation units");
         require(server.streams.first().body.value(QStringLiteral("model")) == model,
-                "account rejection fixture uses the selected model");
+                "server rejection fixture uses the selected model");
         server.send(0,
                     "event: error\ndata: {\"status\":" + QByteArray::number(billing ? 402 : 401) +
                         ",\"error\":{\"code\":\"" + code + "\"}}\n\n");
         waitUntil([&] { return job->result().code == QString::fromLatin1(code); },
-                  "nested streaming error preserves its account code");
+                  "nested streaming error preserves its error code");
         const auto started = server.streams.size();
         server.delta(1, QStringLiteral("partial output"));
         for (int index = 1; index < started; ++index)
@@ -513,7 +551,7 @@ void accountRejectionStopsTheBatchAndKeepsItsError(const QString& directory) {
                     job->result().httpStatus == (billing ? 402 : 401) &&
                     job->units().at(1).text == QStringLiteral("partial output") &&
                     job->errorText().contains(message),
-                "account rejection stops unsent units and remains visible after later failures");
+                "server rejection stops unsent units and remains visible after later failures");
     }
 }
 
@@ -587,7 +625,7 @@ void aiModelSelectionMigratesOnlyAfterDiscovery(const QString& directory) {
     }
 }
 
-void expertSelectionPersistsAndReportsWalletErrors(const QString& directory) {
+void expertSelectionPersistsAndReportsServerErrors(const QString& directory) {
     Server server;
     const auto fast = QStringLiteral("ai-model");
     const auto expert = QStringLiteral("expert-model");
@@ -629,8 +667,6 @@ void expertSelectionPersistsAndReportsWalletErrors(const QString& directory) {
 
     QObject receiver;
     for (int index = 0; index < 2; ++index) {
-        if (index == 1)
-            client.setAccountAccessToken("account-session");
         std::optional<SnowShotTranslationResult> result;
         require(client.streamTranslation(
                     {service.preferences().modelId, QStringLiteral("en"), QStringLiteral("zh-Hans"),
@@ -638,20 +674,14 @@ void expertSelectionPersistsAndReportsWalletErrors(const QString& directory) {
                     &receiver, [](const QString&) {},
                     [&](auto value) { result = std::move(value); }) != 0,
                 "dispatch an Expert translation");
-        waitUntil([&] { return result.has_value(); }, "receive the Expert account error");
+        waitUntil([&] { return result.has_value(); }, "receive the provider error");
         require(server.streams.at(index).body.value(QStringLiteral("model")) == expert &&
-                    server.streams.at(index).headers.contains(
-                        "Authorization: Bearer account-session") == (index == 1),
-                "Expert uses the selected model and current account authorization");
-        if (index == 0)
-            require(result->httpStatus == 401 && result->code == u"account_required" &&
-                        result->error == u"Sign in to your Snow Shot account to use Expert Model",
-                    "Expert requests show a sign-in message");
-        else
-            require(result->httpStatus == 402 && result->code == u"insufficient_credits" &&
-                        result->error == u"Your credits cannot cover this Expert Model request. "
-                                         u"Purchase credits from Account to continue",
-                    "Expert requests show a wallet-only balance message");
+                    !server.streams.at(index).headers.toLower().contains("authorization:"),
+                "model selection does not attach credentials");
+        require(result->httpStatus == 401 + index &&
+                    result->error == QStringLiteral("The configured server rejected the request "
+                                                    "(HTTP %1)").arg(result->httpStatus),
+                "server rejections do not prompt for sign-in or payment");
     }
 }
 
@@ -1829,7 +1859,9 @@ int main(int argc, char** argv) {
     if (application.arguments().contains(QStringLiteral("--notification-lifetime-only")))
         return 0;
     builtInConcurrencyUsesEightRequests(directory.path());
-    accountRejectionStopsTheBatchAndKeepsItsError(directory.path());
+    savedServerModelWithoutServerUsesFreeTranslation(directory.path());
+    customTranslationNeedsNoServer(directory.path());
+    serverRejectionStopsTheBatchAndKeepsItsError(directory.path());
     fastTranslationDiscoveryRecoversFromFailure();
     fastTranslationBatchesAndRetriesInOrder();
     fastTranslationHardSplitAndCancellation();
@@ -1840,7 +1872,7 @@ int main(int argc, char** argv) {
     retryHintsRespectDatesBodyMetadataAndTheDeadline();
     partialTranslationsDoNotReplayAndRetainTheFailureReason();
     aiModelSelectionMigratesOnlyAfterDiscovery(directory.path());
-    expertSelectionPersistsAndReportsWalletErrors(directory.path());
+    expertSelectionPersistsAndReportsServerErrors(directory.path());
     discoverySharesRequestsAndCancellation(directory.path());
     additionalLanguagesPersistAndTranslate(directory.path());
     secondaryTargetsPersistAndReachEveryUnit(directory.path());

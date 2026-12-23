@@ -11,9 +11,6 @@
 #define SNOW_SHOT_STORE_BUILD 0
 #endif
 #endif
-#ifndef SNOW_SHOT_PRIVACY_POLICY_URL
-#define SNOW_SHOT_PRIVACY_POLICY_URL "https://snowshot.top/privacy.html"
-#endif
 
 namespace snow_shot::app::distribution {
 
@@ -75,14 +72,6 @@ struct Policy {
     return local.isEmpty() ? QString()
                            : QDir(local).filePath(
                                  QStringLiteral("Microsoft/WindowsApps/snow-shot-store-mcp.exe"));
-}
-
-[[nodiscard]] inline QString privacyPolicyUrl() {
-    return QString::fromUtf8(SNOW_SHOT_PRIVACY_POLICY_URL);
-}
-
-[[nodiscard]] inline QString userAgreementUrl() {
-    return QStringLiteral("https://snowshot.top/terms.html");
 }
 
 } // namespace snow_shot::app::distribution

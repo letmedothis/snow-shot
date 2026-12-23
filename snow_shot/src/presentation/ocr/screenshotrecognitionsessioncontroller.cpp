@@ -500,8 +500,6 @@ void ScreenshotRecognitionSessionController::setProviders(
             failModelRecognition(
                 tr("Recognition service changed. Retry to use the updated settings"));
         };
-        connect(tableRecognition, &SnowShotApiClient::accountIdentityChanged, this,
-                documentProviderChanged);
         connect(tableRecognition, &SnowShotApiClient::baseUrlChanged, this,
                 documentProviderChanged);
 #endif
@@ -1267,8 +1265,14 @@ void ScreenshotRecognitionSessionController::loadRecognitionModels(bool refresh)
             return;
         return;
     }
-    m_recognitionModelsLoading = true;
     m_recognitionModelsError.clear();
+    if (m_tableRecognition->baseUrl().isEmpty()) {
+        // Custom models are already available locally. No remote discovery is needed.
+        m_recognitionModelsLoading = false;
+        updateRecognitionModels();
+        return;
+    }
+    m_recognitionModelsLoading = true;
     if (!updateRecognitionModels())
         return;
     const quint64 generation = ++m_recognitionModelsGeneration;
@@ -1500,8 +1504,16 @@ void ScreenshotRecognitionSessionController::activateModelResult() {
 #if SNOW_SHOT_ENABLE_TABLE_RECOGNITION || SNOW_SHOT_ENABLE_LATEX_RECOGNITION
     if (!m_active)
         return;
+    const auto selection = recognitionModelSelection(m_mode);
+    if (m_tableRecognition && m_tableRecognition->baseUrl().isEmpty() &&
+        !selection.startsWith(QStringLiteral("custom:")) &&
+        !hasRecognitionModelResult(m_mode, resolvedRecognitionModel(m_mode))) {
+        m_recognitionAwaitingModel = false;
+        failModelRecognition(tr("Select a vision model or add one in Custom AI models"));
+        return;
+    }
     const bool unresolvedDefault =
-        recognitionModelSelection(m_mode) == screenshotDefaultVisionRecognitionModelId() &&
+        selection == screenshotDefaultVisionRecognitionModelId() &&
         (!m_tableRecognition ||
          !m_tableRecognition->hasBuiltInModels(
              snow_shot::presentation::LanguageManager::instance().currentLocale().name()));

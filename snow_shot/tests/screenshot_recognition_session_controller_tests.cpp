@@ -2899,7 +2899,7 @@ void translationLanguageSelectsUseCodePrefixGroups() {
 
 void runLatexRecognitionTests();
 
-void documentSessionCancelsPendingRequestOnAccountChange() {
+void documentSessionCancelsPendingRequestOnServerChange() {
     using Mode = ScreenshotRecognitionSessionController::Mode;
     QTcpServer server;
     require(server.listen(QHostAddress::LocalHost), "document test server listens");
@@ -2908,21 +2908,22 @@ void documentSessionCancelsPendingRequestOnAccountChange() {
     ScreenshotRecognitionSessionController session(nullptr, nullptr, client.get(), {});
     QImage original(64, 48, QImage::Format_ARGB32);
     original.fill(Qt::white);
-    session.setTarget({QStringLiteral("document-account"), original, QRectF(0, 0, 64, 48)});
+    session.setTarget({QStringLiteral("document-server"), original, QRectF(0, 0, 64, 48)});
 
     session.activate(Mode::Document);
     require(session.busy(Mode::Document), "document request is still preparing");
-    client->setAccountAccessToken(QByteArrayLiteral("new-account"));
+    require(client->setBaseUrl(QStringLiteral("http://localhost:%1").arg(server.serverPort())),
+            "switch document provider");
     require(!session.busy(Mode::Document) &&
                 !session.workflowState().value(QStringLiteral("error")).toString().isEmpty(),
-            "account change settles the cancelled request");
+            "server change settles the cancelled request");
     require(QThreadPool::globalInstance()->waitForDone(5000), "document encoding settles");
     QCoreApplication::sendPostedEvents(client.get(), QEvent::MetaCall);
     QCoreApplication::processEvents();
     require(!server.hasPendingConnections(), "cancelled encoding cannot upload");
 
     session.retryRecognition();
-    require(session.busy(Mode::Document), "retry starts under the current account");
+    require(session.busy(Mode::Document), "retry starts on the current server");
     client.reset();
     require(!session.busy(Mode::Document), "provider destruction clears the document busy state");
 }
@@ -3178,7 +3179,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (application.arguments().contains(QStringLiteral("--document-only"))) {
-        documentSessionCancelsPendingRequestOnAccountChange();
+        documentSessionCancelsPendingRequestOnServerChange();
         backgroundDocumentCopyIgnoresRetiredActions();
         documentSessionUsesImmutableCacheAndPreservesSelection();
         documentCacheEvictsLeastRecentlyUsedResults();

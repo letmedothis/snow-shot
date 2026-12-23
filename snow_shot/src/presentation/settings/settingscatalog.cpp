@@ -1206,29 +1206,6 @@ SettingsItemDefinition proxyItem() {
     };
 }
 
-SettingsItemDefinition updateModeItem() {
-    SettingsSelectDefinition payload;
-    payload.binding = SettingsSelectBinding::UpdateMode;
-    payload.options = {
-        {QStringLiteral("manual"), settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Manual"))},
-        {QStringLiteral("check"),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Check automatically"))},
-#ifndef Q_OS_MACOS
-        {QStringLiteral("download"),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Download automatically"))},
-#endif
-        {QStringLiteral("next_launch"),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Auto-update on next launch"))},
-    };
-    return {QStringLiteral("updates.mode"),
-            settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Updates")),
-            settingsText(QT_TRANSLATE_NOOP("SettingsCatalog",
-                                           "Choose how updates are downloaded and installed")),
-            {settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Software updates"))},
-            QStringLiteral("updates/mode"),
-            payload};
-}
-
 #ifndef Q_OS_MACOS
 SettingsItemDefinition screenshotApiModeItem() {
     SettingsSelectDefinition payload;
@@ -3477,19 +3454,6 @@ SettingsItemDefinition clearPinnedHistoryItem() {
     };
 }
 
-#if !SNOW_SHOT_EDITION_MINI
-SettingsItemDefinition cloudSettingsSyncItem() {
-    return {
-        QStringLiteral("storage.cloud-settings-sync"),
-        settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Cloud settings sync")),
-        settingsText(QT_TRANSLATE_NOOP(
-            "SettingsCatalog", "Share preferences across devices signed in to the same account")),
-        {},
-        {},
-        SettingsCustomDefinition{SettingsCustomRenderer::CloudSettingsSync}};
-}
-#endif
-
 SettingsItemDefinition storageStatusItem() {
     return {
         QStringLiteral("storage.status"),
@@ -4181,6 +4145,13 @@ constexpr CatalogInlineItem catalogItemPinnedHistoryMaxDiskMib{
 
 #if SNOW_SHOT_ENABLE_API_CONFIGURATION
 constexpr TranslatableText catalogItemApiCustomModelsAliases[] = {
+    {"CustomAiModelsSettingsWidget", "DeepSeek"},
+    {"CustomAiModelsSettingsWidget", "OpenAI"},
+    {"CustomAiModelsSettingsWidget", "Qwen"},
+    {"CustomAiModelsSettingsWidget", "Doubao"},
+    {"CustomAiModelsSettingsWidget", "Kimi"},
+    {"CustomAiModelsSettingsWidget", "Gemini"},
+    {"CustomAiModelsSettingsWidget", "GLM"},
     settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "API URL")),
     settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "API key")),
     settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Vision support")),
@@ -4214,9 +4185,9 @@ constexpr CatalogInlineItem catalogItemApiServerUrl{
     .kind = CatalogItemKind::Text,
     .id = u"api.server-url",
     .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Server address")),
-    .description = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog",
-                                                  "Enter an HTTP or HTTPS address. Changes apply "
-                                                  "immediately. Clear to use the default server")),
+    .description = settingsText(QT_TRANSLATE_NOOP(
+        "SettingsCatalog", "Optional HTTP or HTTPS address of a compatible server. "
+                           "No server is configured by default")),
     .key = u"api_configuration/server_url",
     .binding = int(SettingsTextBinding ::ServerUrl),
 };
@@ -4484,7 +4455,6 @@ constexpr CatalogItemFactory catalogPageGeneralSectionSystemGeneralItems[] = {
     {contextMenuMergeItem},
     {contextMenuModeItem},
 #endif
-    {updateModeItem},
 };
 
 constexpr CatalogItemFactory catalogPageGeneralSectionCoreItems[] = {
@@ -4515,7 +4485,7 @@ constexpr CatalogSectionRecord catalogPageGeneralSections[] = {
     },
     {
         .id = u"system-general",
-        .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Startup & updates")),
+        .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Startup")),
         .description = settingsText(
             QT_TRANSLATE_NOOP("SettingsCatalog", "General system integration settings")),
         .reset = SettingsSectionReset ::SystemGeneral,
@@ -5386,9 +5356,6 @@ constexpr CatalogItemFactory catalogPageFilesHistorySectionPinnedHistoryItems[] 
 };
 
 constexpr CatalogItemFactory catalogPageFilesHistorySectionStorageStatusItems[] = {
-#if !SNOW_SHOT_EDITION_MINI
-    {cloudSettingsSyncItem},
-#endif
     {exportConfigurationItem}, {importConfigurationItem}, {storageStatusItem},
     {exportLogsItem},          {clearRecordingTempItem},
 };
@@ -5506,7 +5473,7 @@ constexpr CatalogSectionRecord catalogPageConnectionsServicesSections[] = {
         .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Custom AI models")),
         .description = settingsText(QT_TRANSLATE_NOOP(
             "SettingsCatalog",
-            "Custom OpenAI-compatible models for translation and image conversion")),
+            "Use your own API key for translation and image recognition")),
         .reset = SettingsSectionReset ::CustomAiModels,
         .items = catalogPageConnectionsServicesSectionAiModelItems,
         .factory = nullptr,
@@ -5532,8 +5499,7 @@ constexpr CatalogSectionRecord catalogPageConnectionsServicesSections[] = {
         .id = u"snow-shot-server",
         .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Snow Shot server")),
         .description = settingsText(
-            QT_TRANSLATE_NOOP("SettingsCatalog", "Choose the server for built-in online services. "
-                                                 "Application updates are not affected")),
+            QT_TRANSLATE_NOOP("SettingsCatalog", "Choose a server for online recognition")),
         .reset = SettingsSectionReset ::Server,
         .items = catalogPageConnectionsServicesSectionSnowShotServerItems,
         .factory = nullptr,
@@ -5667,22 +5633,11 @@ constexpr CatalogPageRecord catalogPages[] = {
         .route = u"/settings/general",
         .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "General")),
         .description =
-            settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Language, startup and updates")),
+            settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Language and startup")),
         .sections = catalogPageGeneralSections,
         .kind = SettingsPageKind ::GeneratedSettings,
         .links = {},
         .aliases = catalogPageGeneralAliases,
-    },
-    {
-        .id = u"account",
-        .route = u"/settings/account",
-        .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Account")),
-        .description = settingsText(
-            QT_TRANSLATE_NOOP("SettingsCatalog", "Membership, credits and transactions")),
-        .sections = {},
-        .kind = SettingsPageKind::Account,
-        .links = {},
-        .aliases = {},
     },
     {
         .id = u"general-appearance",
@@ -5957,8 +5912,6 @@ QVector<SettingsNavigationNode> builtInNavigation() {
     settingsGroup.pages = {
         {QStringLiteral("nav.general"), QStringLiteral("general"),
          []() { return outlined_icons::Setting(); }},
-        {QStringLiteral("nav.account"), QStringLiteral("account"),
-         []() { return outlined_icons::User(); }},
         {QStringLiteral("nav.general-appearance"), QStringLiteral("general-appearance"),
          []() { return outlined_icons::Control(); }},
         {QStringLiteral("nav.screenshots"), QStringLiteral("screenshots"),
@@ -6055,8 +6008,7 @@ SettingsCatalog::SettingsCatalog(QVector<SettingsPageDefinition> pages,
                   !app::edition::textTranslation || !app::edition::apiConfiguration ||
                   !app::edition::extendedFeatures) {
         const auto pageAvailable = [](const QString& id) {
-            return (!app::edition::isMini || id != QStringLiteral("account")) &&
-                   (app::edition::textTranslation || id != QStringLiteral("translation")) &&
+            return (app::edition::textTranslation || id != QStringLiteral("translation")) &&
                    (app::edition::apiConfiguration || id != QStringLiteral("api-configuration")) &&
                    (app::edition::extendedFeatures || id != QStringLiteral("extended-features"));
         };
@@ -6687,9 +6639,6 @@ QStringList SettingsCatalog::validationErrors() const {
                         break;
                     case SettingsSelectBinding::Proxy:
                         expectedKey = QStringLiteral("network/proxy");
-                        break;
-                    case SettingsSelectBinding::UpdateMode:
-                        expectedKey = QStringLiteral("updates/mode");
                         break;
                     case SettingsSelectBinding::OcrModelType:
                         expectedKey = QStringLiteral("text_recognition/model_type");
@@ -7586,7 +7535,6 @@ QStringList SettingsCatalog::validationErrors() const {
                     case SettingsCustomRenderer::PermissionInputMonitoring:
                     case SettingsCustomRenderer::PermissionMicrophone:
                     case SettingsCustomRenderer::McpStatus:
-                    case SettingsCustomRenderer::CloudSettingsSync:
                     case SettingsCustomRenderer::StorageStatus:
                         rendererSupported = true;
                         break;
@@ -7699,8 +7647,7 @@ SettingsCatalog buildBuiltInSettingsCatalog() {
             for (auto& section : page.sections)
                 section.items.removeIf([](const SettingsItemDefinition& item) {
                     return item.id == u"system.launch-as-administrator" ||
-                           item.id == u"system.restart-as-administrator" ||
-                           item.configurationKey == u"updates/mode";
+                           item.id == u"system.restart-as-administrator";
                 });
         }
     }

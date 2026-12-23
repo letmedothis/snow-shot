@@ -236,23 +236,11 @@ void officialHttpErrorsDescribeTheFailure() {
         QString expected;
     } cases[]{
         {Kind::Table, 401, R"({"code":"account_required","detail":"Unauthorized"})",
-         QStringLiteral("account_required"), QStringLiteral("Sign in to your Snow Shot account")},
-        {Kind::Latex, 401, R"({"code":"invalid_session"})", QStringLiteral("invalid_session"),
-         QStringLiteral("session is no longer valid")},
+         QStringLiteral("account_required"), QStringLiteral("HTTP 401")},
         {Kind::Translation, 402, R"({"error":{"code":"insufficient_credits"}})",
-         QStringLiteral("insufficient_credits"), QStringLiteral("Purchase credits in Account")},
-        {Kind::Latex, 402, R"({"code":"outstanding_balance"})",
-         QStringLiteral("outstanding_balance"), QStringLiteral("outstanding balance")},
-        {Kind::Table, 429, R"({"code":"funds_temporarily_reserved"})",
-         QStringLiteral("funds_temporarily_reserved"), QStringLiteral("reserved by other calls")},
-        {Kind::Translation, 429, R"({"code":"allowance_exhausted"})",
-         QStringLiteral("allowance_exhausted"),
-         QStringLiteral("daily free allowance is exhausted")},
-        {Kind::Translation, 503, R"({"code":"operator_budget_exhausted"})",
-         QStringLiteral("operator_budget_exhausted"),
-         QStringLiteral("service has reached its usage limit")},
-        {Kind::Translation, 401, {}, {}, QStringLiteral("Sign in to your Snow Shot account")},
-        {Kind::Latex, 402, {}, {}, QStringLiteral("This request requires payment")},
+         QStringLiteral("insufficient_credits"), QStringLiteral("HTTP 402")},
+        {Kind::Translation, 401, {}, {}, QStringLiteral("HTTP 401")},
+        {Kind::Latex, 402, {}, {}, QStringLiteral("HTTP 402")},
         {Kind::Table, 422, R"({"code":"future_error","title":"Image cannot be processed"})",
          QStringLiteral("future_error"), QStringLiteral("Image cannot be processed")},
     };
@@ -1380,7 +1368,6 @@ void customModelsUseIndependentOpenAiConnections() {
                                                 true};
     model.provider = QStringLiteral("qwen");
     SnowShotApiClient client(QStringLiteral("http://127.0.0.1:1"));
-    client.setAccountAccessToken("private-snow-shot-session");
     client.setCustomModels({model});
     require(client.cachedChatModels().size() == 1 &&
                 client.cachedChatModels().first().supportsVision &&
@@ -1431,8 +1418,6 @@ void customModelsUseIndependentOpenAiConnections() {
         }
         require(done && result.succeeded() && text == QStringLiteral("Hallo"),
                 "custom SSE streams successfully");
-        require(!request.contains("private-snow-shot-session"),
-                "account credentials never reach a custom model provider");
         require(request.startsWith("POST /v1/chat/completions HTTP/1.1"),
                 "custom endpoint appends only chat/completions");
         require(variant == 2 ? !request.contains("Authorization:")
@@ -1884,7 +1869,7 @@ void customServerDefaultsAndValidation() {
     const bool wasSet = qEnvironmentVariableIsSet("SNOW_SHOT_API_BASE_URL");
     qunsetenv("SNOW_SHOT_API_BASE_URL");
     const QString buildDefault = SnowShotApiClient::configuredBaseUrl();
-    require(!buildDefault.isEmpty(), "build provides a server default");
+    require(buildDefault.isEmpty(), "no server is selected by default");
     qputenv("SNOW_SHOT_API_BASE_URL", " http://localhost:9876/dev/// ");
     require(SnowShotApiClient::configuredBaseUrl() == QStringLiteral("http://localhost:9876/dev"),
             "environment overrides build default and normalizes it");
@@ -1902,6 +1887,8 @@ void customServerDefaultsAndValidation() {
             "valid server is normalized and notified");
     require(client.setBaseUrl(QStringLiteral("https://example.test/prefix/")) && changes == 1,
             "equivalent server does not invalidate models");
+    require(client.setBaseUrl({}) && client.baseUrl().isEmpty() && changes == 2,
+            "clearing the server disables remote discovery and notifies clients");
     if (wasSet)
         qputenv("SNOW_SHOT_API_BASE_URL", previous);
     else
@@ -3438,7 +3425,6 @@ void documentUploadPreservesPixelsAndRawResults() {
     QTcpServer server;
     require(server.listen(QHostAddress::LocalHost), "document fixture listens");
     SnowShotApiClient client(QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()));
-    client.setAccountAccessToken(QByteArrayLiteral("document-test-token"));
     QImage original(3001, 13, QImage::Format_RGBA8888);
     original.fill(QColor(17, 73, 151, 123));
     original.setPixelColor(1234, 7, QColor(255, 23, 91, 19));
@@ -3458,8 +3444,8 @@ void documentUploadPreservesPixelsAndRawResults() {
                     QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
     translation_tests::waitUntil([&] { return finished; }, "document completes");
     require(request.startsWith("POST /api/v1/document/extract ") && request.contains("image/png") &&
-                request.contains("Bearer document-test-token"),
-            "authenticated PNG route");
+                !request.toLower().contains("authorization:"),
+            "anonymous PNG route");
     const auto offset = request.indexOf(QByteArray::fromHex("89504e470d0a1a0a"));
     require(offset >= 0, "PNG signature");
     const auto image = QImage::fromData(request.mid(offset), "PNG");
@@ -3527,8 +3513,6 @@ void documentAuthenticationMatchesTable() {
             require(server.listen(QHostAddress::LocalHost), "authentication fixture listens");
             SnowShotApiClient client(
                 QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()));
-            if (expiredSession)
-                client.setAccountAccessToken(QByteArrayLiteral("expired-test-token"));
             QImage image(8, 8, QImage::Format_RGBA8888);
             image.fill(Qt::white);
             int completions = 0;
@@ -3552,11 +3536,9 @@ void documentAuthenticationMatchesTable() {
                             body);
             require(request.startsWith(document ? "POST /api/v1/document/extract "
                                                 : "POST /api/v1/table/extract "),
-                    "anonymous and expired-session requests reach their recognition endpoint");
+                    "anonymous requests reach their recognition endpoint");
             const auto headers = request.left(request.indexOf("\r\n\r\n")).toLower();
-            require(expiredSession ? headers.contains("authorization: bearer expired-test-token")
-                                   : !headers.contains("authorization:"),
-                    "recognition sends authorization only when a token exists");
+            require(!headers.contains("authorization:"), "recognition never sends credentials");
             translation_tests::waitUntil([&] { return completions != 0; },
                                          "server authentication response completes");
             require(completions == 1 && !message.isEmpty(),

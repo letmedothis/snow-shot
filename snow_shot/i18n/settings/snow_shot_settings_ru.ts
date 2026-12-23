@@ -2,348 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru" sourcelanguage="en_US">
     <context>
-        <name>AccountPageWidget</name>
-        <message>
-            <source>3–32 letters, numbers, _, . or -</source>
-            <translation>3–32 символа: буквы, цифры, _, . и -</translation>
-        </message>
-        <message>
-            <source>8–16 characters</source>
-            <translation>8–16 символов</translation>
-        </message>
-        <message>
-            <source>Account</source>
-            <translation>Аккаунт</translation>
-        </message>
-        <message>
-            <source>Account linked</source>
-            <translation>Аккаунт привязан</translation>
-        </message>
-        <message>
-            <source>Account transactions</source>
-            <translation>Операции по аккаунту</translation>
-        </message>
-        <message>
-            <source>Activate %1</source>
-            <translation>Активировать %1</translation>
-        </message>
-        <message>
-            <source>Already have an account? Sign in</source>
-            <translation>Уже есть аккаунт? Войти</translation>
-        </message>
-        <message>
-            <source>Available credits</source>
-            <translation>Доступные кредиты</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Отмена</translation>
-        </message>
-        <message>
-            <source>Cancel payment</source>
-            <translation>Отменить оплату</translation>
-        </message>
-        <message>
-            <source>Code valid for %1:%2 · Valid until %3</source>
-            <translation>Код действует ещё %1:%2 · до %3</translation>
-        </message>
-        <message>
-            <source>Completed</source>
-            <translation>Готово</translation>
-        </message>
-        <message>
-            <source>Confirm password</source>
-            <translation>Подтвердите пароль</translation>
-        </message>
-        <message>
-            <source>Confirming payment</source>
-            <translation>Подтверждение оплаты</translation>
-        </message>
-        <message>
-            <source>Continue</source>
-            <translation>Продолжить</translation>
-        </message>
-        <message>
-            <source>Create an account</source>
-            <translation>Создать аккаунт</translation>
-        </message>
-        <message>
-            <source>Create your account</source>
-            <translation>Создайте аккаунт</translation>
-        </message>
-        <message>
-            <source>Credits</source>
-            <translation>Кредиты</translation>
-        </message>
-        <message>
-            <source>Date</source>
-            <translation>Дата</translation>
-        </message>
-        <message>
-            <source>Dismiss</source>
-            <translation>Закрыть</translation>
-        </message>
-        <message>
-            <source>Failed</source>
-            <translation>Ошибка</translation>
-        </message>
-        <message>
-            <source>Get a new QR code</source>
-            <translation>Получить новый QR-код</translation>
-        </message>
-        <message>
-            <source>I have read and agree to the %1 and %2</source>
-            <translation>Я прочитал(а) и принимаю документы «%1» и «%2»</translation>
-        </message>
-        <message>
-            <source>I've paid</source>
-            <translation>Я оплатил</translation>
-        </message>
-        <message>
-            <source>Image code</source>
-            <translation>Код с картинки</translation>
-        </message>
-        <message>
-            <source>Load more</source>
-            <translation>Загрузить ещё</translation>
-        </message>
-        <message>
-            <source>Manage and view account data</source>
-            <translation>Управление данными аккаунта и их просмотр</translation>
-        </message>
-        <message>
-            <source>No transactions yet</source>
-            <translation>Операций пока нет</translation>
-        </message>
-        <message>
-            <source>Order ID: %1</source>
-            <translation>Номер заказа: %1</translation>
-        </message>
-        <message>
-            <source>Outstanding balance: %1</source>
-            <translation>Задолженность: %1</translation>
-        </message>
-        <message>
-            <source>Paid calls are paused. Your free allowance remains available. New purchases pay this balance first</source>
-            <translation>Платные вызовы приостановлены, бесплатный лимит по-прежнему доступен. Новые пополнения сначала пойдут на погашение задолженности</translation>
-        </message>
-        <message>
-            <source>Password</source>
-            <translation>Пароль</translation>
-        </message>
-        <message>
-            <source>Payment confirmation continues after the code's original expiry</source>
-            <translation>Подтверждение оплаты продолжится и после истечения срока действия кода</translation>
-        </message>
-        <message>
-            <source>Payment failed or the order was closed</source>
-            <translation>Оплата не прошла или заказ закрыт</translation>
-        </message>
-        <message>
-            <source>Payment received</source>
-            <translation>Оплата получена</translation>
-        </message>
-        <message>
-            <source>Payment refunded</source>
-            <translation>Средства возвращены</translation>
-        </message>
-        <message>
-            <source>Payment status unavailable</source>
-            <translation>Статус оплаты временно недоступен</translation>
-        </message>
-        <message>
-            <source>Pending</source>
-            <translation>Ожидает</translation>
-        </message>
-        <message>
-            <source>Previous registration orders</source>
-            <translation>Предыдущие заказы на регистрацию</translation>
-        </message>
-        <message>
-            <source>Privacy policy</source>
-            <translation>Политика конфиденциальности</translation>
-        </message>
-        <message>
-            <source>Processing</source>
-            <translation>Обработка</translation>
-        </message>
-        <message>
-            <source>Purchase credits</source>
-            <translation>Пополнить кредиты</translation>
-        </message>
-        <message>
-            <source>Purchase credits for %1</source>
-            <translation>Пополнить кредиты для %1</translation>
-        </message>
-        <message>
-            <source>Purchases are currently unavailable. Your account and transaction records are still available</source>
-            <translation>Пополнение временно недоступно. Данные аккаунта и история операций по-прежнему доступны</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>Обновить</translation>
-        </message>
-        <message>
-            <source>Refresh code</source>
-            <translation>Другой код</translation>
-        </message>
-        <message>
-            <source>Refund</source>
-            <translation>Возврат</translation>
-        </message>
-        <message>
-            <source>Register and continue</source>
-            <translation>Зарегистрироваться и продолжить</translation>
-        </message>
-        <message>
-            <source>Registration image code</source>
-            <translation>Код с картинки при регистрации</translation>
-        </message>
-        <message>
-            <source>Return to registration and generate a new code. Your previous order records are retained</source>
-            <translation>Вернитесь к регистрации и создайте новый код. Записи о предыдущих заказах сохранятся</translation>
-        </message>
-        <message>
-            <source>Scan this Mini Program code with WeChat</source>
-            <translation>Отсканируйте этот код мини-программы в WeChat</translation>
-        </message>
-        <message>
-            <source>Scan with your own WeChat account. An existing temporary account will be linked and signed in automatically using these desktop credentials. Otherwise, select a package and confirm your order. The WeChat link cannot be changed</source>
-            <translation>Отсканируйте код своим аккаунтом WeChat. Если у вас уже есть временный аккаунт, он будет привязан с помощью имени пользователя и пароля, введённых на компьютере, после чего вы автоматически войдёте в Snow Shot. Если временного аккаунта нет, выберите пакет и подтвердите покупку. Привязку WeChat изменить нельзя</translation>
-        </message>
-        <message>
-            <source>Sign in</source>
-            <translation>Войти</translation>
-        </message>
-        <message>
-            <source>Sign in to Snow Shot</source>
-            <translation>Войти в Snow Shot</translation>
-        </message>
-        <message>
-            <source>Sign in to an existing account</source>
-            <translation>Войти в существующий аккаунт</translation>
-        </message>
-        <message>
-            <source>Sign out</source>
-            <translation>Выйти</translation>
-        </message>
-        <message>
-            <source>Status</source>
-            <translation>Статус</translation>
-        </message>
-        <message>
-            <source>The account service is unavailable</source>
-            <translation>Сервис аккаунтов недоступен</translation>
-        </message>
-        <message>
-            <source>The payment result is still being checked</source>
-            <translation>Результат оплаты всё ещё проверяется</translation>
-        </message>
-        <message>
-            <source>This purchase code has expired</source>
-            <translation>Срок действия кода пополнения истёк</translation>
-        </message>
-        <message>
-            <source>Top-up</source>
-            <translation>Пополнение</translation>
-        </message>
-        <message>
-            <source>Top-ups, usage charges, and refunds</source>
-            <translation>Пополнения, списания за использование и возвраты</translation>
-        </message>
-        <message>
-            <source>Top-ups, usage charges, and refunds appear here</source>
-            <translation>Здесь будут отображаться пополнения, списания и возвраты</translation>
-        </message>
-        <message>
-            <source>Total top-ups: %1</source>
-            <translation>Всего пополнено: %1</translation>
-        </message>
-        <message>
-            <source>Transaction</source>
-            <translation>Тип операции</translation>
-        </message>
-        <message>
-            <source>Usage</source>
-            <translation>Списание</translation>
-        </message>
-        <message>
-            <source>User agreement</source>
-            <translation>Пользовательское соглашение</translation>
-        </message>
-        <message>
-            <source>Username</source>
-            <translation>Имя пользователя</translation>
-        </message>
-        <message>
-            <source>View account benefits</source>
-            <translation>Посмотреть преимущества аккаунта</translation>
-        </message>
-        <message>
-            <source>View your balance in the Mini Program with the WeChat account used to pay.</source>
-            <translation>Проверьте баланс в мини-программе с тем аккаунтом WeChat, с которого была произведена оплата.</translation>
-        </message>
-        <message>
-            <source>Waiting for payment</source>
-            <translation>Ожидание оплаты</translation>
-        </message>
-    </context>
-    <context>
-        <name>AccountSessionService</name>
-        <message>
-            <source>Complete your first payment to activate this account</source>
-            <translation>Чтобы активировать аккаунт, внесите первый платёж</translation>
-        </message>
-        <message>
-            <source>Payment has not been confirmed. We will keep checking</source>
-            <translation>Оплата ещё не подтверждена. Мы продолжим проверять</translation>
-        </message>
-        <message>
-            <source>Purchases are currently unavailable. Please try again later</source>
-            <translation>Пополнение временно недоступно. Повторите попытку позже</translation>
-        </message>
-        <message>
-            <source>The image code is incorrect or expired. Refresh it and try again</source>
-            <translation>Код с картинки неверен или устарел. Смените его и повторите попытку</translation>
-        </message>
-        <message>
-            <source>The passwords do not match</source>
-            <translation>Пароли не совпадают</translation>
-        </message>
-        <message>
-            <source>The payment result needs confirmation. Your request remains reserved</source>
-            <translation>Результат оплаты требует подтверждения. Ваша заявка сохранена</translation>
-        </message>
-        <message>
-            <source>The username or password is incorrect</source>
-            <translation>Неверное имя пользователя или пароль</translation>
-        </message>
-        <message>
-            <source>This purchase code has expired. Generate a new code to continue</source>
-            <translation>Срок действия кода пополнения истёк. Создайте новый код, чтобы продолжить</translation>
-        </message>
-        <message>
-            <source>This purchase must use the WeChat account linked to your Snow Shot account</source>
-            <translation>Для этой оплаты нужен аккаунт WeChat, привязанный к вашему аккаунту Snow Shot</translation>
-        </message>
-        <message>
-            <source>This username is already taken or temporarily reserved</source>
-            <translation>Это имя пользователя уже занято или временно зарезервировано</translation>
-        </message>
-        <message>
-            <source>Too many requests. Wait a moment and try again</source>
-            <translation>Слишком много запросов. Подождите немного и повторите попытку</translation>
-        </message>
-        <message>
-            <source>Unable to complete the request. Check your connection and try again</source>
-            <translation>Не удалось выполнить запрос. Проверьте подключение и повторите попытку</translation>
-        </message>
-        <message>
-            <source>Your session has expired. Sign in again</source>
-            <translation>Сеанс истёк. Войдите снова</translation>
-        </message>
-    </context>
-    <context>
         <name>AdministratorLaunch</name>
         <message>
             <source> Recovery failed: %1</source>
@@ -490,33 +148,6 @@
         <message>
             <source>Windows startup settings are unavailable</source>
             <translation>Параметры автозапуска Windows недоступны</translation>
-        </message>
-    </context>
-    <context>
-        <name>CloudSettingsSyncWidget</name>
-        <message>
-            <source>Last sync: %1</source>
-            <translation>Последняя синхронизация: %1</translation>
-        </message>
-        <message>
-            <source>Not synced yet</source>
-            <translation>Синхронизация ещё не выполнялась</translation>
-        </message>
-        <message>
-            <source>Settings</source>
-            <translation>Настройки</translation>
-        </message>
-        <message>
-            <source>Sign in to sync settings</source>
-            <translation>Войдите в аккаунт, чтобы синхронизировать настройки</translation>
-        </message>
-        <message>
-            <source>Sync now</source>
-            <translation>Синхронизировать сейчас</translation>
-        </message>
-        <message>
-            <source>Sync on this device</source>
-            <translation>Синхронизация на этом устройстве</translation>
         </message>
     </context>
     <context>
@@ -713,12 +344,12 @@
             <translation>При включении модель может рассуждать. При выключении рассуждения отключаются или используется минимальный поддерживаемый уровень</translation>
         </message>
         <message>
-            <source>Allow this model to convert images to Markdown and HTML</source>
-            <translation>Разрешить этой модели преобразовывать изображения в Markdown и HTML</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>Отмена</translation>
+        </message>
+        <message>
+            <source>Choose a provider before entering its API key. You can also enter a custom API URL</source>
+            <translation>Выберите поставщика перед вводом его ключа API. Также можно указать свой URL API</translation>
         </message>
         <message>
             <source>Concurrency</source>
@@ -755,6 +386,10 @@
         <message>
             <source>Edit model</source>
             <translation>Изменить модель</translation>
+        </message>
+        <message>
+            <source>Enable only for models that accept images. Used for tables, formulas, Markdown and HTML</source>
+            <translation>Включайте только для моделей с поддержкой изображений. Используется для таблиц, формул, Markdown и HTML</translation>
         </message>
         <message>
             <source>Enter a custom model ID or open the list to fetch models from the API URL</source>
@@ -835,10 +470,6 @@
         <message>
             <source>Save</source>
             <translation>Сохранить</translation>
-        </message>
-        <message>
-            <source>Select the provider whose reasoning controls this API uses</source>
-            <translation>Выберите провайдера, чьи настройки рассуждений использует этот API</translation>
         </message>
         <message>
             <source>The API key must not contain line breaks</source>
@@ -1865,10 +1496,6 @@
             <translation>Универсальный доступ</translation>
         </message>
         <message>
-            <source>Account</source>
-            <translation>Аккаунт</translation>
-        </message>
-        <message>
             <source>Accuracy first</source>
             <translation>Сначала точность</translation>
         </message>
@@ -2145,10 +1772,6 @@
             <translation>Формат имён файлов при автосохранении изображений</translation>
         </message>
         <message>
-            <source>Auto-update on next launch</source>
-            <translation>Автоматически обновлять при следующем запуске</translation>
-        </message>
-        <message>
             <source>Automatic disabling</source>
             <translation>Автоматическое отключение</translation>
         </message>
@@ -2369,12 +1992,12 @@
             <translation>Справа по центру</translation>
         </message>
         <message>
-            <source>Check automatically</source>
-            <translation>Проверять автоматически</translation>
-        </message>
-        <message>
             <source>Child elements</source>
             <translation>Дочерние элементы</translation>
+        </message>
+        <message>
+            <source>Choose a server for online recognition</source>
+            <translation>Выберите сервер для онлайн-распознавания</translation>
         </message>
         <message>
             <source>Choose an image for Snow Shot's custom tray menu. Native system menus keep their system appearance. Clear the path to remove this skin</source>
@@ -2407,10 +2030,6 @@
         <message>
             <source>Choose how the dragged selection border follows the mouse while resizing</source>
             <translation>Выберите, как перетаскиваемая граница выделения следует за мышью при изменении размера</translation>
-        </message>
-        <message>
-            <source>Choose how updates are downloaded and installed</source>
-            <translation>Выберите способ загрузки и установки обновлений</translation>
         </message>
         <message>
             <source>Choose the MP4 video encoder. Hardware encoding falls back to software with the same codec if unavailable. H.265 can produce smaller files but requires a compatible player</source>
@@ -2499,10 +2118,6 @@
         <message>
             <source>Choose the scheduling level for the interface and application workers. Changes take effect after restarting Snow Shot</source>
             <translation>Выберите уровень планирования для интерфейса и рабочих потоков приложения. Изменения вступят в силу после перезапуска Snow Shot.</translation>
-        </message>
-        <message>
-            <source>Choose the server for built-in online services. Application updates are not affected</source>
-            <translation>Выберите сервер для встроенных онлайн-сервисов. На обновления приложения это не влияет</translation>
         </message>
         <message>
             <source>Choose the size of the screenshot, pinned, and recording toolbars</source>
@@ -2655,10 +2270,6 @@
         <message>
             <source>Closed window count</source>
             <translation>Число закрытых окон</translation>
-        </message>
-        <message>
-            <source>Cloud settings sync</source>
-            <translation>Синхронизация настроек через облако</translation>
         </message>
         <message>
             <source>Cloud upload</source>
@@ -2859,10 +2470,6 @@
         <message>
             <source>Custom DeepL, DeepLX, Baidu, and Youdao-compatible services</source>
             <translation>Пользовательские сервисы, совместимые с DeepL, DeepLX, Baidu и Youdao</translation>
-        </message>
-        <message>
-            <source>Custom OpenAI-compatible models for translation and image conversion</source>
-            <translation>Пользовательские модели, совместимые с OpenAI, для перевода и преобразования изображений</translation>
         </message>
         <message>
             <source>Custom icon</source>
@@ -3093,10 +2700,6 @@
             <translation>Не выбирать автоматически элементы, созданные этими инструментами</translation>
         </message>
         <message>
-            <source>Download automatically</source>
-            <translation>Загружать автоматически</translation>
-        </message>
-        <message>
             <source>Drag annotation tools to reorder them or stack them in the same toolbar position</source>
             <translation>Перетаскивайте инструменты разметки, чтобы изменить порядок или сложить их в одну позицию панели</translation>
         </message>
@@ -3195,10 +2798,6 @@
         <message>
             <source>Encoding preset</source>
             <translation>Пресет кодирования</translation>
-        </message>
-        <message>
-            <source>Enter an HTTP or HTTPS address. Changes apply immediately. Clear to use the default server</source>
-            <translation>Введите адрес HTTP или HTTPS. Изменения применяются сразу. Очистите поле, чтобы использовать сервер по умолчанию.</translation>
         </message>
         <message>
             <source>Enter or browse to a PNG or ICO file for dark theme; invalid files use the selected bundled icon</source>
@@ -3741,12 +3340,12 @@
             <translation>Язык</translation>
         </message>
         <message>
-            <source>Language detection confidence threshold</source>
-            <translation>Порог достоверности определения языка</translation>
+            <source>Language and startup</source>
+            <translation>Язык и запуск</translation>
         </message>
         <message>
-            <source>Language, startup and updates</source>
-            <translation>Язык, запуск и обновления</translation>
+            <source>Language detection confidence threshold</source>
+            <translation>Порог достоверности определения языка</translation>
         </message>
         <message>
             <source>Last used tool</source>
@@ -3857,10 +3456,6 @@
             <translation>Управление разрешениями macOS для Snow Shot</translation>
         </message>
         <message>
-            <source>Manual</source>
-            <translation>Вручную</translation>
-        </message>
-        <message>
             <source>Manual configuration</source>
             <translation>Ручная настройка</translation>
         </message>
@@ -3899,10 +3494,6 @@
         <message>
             <source>Medium V6</source>
             <translation>Средняя V6</translation>
-        </message>
-        <message>
-            <source>Membership, credits and transactions</source>
-            <translation>Подписка, баланс и операции по счёту</translation>
         </message>
         <message>
             <source>Memory optimization policy</source>
@@ -4151,6 +3742,10 @@
         <message>
             <source>OpenAI-compatible Chat Completions</source>
             <translation>Chat Completions, совместимый с OpenAI</translation>
+        </message>
+        <message>
+            <source>Optional HTTP or HTTPS address of a compatible server. No server is configured by default</source>
+            <translation>Необязательный адрес совместимого сервера HTTP или HTTPS. По умолчанию сервер не задан</translation>
         </message>
         <message>
             <source>Optional. Record your microphone when microphone audio is enabled for recording</source>
@@ -5173,10 +4768,6 @@
             <translation>Инструмент фигур</translation>
         </message>
         <message>
-            <source>Share preferences across devices signed in to the same account</source>
-            <translation>Синхронизируйте настройки между устройствами, на которых выполнен вход в один аккаунт</translation>
-        </message>
-        <message>
             <source>Shared image export settings for screenshot and pin-to-screen windows</source>
             <translation>Общие настройки экспорта изображений для окон скриншотов и закреплённых окон</translation>
         </message>
@@ -5405,10 +4996,6 @@
             <translation>Смягчить все три изображения оформления размытием</translation>
         </message>
         <message>
-            <source>Software updates</source>
-            <translation>Обновления ПО</translation>
-        </message>
-        <message>
             <source>Software version and license information</source>
             <translation>Сведения о версии ПО и лицензии</translation>
         </message>
@@ -5489,8 +5076,8 @@
             <translation>Начать/приостановить/продолжить запись</translation>
         </message>
         <message>
-            <source>Startup &amp; updates</source>
-            <translation>Запуск и обновления</translation>
+            <source>Startup</source>
+            <translation>Запуск</translation>
         </message>
         <message>
             <source>Stitch images</source>
@@ -5825,10 +5412,6 @@
             <translation>Отменить</translation>
         </message>
         <message>
-            <source>Updates</source>
-            <translation>Обновления</translation>
-        </message>
-        <message>
             <source>Upload to cloud</source>
             <translation>Загрузить в облако</translation>
         </message>
@@ -5891,6 +5474,10 @@
         <message>
             <source>Use this language when local language detection matches the primary target language at the configured confidence</source>
             <translation>Использовать этот язык, если локальное определение языка совпадает с основным целевым языком с заданной уверенностью</translation>
+        </message>
+        <message>
+            <source>Use your own API key for translation and image recognition</source>
+            <translation>Используйте свой ключ API для перевода и распознавания изображений</translation>
         </message>
         <message>
             <source>User initiated</source>
@@ -6756,53 +6343,6 @@ Unavailable: %2</source>
         <message>
             <source>Youdao</source>
             <translation>Youdao</translation>
-        </message>
-    </context>
-    <context>
-        <name>snow_shot::app::AccountSessionService</name>
-        <message numerus="yes">
-            <source>%1 credits</source>
-            <translation>
-            <numerusform>%1 кредит</numerusform>
-            <numerusform>%1 кредита</numerusform>
-            <numerusform>%1 кредитов</numerusform>
-        </translation>
-        </message>
-        <message>
-            <source>Confirm your password</source>
-            <translation>Подтвердите пароль</translation>
-        </message>
-        <message>
-            <source>Enter the image code</source>
-            <translation>Введите код с картинки</translation>
-        </message>
-        <message>
-            <source>Enter your password</source>
-            <translation>Введите пароль</translation>
-        </message>
-        <message>
-            <source>Enter your username</source>
-            <translation>Введите имя пользователя</translation>
-        </message>
-        <message>
-            <source>This payment is already being processed. We will keep checking its result</source>
-            <translation>Этот платёж уже обрабатывается. Мы продолжим проверять его результат</translation>
-        </message>
-        <message>
-            <source>Use 3–32 letters, numbers, underscores, dots, or hyphens for your username</source>
-            <translation>Имя пользователя — от 3 до 32 букв, цифр, знаков подчёркивания, точек или дефисов</translation>
-        </message>
-        <message>
-            <source>Use a password between 8 and 16 characters</source>
-            <translation>Пароль должен содержать от 8 до 16 символов</translation>
-        </message>
-        <message>
-            <source>Your account is activated. Sign in with your username and password if automatic sign-in does not complete</source>
-            <translation>Аккаунт активирован. Если автоматический вход не выполнится, войдите с именем пользователя и паролем</translation>
-        </message>
-        <message>
-            <source>Your session could not be saved securely. Keep this app open until payment is confirmed; you may need to sign in again after restarting</source>
-            <translation>Не удалось безопасно сохранить сеанс. Не закрывайте приложение до подтверждения платежа; после перезапуска может потребоваться повторный вход</translation>
         </message>
     </context>
     <context>

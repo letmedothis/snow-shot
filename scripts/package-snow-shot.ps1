@@ -6,6 +6,7 @@ param(
     [string]$OcrRuntimeArchive,
     [ValidateRange(1, 256)][int]$Parallelism = 4,
     [switch]$SkipBuild,
+    [switch]$FullOnly,
     [ValidateSet('standalone', 'store')][string]$DistributionChannel = 'standalone',
     [switch]$StageOnly,
     [switch]$PrepareOcrRuntimeOnly
@@ -436,6 +437,7 @@ if ($OcrRuntimeArchive) {
 if (-not $SkipBuild) {
     $configureArguments = @(Get-SnowConfigureArguments -Preset $releasePreset `
         -BuildDirectory $buildDirectory)
+    if ($FullOnly) { $configureArguments += '-DSNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=OFF' }
     $configureArguments += "-DSNOW_SHOT_OCR_ASSET_MANIFEST=$($ocrAssetManifestPath.Replace('\', '/'))"
     & cmake @configureArguments
     if ($LASTEXITCODE -ne 0) {
@@ -454,7 +456,7 @@ $requiredCacheEntries = @(
     "SNOW_APPS_RELEASE_STATIC:BOOL=ON",
     "SNOW_APPS_QT_STATIC:BOOL=ON",
     "SNOW_APPS_PACKAGE_SNOW_SHOT:BOOL=$(if ($store) { 'OFF' } else { 'ON' })",
-    "SNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=$(if ($store) { 'OFF' } else { 'ON' })",
+    "SNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=$(if ($store -or $FullOnly) { 'OFF' } else { 'ON' })",
     "SNOW_SHOT_IMAGE_CODEC_BACKEND_STATIC:INTERNAL=ON",
     "QT_FEATURE_static:INTERNAL=ON",
     "QT_FEATURE_timezone:INTERNAL=ON",
@@ -480,7 +482,7 @@ foreach ($entry in $requiredCacheEntries) {
 }
 
 if (-not $SkipBuild) {
-    [string[]]$releaseTargets = if ($store) { @('snow_shot') } else { @('snow_shot', 'snow_shot_mini') }
+    [string[]]$releaseTargets = if ($store -or $FullOnly) { @('snow_shot') } else { @('snow_shot', 'snow_shot_mini') }
     & cmake --build $buildDirectory --config Release --target @releaseTargets --parallel $Parallelism
     if ($LASTEXITCODE -ne 0) {
         throw "Snow Shot release build failed."
@@ -856,7 +858,7 @@ if (-not $store) {
     $requiredCpackSettings = @{
         CPACK_CREATE_DESKTOP_LINKS = "snow_shot"
         CPACK_PACKAGE_EXECUTABLES = "snow_shot;Snow Shot"
-        CPACK_PACKAGE_HOMEPAGE_URL = "https://snowshot.top"
+        CPACK_PACKAGE_HOMEPAGE_URL = "https://github.com/letmedothis/snow-shot"
         CPACK_PACKAGE_INSTALL_DIRECTORY = "SnowShot"
         CPACK_PACKAGE_INSTALL_REGISTRY_KEY = "SnowShot"
         CPACK_NSIS_INSTALLED_ICON_NAME = "bin\\snow_shot.exe"
@@ -1552,6 +1554,8 @@ Write-Output "Snow Shot audited install tree: $installDirectory"
 Write-Output "OCR runtime upload artifact: $runtimeArchivePath"
 Write-Output "OCR runtime checksum: $runtimeArchiveChecksum"
 Write-Output "OCR runtime manifest: $runtimeReleaseManifest"
+
+if ($FullOnly) { return }
 
 . (Join-Path $PSScriptRoot "package-snow-shot-mini.ps1")
 

@@ -1,0 +1,128 @@
+name: Windows x64
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-x64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VCPKG_MAX_CONCURRENCY: 4
+      CARGO_BUILD_JOBS: 4
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+      SNOW_QT_STATIC_DIR: ${{ github.workspace }}\.tools\qt-static\lib\cmake\Qt6
+    steps:
+      - name: Configure Git for Windows
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare Windows tools
+        run: |
+          python -m pip install --disable-pip-version-check cmake==4.2.3
+          if ($LASTEXITCODE) { throw 'CMake installation failed' }
+          $scripts = python -c "import sysconfig; print(sysconfig.get_path('scripts'))"
+          $scripts | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $rust = (Get-Content scripts/build-toolchain.json -Raw | ConvertFrom-Json).rustMinimum
+          rustup toolchain install $rust --profile minimal
+          if ($LASTEXITCODE) { throw 'Rust installation failed' }
+          rustup default $rust
+          if ($LASTEXITCODE) { throw 'Rust selection failed' }
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+            choco install nsis --yes --no-progress
+          }
+          if ($LASTEXITCODE) { throw 'NSIS installation failed' }
+          python snow_shot/scripts/translation_catalogs.py check --catalog-dir snow_shot/i18n
+
+      - name: Restore vcpkg
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: vcpkg-x64-${{ hashFiles('vcpkg*.json', 'cmake/vcpkg-*/**', 'scripts/bootstrap.ps1', 'scripts/build-toolchain.json') }}
+
+      - name: Install static dependencies and OCR toolchain
+        run: ./scripts/bootstrap.ps1 -VcpkgVariants Static -SkipQtValidation
+
+      - name: Save vcpkg cache
+        if: steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
+
+      - name: Restore static Qt
+        id: qt-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/qt-static
+          key: qt-x64-tests-${{ hashFiles('scripts/*qt*.json', 'scripts/qtbase-*.patch', 'scripts/build-static-qt.ps1', 'scripts/snow-build-environment.ps1', 'vcpkg*.json', 'cmake/vcpkg-*/**') }}
+
+      - name: Build or validate static Qt
+        run: ./scripts/build-static-qt.ps1 -InstallPrefix .tools/qt-static -DevelopmentModules -Parallelism 4
+
+      - name: Save static Qt cache
+        if: steps.qt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/qt-static
+          key: ${{ steps.qt-cache.outputs.cache-primary-key }}
+
+      - name: Check translations and run focused tests
+        run: |
+          . ./scripts/snow-build-environment.ps1
+          $preset = 'snow-shot-msvc-fast'
+          $null = Set-SnowBuildEnvironment -Preset $preset
+          $build = Join-Path $PWD "build/$preset"
+          $configure = @(Get-SnowConfigureArguments -Preset $preset -BuildDirectory $build)
+          cmake @configure '-DSNOW_APPS_BUILD_TESTS:BOOL=ON' '-DSNOW_APPS_BUILD_SNOW_SHOT_MINI:BOOL=OFF'
+          if ($LASTEXITCODE) { throw 'Test configuration failed' }
+          cmake --build $build --config Release --target snow_shot_update_translations
+          if ($LASTEXITCODE) { throw 'Translation extraction failed' }
+          python snow_shot/scripts/translation_catalogs.py check --catalog-dir snow_shot/i18n
+          if ($LASTEXITCODE) { throw 'Incomplete translations' }
+          $tests = @(
+            'snow-shot-settings-catalog-tests', 'snow-shot-startup-update-tests',
+            'snow-shot-api-client-tests', 'snow-shot-free-translation-tests',
+            'snow-shot-translation-service-tests', 'snow-shot-custom-ai-models-tests',
+            'snow-shot-custom-server-settings-tests'
+          )
+          $targets = $tests + @('snow-shot-recognition-session-controller-tests', 'snow-shot-about-page-tests')
+          cmake --build $build --config Release --parallel 4 --target @targets
+          if ($LASTEXITCODE) { throw 'Test build failed' }
+          $tests += 'snow-shot-recognition-model-session-tests', 'snow-shot-document-session-tests'
+          $tests += 'snow-shot-about-website-links-tests'
+          $filter = '^(' + ($tests -join '|') + ')$'
+          ctest --test-dir $build -C Release -R $filter --no-tests=error --output-on-failure
+
+      - name: Package Windows x64
+        run: ./scripts/package-snow-shot.ps1 -FullOnly -Parallelism 4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Snow-Shot-Windows-x64
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            build/snow-shot-msvc-release/snow-shot-*-windows-x64-offline.exe
+            build/snow-shot-msvc-release/snow-shot-*-windows-x64-offline.exe.sha256
+            build/snow-shot-msvc-release/snow-shot-*-windows-x64-portable.zip
+            build/snow-shot-msvc-release/snow-shot-*-windows-x64-portable.zip.sha256

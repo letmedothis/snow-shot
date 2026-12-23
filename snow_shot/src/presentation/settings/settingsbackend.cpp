@@ -510,8 +510,6 @@ bool BuiltInSettingsBackend::selectEnabled(SettingsSelectBinding binding) const 
     if (binding == SettingsSelectBinding::HistoryCompressionLevel)
         return storage::ApplicationStorage::instance().captureHistoryPolicy().mode !=
                storage::CaptureHistoryMode::ResultsOnly;
-    if (app::distribution::isStoreManaged() && binding == SettingsSelectBinding::UpdateMode)
-        return false;
 #if SNOW_SHOT_ENABLE_TEXT_TRANSLATION
     return binding != SettingsSelectBinding::TranslationService || m_translationService != nullptr;
 #else
@@ -616,11 +614,6 @@ QVariant BuiltInSettingsBackend::selectValue(SettingsSelectBinding binding) cons
 #endif
     case SettingsSelectBinding::Proxy:
         return storage::NetworkSettings().proxy();
-    case SettingsSelectBinding::UpdateMode:
-        return storage::ApplicationStorage::instance()
-            .configuration()
-            .value(QStringLiteral("updates/mode"))
-            .toString();
     case SettingsSelectBinding::OcrModelType:
         return storage::TextRecognitionSettings().modelType();
     case SettingsSelectBinding::OcrTextDetectionProcessing:
@@ -886,11 +879,6 @@ bool BuiltInSettingsBackend::applySelectValue(SettingsSelectBinding binding,
     }
     case SettingsSelectBinding::Proxy:
         return storage::NetworkSettings().setProxy(value.toString());
-    case SettingsSelectBinding::UpdateMode:
-        if (app::distribution::isStoreManaged())
-            return false;
-        return storage::ApplicationStorage::instance().configuration().setValue(
-            QStringLiteral("updates/mode"), value.toString());
     case SettingsSelectBinding::OcrModelType:
         return storage::TextRecognitionSettings().setModelType(value.toString());
     case SettingsSelectBinding::OcrTextDetectionProcessing:
@@ -3381,12 +3369,6 @@ SettingsResetResult BuiltInSettingsBackend::resetSectionWithResults(SettingsSect
         if (!result.success)
             emit operationMessage(result.error, false);
         emit synchronized();
-        resetResult.fields.insert(
-            QStringLiteral("updates.mode"),
-            {applySelectValue(
-                 SettingsSelectBinding::UpdateMode,
-                 configuration.defaultValue(QStringLiteral("updates/mode")).toVariant()),
-             {}});
         return resetResult;
     }
     case SettingsSectionReset::ScreenshotCapture:

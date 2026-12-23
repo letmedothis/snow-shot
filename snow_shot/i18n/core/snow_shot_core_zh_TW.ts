@@ -84,10 +84,6 @@
             <translation>詳細資料</translation>
         </message>
         <message>
-            <source>Discussion and support · group no. %1</source>
-            <translation>交流與答疑 · 群號 %1</translation>
-        </message>
-        <message>
             <source>Download</source>
             <translation>下載</translation>
         </message>
@@ -108,6 +104,10 @@
             <translation>正在下載…</translation>
         </message>
         <message>
+            <source>Downloads</source>
+            <translation>下載</translation>
+        </message>
+        <message>
             <source>Feedback</source>
             <translation>意見回饋</translation>
         </message>
@@ -124,12 +124,12 @@
             <translation>GitHub</translation>
         </message>
         <message>
-            <source>Microsoft Store</source>
-            <translation>Microsoft Store</translation>
+            <source>License</source>
+            <translation>授權條款</translation>
         </message>
         <message>
-            <source>Official website</source>
-            <translation>官方網站</translation>
+            <source>Microsoft Store</source>
+            <translation>Microsoft Store</translation>
         </message>
         <message>
             <source>Open Microsoft Store</source>
@@ -142,14 +142,6 @@
         <message>
             <source>Preview</source>
             <translation>預覽版</translation>
-        </message>
-        <message>
-            <source>Privacy policy</source>
-            <translation>隱私權政策</translation>
-        </message>
-        <message>
-            <source>QQ group 4</source>
-            <translation>QQ 群組 4</translation>
         </message>
         <message>
             <source>Ready to install %1</source>
@@ -170,6 +162,10 @@
         <message>
             <source>Software updates</source>
             <translation>軟體更新</translation>
+        </message>
+        <message>
+            <source>Third-party notices</source>
+            <translation>第三方聲明</translation>
         </message>
         <message>
             <source>Unavailable</source>
@@ -200,8 +196,8 @@
             <translation>更新由 Microsoft Store 管理</translation>
         </message>
         <message>
-            <source>User agreement</source>
-            <translation>使用者協議</translation>
+            <source>User guide</source>
+            <translation>使用說明</translation>
         </message>
         <message>
             <source>Verifying update…</source>
@@ -734,18 +730,6 @@
             <translation>沒有可用的翻譯服務</translation>
         </message>
         <message>
-            <source>Paid calls are paused because your account has an outstanding balance. Settle the balance in Account to continue</source>
-            <translation>帳號有欠款，付費呼叫已暫停。請前往「帳號」結清欠款後繼續</translation>
-        </message>
-        <message>
-            <source>Sign in to your Snow Shot account to use Expert Model</source>
-            <translation>請登入 Snow Shot 帳號以使用專家模型</translation>
-        </message>
-        <message>
-            <source>Sign in to your Snow Shot account to use this service</source>
-            <translation>請登入 Snow Shot 帳號後使用此服務</translation>
-        </message>
-        <message>
             <source>Table recognition failed</source>
             <translation>表格辨識失敗</translation>
         </message>
@@ -760,6 +744,10 @@
         <message>
             <source>Table recognition returned no table</source>
             <translation>表格辨識未傳回表格</translation>
+        </message>
+        <message>
+            <source>The configured server rejected the request (HTTP %1)</source>
+            <translation>設定的伺服器拒絕了請求（HTTP %1）</translation>
         </message>
         <message>
             <source>The document image could not be encoded</source>
@@ -802,20 +790,12 @@
             <translation>模型服務已變更。請重試以載入其模型</translation>
         </message>
         <message>
-            <source>The service has reached its usage limit. Try again later</source>
-            <translation>服務已達用量上限，請稍後重試</translation>
-        </message>
-        <message>
             <source>The text is too large to translate</source>
             <translation>文字過長，無法翻譯</translation>
         </message>
         <message>
             <source>The translation response is too large</source>
             <translation>翻譯回應過大</translation>
-        </message>
-        <message>
-            <source>This request requires payment. Check your balance in Account</source>
-            <translation>此請求需要付費，請前往「帳號」查看餘額</translation>
         </message>
         <message>
             <source>This service does not support the selected language combination</source>
@@ -840,26 +820,6 @@
         <message>
             <source>Translation stream ended unexpectedly</source>
             <translation>翻譯串流意外結束</translation>
-        </message>
-        <message>
-            <source>Your Snow Shot session is no longer valid. Sign in again</source>
-            <translation>Snow Shot 登入已失效，請重新登入</translation>
-        </message>
-        <message>
-            <source>Your available credits cannot cover this request. Purchase credits in Account</source>
-            <translation>可用餘額不足以支付本次請求，請前往「帳號」儲值</translation>
-        </message>
-        <message>
-            <source>Your credits are reserved by other calls that are still running. Wait for them to finish and try again</source>
-            <translation>餘額已被其他進行中的呼叫預留，請等待這些呼叫結束後重試</translation>
-        </message>
-        <message>
-            <source>Your credits cannot cover this Expert Model request. Purchase credits from Account to continue</source>
-            <translation>點數不足，無法使用專家模型完成此請求。請前往帳號頁面購買點數後繼續</translation>
-        </message>
-        <message>
-            <source>Your daily free allowance is exhausted. Try again after it resets</source>
-            <translation>今日免費額度已用盡，請在額度重設後重試</translation>
         </message>
     </context>
     <context>

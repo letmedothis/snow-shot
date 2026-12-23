@@ -5,9 +5,7 @@
 #include "snow_shot/presentation/components/pagecontainerwidget.h"
 #include "snow_shot/presentation/styles/mainwindowcomponenttoken.h"
 #include "snow_shot/presentation/styles/thememanager.h"
-#include "snow_shot/presentation/websiteurl.h"
 #include "snow_shot/update/updateservice.h"
-#include "snow_shot/app/distribution.h"
 
 #include "antd_icons.h"
 #include "icon_renderer.h"
@@ -46,7 +44,6 @@ using adqt::widgets::AdButton;
 using adqt::widgets::AdDivider;
 using adqt::widgets::AdProgress;
 using adqt::widgets::AdSpin;
-using snow_shot::presentation::localizedWebsiteUrl;
 
 // Link palettes are derived from an opaque seed, while the text tokens use alpha.
 QColor linkColor(const QColor& text, const QColor& surface) {
@@ -126,16 +123,12 @@ AdButton* aboutButton(QWidget* parent, const QString& name, AdButton::ButtonStyl
     return button;
 }
 
-void setLink(AdButton* button, const QString& title, const QUrl& url,
-             const QString& description = {}) {
+void setLinkTitle(AdButton* button, const QString& title) {
     button->setText(title);
     button->setAccessibleName(title);
-    button->setAccessibleDescription(description);
-    button->setToolTip(description.isEmpty() ? url.toDisplayString()
-                                             : description + u'\n' + url.toDisplayString());
 }
 
-QUrl aboutProjectUrl(const QString& suffix = {}) {
+QUrl aboutProjectUrl(const QString& suffix) {
     QUrl url(QStringLiteral(SNOW_SHOT_PROJECT_URL));
     QString path = url.path();
     while (path.endsWith(QLatin1Char('/'))) {
@@ -162,8 +155,8 @@ struct AboutPageWidget::Ui {
     AdDivider* versionDivider = nullptr;
     AdButton* releaseNotes = nullptr;
     AdButton* copyButton = nullptr;
-    AdButton* privacyPolicy = nullptr;
-    AdButton* userAgreement = nullptr;
+    AdButton* notices = nullptr;
+    AdButton* licenseLink = nullptr;
     QTimer* copyFeedbackTimer = nullptr;
     snow_shot::update::UpdateService* updates = nullptr;
     QGridLayout* updateSlot = nullptr;
@@ -187,7 +180,7 @@ struct AboutPageWidget::Ui {
     QGridLayout* resourceLayout = nullptr;
     std::array<AdButton*, 4> resources{};
     QLabel* linkError = nullptr;
-    QBoxLayout* policyLayout = nullptr;
+    QBoxLayout* legalLayout = nullptr;
     QLabel* license = nullptr;
     int resourceColumns = 0;
 };
@@ -254,6 +247,8 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
 
     m_ui->updates =
         updates != nullptr ? updates : qApp->findChild<snow_shot::update::UpdateService*>();
+    if (m_ui->updates && !m_ui->updates->managedByStore() && !m_ui->updates->capabilities().check)
+        m_ui->updates = nullptr;
     if (m_ui->updates != nullptr) {
         m_ui->versionPanel = new QFrame(content);
         m_ui->versionPanel->setObjectName(QStringLiteral("aboutVersionPanel"));
@@ -363,10 +358,10 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
         button->installEventFilter(this);
         return button;
     };
-    m_ui->resources = {resource(QStringLiteral("aboutWebsite"), outlined::Global()),
+    m_ui->resources = {resource(QStringLiteral("aboutDownloads"), outlined::Download()),
                        resource(QStringLiteral("aboutSourceCode"), outlined::Github()),
                        resource(QStringLiteral("aboutFeedback"), outlined::Comment()),
-                       resource(QStringLiteral("aboutQqGroup4"), outlined::Qq())};
+                       resource(QStringLiteral("aboutGuide"), outlined::Global())};
     layout->addLayout(m_ui->resourceLayout);
     m_ui->linkError = aboutLabel(QStringLiteral("aboutLinkError"), content);
     m_ui->linkError->setAlignment(Qt::AlignCenter);
@@ -376,18 +371,18 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
     layout->addWidget(m_ui->linkError);
     layout->addStretch(1);
 
-    m_ui->policyLayout = new QBoxLayout(QBoxLayout::LeftToRight);
-    m_ui->policyLayout->setAlignment(Qt::AlignCenter);
-    m_ui->userAgreement =
-        aboutButton(content, QStringLiteral("aboutUserAgreement"), AdButton::ButtonStyle::Link);
-    m_ui->privacyPolicy =
-        aboutButton(content, QStringLiteral("aboutPrivacyPolicy"), AdButton::ButtonStyle::Link);
-    for (auto* button : {m_ui->userAgreement, m_ui->privacyPolicy}) {
+    m_ui->legalLayout = new QBoxLayout(QBoxLayout::LeftToRight);
+    m_ui->legalLayout->setAlignment(Qt::AlignCenter);
+    m_ui->licenseLink =
+        aboutButton(content, QStringLiteral("aboutLicenseLink"), AdButton::ButtonStyle::Link);
+    m_ui->notices =
+        aboutButton(content, QStringLiteral("aboutNotices"), AdButton::ButtonStyle::Link);
+    for (auto* button : {m_ui->licenseLink, m_ui->notices}) {
         button->setContentPaddingEnabled(false);
         button->installEventFilter(this);
-        m_ui->policyLayout->addWidget(button, 0, Qt::AlignCenter);
+        m_ui->legalLayout->addWidget(button, 0, Qt::AlignCenter);
     }
-    layout->addLayout(m_ui->policyLayout);
+    layout->addLayout(m_ui->legalLayout);
     m_ui->license = aboutLabel(QStringLiteral("aboutLicense"), content);
     m_ui->license->setAlignment(Qt::AlignCenter);
     layout->addWidget(m_ui->license);
@@ -404,25 +399,18 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
         }
     });
     connect(m_ui->copyFeedbackTimer, &QTimer::timeout, this, &AboutPageWidget::refreshCopyButton);
-    connect(m_ui->releaseNotes, &AdButton::clicked, this, [this] {
-        openProjectLink(localizedWebsiteUrl(QUrl(QStringLiteral("/changelog.html"))));
-    });
-    connect(m_ui->resources[0], &QAbstractButton::clicked, this,
-            [this] { openProjectLink(localizedWebsiteUrl()); });
-    connect(m_ui->resources[1], &QAbstractButton::clicked, this,
-            [this]() { openProjectLink(aboutProjectUrl()); });
-    connect(m_ui->resources[2], &QAbstractButton::clicked, this,
-            [this]() { openProjectLink(aboutProjectUrl(QStringLiteral("/issues"))); });
-    connect(m_ui->resources[3], &QAbstractButton::clicked, this,
-            [this]() { openProjectLink(QUrl(QStringLiteral(SNOW_SHOT_QQ_GROUP_4_URL))); });
-    connect(m_ui->privacyPolicy, &AdButton::clicked, this, [this] {
-        openProjectLink(
-            localizedWebsiteUrl(QUrl(snow_shot::app::distribution::privacyPolicyUrl())));
-    });
-    connect(m_ui->userAgreement, &AdButton::clicked, this, [this] {
-        openProjectLink(
-            localizedWebsiteUrl(QUrl(snow_shot::app::distribution::userAgreementUrl())));
-    });
+    const auto bindLink = [this](AdButton* button, const QString& path) {
+        const auto url = aboutProjectUrl(path);
+        button->setToolTip(url.toDisplayString());
+        connect(button, &QAbstractButton::clicked, this, [this, url] { openProjectLink(url); });
+    };
+    bindLink(m_ui->releaseNotes, QStringLiteral("/commits/main/"));
+    bindLink(m_ui->resources[0], QStringLiteral("/actions/workflows/windows.yml"));
+    bindLink(m_ui->resources[1], {});
+    bindLink(m_ui->resources[2], QStringLiteral("/issues"));
+    bindLink(m_ui->resources[3], QStringLiteral("/blob/main/README.md"));
+    bindLink(m_ui->notices, QStringLiteral("/blob/main/snow_shot/THIRD_PARTY_NOTICES.md"));
+    bindLink(m_ui->licenseLink, QStringLiteral("/blob/main/LICENSE.md"));
     connect(&themeManager, &styles::ThemeManager::themeChanged, this, &AboutPageWidget::applyTheme);
     connect(&adqt::theme::ThemeManager::instance(), &adqt::theme::ThemeManager::themeChanged, this,
             [this] { updateSkinBackgrounds(); });
@@ -473,10 +461,10 @@ void AboutPageWidget::applyTheme(const styles::ThemeColorScheme& scheme) {
     m_ui->resourceLayout->setVerticalSpacing(metric.paddingXXS);
     m_ui->linkError->setContentsMargins(0, metric.paddingXS, 0, 0);
     styleAboutLabel(m_ui->linkError, metric.fontSizeSM, QFont::Normal, colors.colorErrorText);
-    m_ui->policyLayout->setContentsMargins(0, metric.paddingLG, 0, metric.paddingXXS);
+    m_ui->legalLayout->setContentsMargins(0, metric.paddingLG, 0, metric.paddingXXS);
     mutedLink.fontSize = metric.fontSizeSM;
     mutedLink.link = linkColor(colors.colorTextTertiary, colors.colorBgContainer);
-    for (auto* button : {m_ui->userAgreement, m_ui->privacyPolicy}) {
+    for (auto* button : {m_ui->licenseLink, m_ui->notices}) {
         theme.setScopeOverride(button, mutedLink);
     }
     styleAboutLabel(m_ui->license, metric.fontSizeSM, QFont::Normal, colors.colorTextTertiary);
@@ -554,17 +542,13 @@ void AboutPageWidget::retranslateUi() {
     m_ui->previewBadge->setVisible(prerelease.match(m_version).hasMatch());
     m_ui->copyButton->setEnabled(hasVersion);
     refreshCopyButton();
-    setLink(m_ui->releaseNotes, tr("Changelog"),
-            localizedWebsiteUrl(QUrl(QStringLiteral("/changelog.html"))));
-    setLink(m_ui->resources[0], tr("Official website"), localizedWebsiteUrl());
-    setLink(m_ui->resources[1], tr("GitHub"), aboutProjectUrl());
-    setLink(m_ui->resources[2], tr("Feedback"), aboutProjectUrl(QStringLiteral("/issues")));
-    setLink(m_ui->resources[3], tr("QQ group 4"), QUrl(QStringLiteral(SNOW_SHOT_QQ_GROUP_4_URL)),
-            tr("Discussion and support · group no. %1").arg(QStringLiteral("1131891935")));
-    setLink(m_ui->privacyPolicy, tr("Privacy policy"),
-            localizedWebsiteUrl(QUrl(snow_shot::app::distribution::privacyPolicyUrl())));
-    setLink(m_ui->userAgreement, tr("User agreement"),
-            localizedWebsiteUrl(QUrl(snow_shot::app::distribution::userAgreementUrl())));
+    setLinkTitle(m_ui->releaseNotes, tr("Changelog"));
+    setLinkTitle(m_ui->resources[0], tr("Downloads"));
+    setLinkTitle(m_ui->resources[1], tr("GitHub"));
+    setLinkTitle(m_ui->resources[2], tr("Feedback"));
+    setLinkTitle(m_ui->resources[3], tr("User guide"));
+    setLinkTitle(m_ui->notices, tr("Third-party notices"));
+    setLinkTitle(m_ui->licenseLink, tr("License"));
     m_ui->license->setText(tr("%1 · %2").arg(
         tr("Copyright © %1 %2").arg(QStringLiteral("2025–2026"), QStringLiteral("mg-chao")),
         tr("GNU General Public License v3.0 or later")));
@@ -702,11 +686,11 @@ void AboutPageWidget::updateLayout() {
         m_ui->resourceColumns = columns;
     }
 
-    const int policyWidth = m_ui->userAgreement->sizeHint().width() +
-                            m_ui->privacyPolicy->sizeHint().width() + metric.padding;
-    m_ui->policyLayout->setDirection(policyWidth <= width ? QBoxLayout::LeftToRight
+    const int policyWidth = m_ui->licenseLink->sizeHint().width() +
+                            m_ui->notices->sizeHint().width() + metric.padding;
+    m_ui->legalLayout->setDirection(policyWidth <= width ? QBoxLayout::LeftToRight
                                                           : QBoxLayout::TopToBottom);
-    m_ui->policyLayout->setSpacing(policyWidth <= width ? metric.padding : metric.paddingXXS);
+    m_ui->legalLayout->setSpacing(policyWidth <= width ? metric.padding : metric.paddingXXS);
 }
 
 void AboutPageWidget::openProjectLink(const QUrl& url) {

@@ -2,348 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN" sourcelanguage="en_US">
     <context>
-        <name>AccountPageWidget</name>
-        <message>
-            <source>3–32 letters, numbers, _, . or -</source>
-            <translation>3–32 个字母、数字、_、. 或 -</translation>
-        </message>
-        <message>
-            <source>8–16 characters</source>
-            <translation>8–16 个字符</translation>
-        </message>
-        <message>
-            <source>Account</source>
-            <translation>账号</translation>
-        </message>
-        <message>
-            <source>Account linked</source>
-            <translation>账号已绑定</translation>
-        </message>
-        <message>
-            <source>Account transactions</source>
-            <translation>账号明细</translation>
-        </message>
-        <message>
-            <source>Activate %1</source>
-            <translation>激活 %1</translation>
-        </message>
-        <message>
-            <source>Already have an account? Sign in</source>
-            <translation>已有账号？登录</translation>
-        </message>
-        <message>
-            <source>Available credits</source>
-            <translation>可用积分</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>取消</translation>
-        </message>
-        <message>
-            <source>Cancel payment</source>
-            <translation>取消支付</translation>
-        </message>
-        <message>
-            <source>Code valid for %1:%2 · Valid until %3</source>
-            <translation>二维码剩余有效时间 %1:%2 · 有效至 %3</translation>
-        </message>
-        <message>
-            <source>Completed</source>
-            <translation>已完成</translation>
-        </message>
-        <message>
-            <source>Confirm password</source>
-            <translation>确认密码</translation>
-        </message>
-        <message>
-            <source>Confirming payment</source>
-            <translation>正在确认支付结果</translation>
-        </message>
-        <message>
-            <source>Continue</source>
-            <translation>继续</translation>
-        </message>
-        <message>
-            <source>Create an account</source>
-            <translation>注册账号</translation>
-        </message>
-        <message>
-            <source>Create your account</source>
-            <translation>注册 Snow Shot 账号</translation>
-        </message>
-        <message>
-            <source>Credits</source>
-            <translation>积分</translation>
-        </message>
-        <message>
-            <source>Date</source>
-            <translation>日期</translation>
-        </message>
-        <message>
-            <source>Dismiss</source>
-            <translation>关闭</translation>
-        </message>
-        <message>
-            <source>Failed</source>
-            <translation>失败</translation>
-        </message>
-        <message>
-            <source>Get a new QR code</source>
-            <translation>重新获取二维码</translation>
-        </message>
-        <message>
-            <source>I have read and agree to the %1 and %2</source>
-            <translation>我已阅读并同意%1和%2</translation>
-        </message>
-        <message>
-            <source>I've paid</source>
-            <translation>我已支付</translation>
-        </message>
-        <message>
-            <source>Image code</source>
-            <translation>图形验证码</translation>
-        </message>
-        <message>
-            <source>Load more</source>
-            <translation>加载更多</translation>
-        </message>
-        <message>
-            <source>Manage and view account data</source>
-            <translation>管理、查看账号数据</translation>
-        </message>
-        <message>
-            <source>No transactions yet</source>
-            <translation>暂无账号明细</translation>
-        </message>
-        <message>
-            <source>Order ID: %1</source>
-            <translation>订单号：%1</translation>
-        </message>
-        <message>
-            <source>Outstanding balance: %1</source>
-            <translation>待偿还欠款：%1</translation>
-        </message>
-        <message>
-            <source>Paid calls are paused. Your free allowance remains available. New purchases pay this balance first</source>
-            <translation>付费调用已暂停，免费额度仍可使用。后续充值将优先抵扣欠款</translation>
-        </message>
-        <message>
-            <source>Password</source>
-            <translation>密码</translation>
-        </message>
-        <message>
-            <source>Payment confirmation continues after the code's original expiry</source>
-            <translation>二维码原有效期结束后，仍会继续确认支付结果</translation>
-        </message>
-        <message>
-            <source>Payment failed or the order was closed</source>
-            <translation>支付失败或订单已关闭</translation>
-        </message>
-        <message>
-            <source>Payment received</source>
-            <translation>已确认到账</translation>
-        </message>
-        <message>
-            <source>Payment refunded</source>
-            <translation>款项已退回</translation>
-        </message>
-        <message>
-            <source>Payment status unavailable</source>
-            <translation>暂时无法查询支付状态</translation>
-        </message>
-        <message>
-            <source>Pending</source>
-            <translation>待处理</translation>
-        </message>
-        <message>
-            <source>Previous registration orders</source>
-            <translation>以前的注册订单</translation>
-        </message>
-        <message>
-            <source>Privacy policy</source>
-            <translation>隐私政策</translation>
-        </message>
-        <message>
-            <source>Processing</source>
-            <translation>处理中</translation>
-        </message>
-        <message>
-            <source>Purchase credits</source>
-            <translation>充值积分</translation>
-        </message>
-        <message>
-            <source>Purchase credits for %1</source>
-            <translation>为 %1 充值积分</translation>
-        </message>
-        <message>
-            <source>Purchases are currently unavailable. Your account and transaction records are still available</source>
-            <translation>充值暂不可用，账号信息和明细仍可查看</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>刷新</translation>
-        </message>
-        <message>
-            <source>Refresh code</source>
-            <translation>换一张</translation>
-        </message>
-        <message>
-            <source>Refund</source>
-            <translation>退款</translation>
-        </message>
-        <message>
-            <source>Register and continue</source>
-            <translation>注册并继续</translation>
-        </message>
-        <message>
-            <source>Registration image code</source>
-            <translation>注册图形验证码</translation>
-        </message>
-        <message>
-            <source>Return to registration and generate a new code. Your previous order records are retained</source>
-            <translation>请返回注册页面生成新二维码。原订单记录仍会保留</translation>
-        </message>
-        <message>
-            <source>Scan this Mini Program code with WeChat</source>
-            <translation>请用微信扫描此小程序码</translation>
-        </message>
-        <message>
-            <source>Scan with your own WeChat account. An existing temporary account will be linked and signed in automatically using these desktop credentials. Otherwise, select a package and confirm your order. The WeChat link cannot be changed</source>
-            <translation>请使用本人的微信扫码。已有临时账号将使用在电脑端填写的用户名和密码完成绑定并自动登录；否则，请选择套餐并确认购买。微信绑定后无法更换</translation>
-        </message>
-        <message>
-            <source>Sign in</source>
-            <translation>登录</translation>
-        </message>
-        <message>
-            <source>Sign in to Snow Shot</source>
-            <translation>登录 Snow Shot</translation>
-        </message>
-        <message>
-            <source>Sign in to an existing account</source>
-            <translation>登录已有账号</translation>
-        </message>
-        <message>
-            <source>Sign out</source>
-            <translation>退出登录</translation>
-        </message>
-        <message>
-            <source>Status</source>
-            <translation>状态</translation>
-        </message>
-        <message>
-            <source>The account service is unavailable</source>
-            <translation>账号服务暂不可用</translation>
-        </message>
-        <message>
-            <source>The payment result is still being checked</source>
-            <translation>仍在核实支付结果</translation>
-        </message>
-        <message>
-            <source>This purchase code has expired</source>
-            <translation>此充值二维码已过期</translation>
-        </message>
-        <message>
-            <source>Top-up</source>
-            <translation>充值</translation>
-        </message>
-        <message>
-            <source>Top-ups, usage charges, and refunds</source>
-            <translation>查看充值、使用扣费和退款记录</translation>
-        </message>
-        <message>
-            <source>Top-ups, usage charges, and refunds appear here</source>
-            <translation>充值、消费和退款记录会显示在这里</translation>
-        </message>
-        <message>
-            <source>Total top-ups: %1</source>
-            <translation>累计充值：%1</translation>
-        </message>
-        <message>
-            <source>Transaction</source>
-            <translation>交易类型</translation>
-        </message>
-        <message>
-            <source>Usage</source>
-            <translation>消费</translation>
-        </message>
-        <message>
-            <source>User agreement</source>
-            <translation>用户协议</translation>
-        </message>
-        <message>
-            <source>Username</source>
-            <translation>用户名</translation>
-        </message>
-        <message>
-            <source>View account benefits</source>
-            <translation>查看账号权益</translation>
-        </message>
-        <message>
-            <source>View your balance in the Mini Program with the WeChat account used to pay.</source>
-            <translation>请使用付款时的微信账号，在小程序中查看余额。</translation>
-        </message>
-        <message>
-            <source>Waiting for payment</source>
-            <translation>等待支付</translation>
-        </message>
-    </context>
-    <context>
-        <name>AccountSessionService</name>
-        <message>
-            <source>Complete your first payment to activate this account</source>
-            <translation>请完成首次支付以激活此账号</translation>
-        </message>
-        <message>
-            <source>Payment has not been confirmed. We will keep checking</source>
-            <translation>尚未确认到账，将继续查询支付结果</translation>
-        </message>
-        <message>
-            <source>Purchases are currently unavailable. Please try again later</source>
-            <translation>充值暂不可用，请稍后重试</translation>
-        </message>
-        <message>
-            <source>The image code is incorrect or expired. Refresh it and try again</source>
-            <translation>图形验证码错误或已过期，请更换后重试</translation>
-        </message>
-        <message>
-            <source>The passwords do not match</source>
-            <translation>两次输入的密码不一致</translation>
-        </message>
-        <message>
-            <source>The payment result needs confirmation. Your request remains reserved</source>
-            <translation>支付结果仍需核实，您的申请将继续保留</translation>
-        </message>
-        <message>
-            <source>The username or password is incorrect</source>
-            <translation>用户名或密码错误</translation>
-        </message>
-        <message>
-            <source>This purchase code has expired. Generate a new code to continue</source>
-            <translation>此充值二维码已过期，请生成新二维码后继续</translation>
-        </message>
-        <message>
-            <source>This purchase must use the WeChat account linked to your Snow Shot account</source>
-            <translation>请使用与此 Snow Shot 账号绑定的微信账号支付</translation>
-        </message>
-        <message>
-            <source>This username is already taken or temporarily reserved</source>
-            <translation>此用户名已被使用或暂时保留</translation>
-        </message>
-        <message>
-            <source>Too many requests. Wait a moment and try again</source>
-            <translation>请求过于频繁，请稍后重试</translation>
-        </message>
-        <message>
-            <source>Unable to complete the request. Check your connection and try again</source>
-            <translation>无法完成请求，请检查网络连接后重试</translation>
-        </message>
-        <message>
-            <source>Your session has expired. Sign in again</source>
-            <translation>登录状态已过期，请重新登录</translation>
-        </message>
-    </context>
-    <context>
         <name>AdministratorLaunch</name>
         <message>
             <source> Recovery failed: %1</source>
@@ -490,33 +148,6 @@
         <message>
             <source>Windows startup settings are unavailable</source>
             <translation>Windows 启动设置不可用</translation>
-        </message>
-    </context>
-    <context>
-        <name>CloudSettingsSyncWidget</name>
-        <message>
-            <source>Last sync: %1</source>
-            <translation>上次同步：%1</translation>
-        </message>
-        <message>
-            <source>Not synced yet</source>
-            <translation>尚未同步</translation>
-        </message>
-        <message>
-            <source>Settings</source>
-            <translation>设置</translation>
-        </message>
-        <message>
-            <source>Sign in to sync settings</source>
-            <translation>登录以同步设置</translation>
-        </message>
-        <message>
-            <source>Sync now</source>
-            <translation>立即同步</translation>
-        </message>
-        <message>
-            <source>Sync on this device</source>
-            <translation>在此设备上同步</translation>
         </message>
     </context>
     <context>
@@ -713,12 +344,12 @@
             <translation>开启时允许模型推理。关闭时禁用推理或使用模型支持的最低推理强度</translation>
         </message>
         <message>
-            <source>Allow this model to convert images to Markdown and HTML</source>
-            <translation>允许此模型将图像转换为 Markdown 和 HTML</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>取消</translation>
+        </message>
+        <message>
+            <source>Choose a provider before entering its API key. You can also enter a custom API URL</source>
+            <translation>先选择提供商，再输入对应的 API 密钥。也可以自定义 API URL</translation>
         </message>
         <message>
             <source>Concurrency</source>
@@ -755,6 +386,10 @@
         <message>
             <source>Edit model</source>
             <translation>编辑模型</translation>
+        </message>
+        <message>
+            <source>Enable only for models that accept images. Used for tables, formulas, Markdown and HTML</source>
+            <translation>仅为支持图片输入的模型开启，用于识别表格、公式和转换为 Markdown 或 HTML</translation>
         </message>
         <message>
             <source>Enter a custom model ID or open the list to fetch models from the API URL</source>
@@ -835,10 +470,6 @@
         <message>
             <source>Save</source>
             <translation>保存</translation>
-        </message>
-        <message>
-            <source>Select the provider whose reasoning controls this API uses</source>
-            <translation>选择此 API 使用的推理控制方式所属的提供商</translation>
         </message>
         <message>
             <source>The API key must not contain line breaks</source>
@@ -1865,10 +1496,6 @@
             <translation>辅助功能</translation>
         </message>
         <message>
-            <source>Account</source>
-            <translation>账号</translation>
-        </message>
-        <message>
             <source>Accuracy first</source>
             <translation>准确优先</translation>
         </message>
@@ -2145,10 +1772,6 @@
             <translation>自动保存图像文件名格式</translation>
         </message>
         <message>
-            <source>Auto-update on next launch</source>
-            <translation>下次启动时自动更新</translation>
-        </message>
-        <message>
             <source>Automatic disabling</source>
             <translation>自动禁用</translation>
         </message>
@@ -2369,12 +1992,12 @@
             <translation>右侧居中</translation>
         </message>
         <message>
-            <source>Check automatically</source>
-            <translation>自动检查</translation>
-        </message>
-        <message>
             <source>Child elements</source>
             <translation>子元素</translation>
+        </message>
+        <message>
+            <source>Choose a server for online recognition</source>
+            <translation>选择用于在线识别的服务器</translation>
         </message>
         <message>
             <source>Choose an image for Snow Shot's custom tray menu. Native system menus keep their system appearance. Clear the path to remove this skin</source>
@@ -2407,10 +2030,6 @@
         <message>
             <source>Choose how the dragged selection border follows the mouse while resizing</source>
             <translation>控制调整选区大小时拖动的边框如何跟随鼠标</translation>
-        </message>
-        <message>
-            <source>Choose how updates are downloaded and installed</source>
-            <translation>选择更新的下载和安装方式</translation>
         </message>
         <message>
             <source>Choose the MP4 video encoder. Hardware encoding falls back to software with the same codec if unavailable. H.265 can produce smaller files but requires a compatible player</source>
@@ -2499,10 +2118,6 @@
         <message>
             <source>Choose the scheduling level for the interface and application workers. Changes take effect after restarting Snow Shot</source>
             <translation>选择界面和应用工作线程的调度级别。更改将在重启 Snow Shot 后生效</translation>
-        </message>
-        <message>
-            <source>Choose the server for built-in online services. Application updates are not affected</source>
-            <translation>选择内置在线服务使用的服务器。此设置不影响应用更新</translation>
         </message>
         <message>
             <source>Choose the size of the screenshot, pinned, and recording toolbars</source>
@@ -2655,10 +2270,6 @@
         <message>
             <source>Closed window count</source>
             <translation>已关闭窗口数量</translation>
-        </message>
-        <message>
-            <source>Cloud settings sync</source>
-            <translation>云端设置同步</translation>
         </message>
         <message>
             <source>Cloud upload</source>
@@ -2859,10 +2470,6 @@
         <message>
             <source>Custom DeepL, DeepLX, Baidu, and Youdao-compatible services</source>
             <translation>自定义兼容 DeepL、DeepLX、百度和有道的服务</translation>
-        </message>
-        <message>
-            <source>Custom OpenAI-compatible models for translation and image conversion</source>
-            <translation>用于翻译和图像转换的自定义 OpenAI 兼容模型</translation>
         </message>
         <message>
             <source>Custom icon</source>
@@ -3093,10 +2700,6 @@
             <translation>不自动选中使用这些工具创建的元素</translation>
         </message>
         <message>
-            <source>Download automatically</source>
-            <translation>自动下载</translation>
-        </message>
-        <message>
             <source>Drag annotation tools to reorder them or stack them in the same toolbar position</source>
             <translation>拖动标注工具可重新排序，或将它们堆叠到同一工具栏位置</translation>
         </message>
@@ -3195,10 +2798,6 @@
         <message>
             <source>Encoding preset</source>
             <translation>编码预设</translation>
-        </message>
-        <message>
-            <source>Enter an HTTP or HTTPS address. Changes apply immediately. Clear to use the default server</source>
-            <translation>输入 HTTP 或 HTTPS 地址。更改立即生效。清空可使用默认服务器</translation>
         </message>
         <message>
             <source>Enter or browse to a PNG or ICO file for dark theme; invalid files use the selected bundled icon</source>
@@ -3741,12 +3340,12 @@
             <translation>语言</translation>
         </message>
         <message>
-            <source>Language detection confidence threshold</source>
-            <translation>语言检测置信度阈值</translation>
+            <source>Language and startup</source>
+            <translation>语言与启动</translation>
         </message>
         <message>
-            <source>Language, startup and updates</source>
-            <translation>语言、启动与更新</translation>
+            <source>Language detection confidence threshold</source>
+            <translation>语言检测置信度阈值</translation>
         </message>
         <message>
             <source>Last used tool</source>
@@ -3857,10 +3456,6 @@
             <translation>管理 Snow Shot 的 macOS 权限</translation>
         </message>
         <message>
-            <source>Manual</source>
-            <translation>手动</translation>
-        </message>
-        <message>
             <source>Manual configuration</source>
             <translation>手动配置</translation>
         </message>
@@ -3899,10 +3494,6 @@
         <message>
             <source>Medium V6</source>
             <translation>中型 V6</translation>
-        </message>
-        <message>
-            <source>Membership, credits and transactions</source>
-            <translation>会员、余额和账号明细</translation>
         </message>
         <message>
             <source>Memory optimization policy</source>
@@ -4151,6 +3742,10 @@
         <message>
             <source>OpenAI-compatible Chat Completions</source>
             <translation>兼容 OpenAI 的 Chat Completions</translation>
+        </message>
+        <message>
+            <source>Optional HTTP or HTTPS address of a compatible server. No server is configured by default</source>
+            <translation>可选填兼容服务器的 HTTP 或 HTTPS 地址。默认不配置服务器</translation>
         </message>
         <message>
             <source>Optional. Record your microphone when microphone audio is enabled for recording</source>
@@ -5173,10 +4768,6 @@
             <translation>图形</translation>
         </message>
         <message>
-            <source>Share preferences across devices signed in to the same account</source>
-            <translation>在登录了同一账号的设备间共享偏好设置</translation>
-        </message>
-        <message>
             <source>Shared image export settings for screenshot and pin-to-screen windows</source>
             <translation>截图窗口和固定到屏幕窗口共用的图像导出设置</translation>
         </message>
@@ -5405,10 +4996,6 @@
             <translation>通过模糊柔化三种皮肤图像</translation>
         </message>
         <message>
-            <source>Software updates</source>
-            <translation>软件更新</translation>
-        </message>
-        <message>
             <source>Software version and license information</source>
             <translation>软件版本与许可证信息</translation>
         </message>
@@ -5489,8 +5076,8 @@
             <translation>开始/暂停/继续屏幕录制</translation>
         </message>
         <message>
-            <source>Startup &amp; updates</source>
-            <translation>启动与更新</translation>
+            <source>Startup</source>
+            <translation>启动</translation>
         </message>
         <message>
             <source>Stitch images</source>
@@ -5825,10 +5412,6 @@
             <translation>撤销</translation>
         </message>
         <message>
-            <source>Updates</source>
-            <translation>更新</translation>
-        </message>
-        <message>
             <source>Upload to cloud</source>
             <translation>上传到云端</translation>
         </message>
@@ -5891,6 +5474,10 @@
         <message>
             <source>Use this language when local language detection matches the primary target language at the configured confidence</source>
             <translation>当本地语言检测结果与主要目标语言匹配且达到设置的置信度时，使用此语言</translation>
+        </message>
+        <message>
+            <source>Use your own API key for translation and image recognition</source>
+            <translation>使用自己的 API 密钥进行翻译和识图</translation>
         </message>
         <message>
             <source>User initiated</source>
@@ -6756,51 +6343,6 @@ Unavailable: %2</source>
         <message>
             <source>Youdao</source>
             <translation>有道</translation>
-        </message>
-    </context>
-    <context>
-        <name>snow_shot::app::AccountSessionService</name>
-        <message numerus="yes">
-            <source>%1 credits</source>
-            <translation>
-            <numerusform>%1 积分</numerusform>
-        </translation>
-        </message>
-        <message>
-            <source>Confirm your password</source>
-            <translation>请确认密码</translation>
-        </message>
-        <message>
-            <source>Enter the image code</source>
-            <translation>请输入图形验证码</translation>
-        </message>
-        <message>
-            <source>Enter your password</source>
-            <translation>请输入密码</translation>
-        </message>
-        <message>
-            <source>Enter your username</source>
-            <translation>请输入用户名</translation>
-        </message>
-        <message>
-            <source>This payment is already being processed. We will keep checking its result</source>
-            <translation>这笔支付正在处理中，我们将继续查询支付结果</translation>
-        </message>
-        <message>
-            <source>Use 3–32 letters, numbers, underscores, dots, or hyphens for your username</source>
-            <translation>用户名须为 3–32 个字母、数字、下划线、点或连字符</translation>
-        </message>
-        <message>
-            <source>Use a password between 8 and 16 characters</source>
-            <translation>密码长度须为 8–16 个字符</translation>
-        </message>
-        <message>
-            <source>Your account is activated. Sign in with your username and password if automatic sign-in does not complete</source>
-            <translation>账号已激活。如果未能自动登录，请使用用户名和密码登录</translation>
-        </message>
-        <message>
-            <source>Your session could not be saved securely. Keep this app open until payment is confirmed; you may need to sign in again after restarting</source>
-            <translation>无法安全保存登录信息。请保持应用开启，直到支付结果确认；重启后可能需要重新登录</translation>
         </message>
     </context>
     <context>

@@ -135,8 +135,6 @@ TranslationService::TranslationService(SnowShotApiClient& client,
         if (guard)
             refreshModels(true);
     });
-    connect(&client, &SnowShotApiClient::accountIdentityChanged, this,
-            [this] { emit modelInvalidated(fastTranslationId); });
     connect(&client, &SnowShotApiClient::chatModelsChanged, this,
             [this] { publishModels(m_modelsToken == 0); });
     connect(&client, &QObject::destroyed, this, [this] {
@@ -248,7 +246,12 @@ void TranslationService::publishModels(bool resolveSelection) {
     // A catalog can change inside a settings write, before the preference cache is synchronized.
     const QString selectedModel =
         m_settings != nullptr ? m_settings->value(modelKey).toString() : m_preferences.modelId;
-    const int index = translationModelIndex(m_models, selectedModel);
+    // A server model from a previous installation cannot be resolved without a server.
+    const bool serverDisabled = m_client->baseUrl().isEmpty() &&
+                                !m_client->isCustomModel(selectedModel) &&
+                                !m_client->isTextTranslation(selectedModel);
+    const int index =
+        translationModelIndex(m_models, serverDisabled ? freeTranslationId : selectedModel);
     const bool unresolvedLegacy =
         snowShotLegacyAiModelId(selectedModel) &&
         snowShotResolvedBuiltInModelId(m_models, selectedModel) == selectedModel &&
@@ -262,8 +265,8 @@ void TranslationService::publishModels(bool resolveSelection) {
                               (m_models.at(index).id == freeTranslationId ||
                                m_client->isCustomModel(m_models.at(index).id) ||
                                m_client->isTextTranslation(m_models.at(index).id));
-    if (!unresolvedLegacy && (resolveSelection || missingCustom || localDefault) &&
-        (index >= 0 || missingCustom)) {
+    const bool resolve = !unresolvedLegacy && (resolveSelection || missingCustom || localDefault);
+    if ((serverDisabled || resolve) && (index >= 0 || missingCustom)) {
         const QString resolved = index >= 0 ? m_models.at(index).id : QString();
         if (resolved != selectedModel && m_settings != nullptr) {
             if (!writePreferences({{modelKey, resolved}}, reason).has_value())
@@ -578,15 +581,12 @@ void TranslationJob::pump() {
                     result.error = tr("The model returned no content");
                 for (const int index : indices)
                     m_units[index].state = result.succeeded() ? State::Completed : State::Failed;
-                const bool accountFailure =
-                    builtIn &&
-                    (result.httpStatus == 401 || result.httpStatus == 402 ||
-                     result.code == u"account_required" || result.code == u"invalid_session" ||
-                     result.code == u"insufficient_credits" ||
-                     result.code == u"outstanding_balance");
+                const bool rejected = builtIn && (result.httpStatus == 401 ||
+                                                  result.httpStatus == 402 ||
+                                                  result.httpStatus == 403);
                 if (!result.succeeded() && !m_dispatchBlocked)
                     m_result = result;
-                if (!m_dispatchBlocked && (result.httpStatus == 429 || accountFailure)) {
+                if (!m_dispatchBlocked && (result.httpStatus == 429 || rejected)) {
                     m_dispatchBlocked = true;
                     // A terminal rejection also retires requests in the shared built-in
                     // queue. Already dispatched chat streams can finish without losing

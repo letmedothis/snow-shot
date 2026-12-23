@@ -850,97 +850,6 @@ void scrollingLoadsSections(const settings::SettingsRegistry& registry,
     require(bar->value() <= bar->maximum(), "resize preserves a valid scroll position");
 }
 
-void cloudSettingsSyncControls(const settings::SettingsRegistry& registry,
-                               settings::SettingsRuntimeSession& session) {
-    SettingsPageWidget page(registry, QStringLiteral("files-history"), session);
-    page.resize(880, 620);
-    int settingsChecks = 0;
-    int manualChecks = 0;
-    settings::SettingsLocation destination;
-    QObject::connect(&session, &settings::SettingsRuntimeSession::cloudSettingsSyncCheckRequested,
-                     &page, [&] { ++settingsChecks; });
-    QObject::connect(&session, &settings::SettingsRuntimeSession::cloudSettingsSyncRequested, &page,
-                     [&] { ++manualChecks; });
-    QObject::connect(&page, &SettingsPageWidget::commandRequested, &page,
-                     [&](const settings::SettingsCommand& command) {
-                         if (command.kind == settings::SettingsCommandKind::Navigate)
-                             destination = command.location;
-                     });
-    page.show();
-    page.reveal({page.pageId(), QStringLiteral("storage-status"),
-                 QStringLiteral("storage.cloud-settings-sync")});
-    drainEvents();
-    require(settingsChecks == 1, "opening Settings requests a background check");
-    auto* button =
-        page.findChild<adqt::widgets::AdButton*>(QStringLiteral("settings-cloud-settings-sync"));
-    require(button && button->text() == u"Sign in to sync settings",
-            "the signed-out row asks the user to sign in");
-    require(button->iconRef() == adqt::icons::antd::outlined::Login(),
-            "the signed-out row shows the login icon");
-    button->click();
-    require(destination.pageId == u"account", "the signed-out row opens the account page");
-
-    session.setCloudSettingsSyncState({true, true, {}});
-    require(button->text() == u"Settings", "the signed-in row opens sync settings");
-    require(button->iconRef() == adqt::icons::antd::outlined::Setting(),
-            "signing in switches the row to the settings icon");
-    button->click();
-    drainEvents();
-    auto* dialog = page.findChild<adqt::widgets::AdModal*>(
-        QStringLiteral("settings-cloud-settings-sync-dialog"));
-    require(dialog && dialog->isOpen() && !dialog->footerVisible(),
-            "the sync dialog contains only its controls and the standard close button");
-    auto* body = dialog->contentWidget();
-    auto* enabled = body->findChild<adqt::widgets::AdSwitch*>(
-        QStringLiteral("settings-cloud-settings-sync-enabled"));
-    auto* manual = body->findChild<adqt::widgets::AdButton*>(
-        QStringLiteral("settings-cloud-settings-sync-now"));
-    auto* last =
-        body->findChild<QLabel*>(QStringLiteral("settings-cloud-settings-sync-last-success"));
-    require(enabled && enabled->isChecked() && manual && manual->isEnabled() && last &&
-                last->text() == u"Last sync: Not synced yet",
-            "the dialog reflects enabled sync before the first success");
-    require(manual->iconRef() == adqt::icons::antd::outlined::CloudSync(),
-            "the manual sync button shows the cloud sync icon");
-    require(last->geometry().right() < manual->geometry().left() &&
-                qAbs(last->geometry().center().y() - manual->geometry().center().y()) <= 1,
-            "manual sync appears to the right of the last sync text on the same row");
-    manual->click();
-    require(manualChecks == 1 && dialog->isOpen(), "manual sync leaves the settings dialog open");
-
-    const auto success = QDateTime::fromString(QStringLiteral("2026-09-03T08:30:00Z"), Qt::ISODate);
-    auto& language = snow_shot::presentation::LanguageManager::instance();
-    const auto localizedTime = [&] {
-        return language.currentLocale().toString(success.toLocalTime(), QLocale::ShortFormat);
-    };
-    const QString expectedLastSync = QStringLiteral("Last sync: %1").arg(localizedTime());
-    session.setCloudSettingsSyncState({true, true, success});
-    require(last->text() == expectedLastSync, "the dialog displays the localized last sync time");
-    QObject::connect(&session, &settings::SettingsRuntimeSession::cloudSettingsSyncEnabledRequested,
-                     &page,
-                     [&](bool next) { session.setCloudSettingsSyncState({true, next, success}); });
-    enabled->click();
-    require(!enabled->isChecked() && !manual->isEnabled() && last->text() == expectedLastSync,
-            "pausing disables manual sync and preserves the last successful time");
-    enabled->click();
-    require(enabled->isChecked() && manual->isEnabled(), "resuming enables manual sync");
-    require(language.setLanguage(QStringLiteral("zh_CN")), "switch the open dialog to Chinese");
-    drainEvents();
-    require(last->text() == QStringLiteral("上次同步：%1").arg(localizedTime()) &&
-                manual->text() == u"立即同步",
-            "the open dialog retranslates the last sync text and button");
-    require(language.setLanguage(QStringLiteral("en_US")), "restore English settings labels");
-    drainEvents();
-    session.setCloudSettingsSyncState({});
-    drainEvents();
-    require(button->text() == u"Sign in to sync settings" &&
-                !page.findChild<adqt::widgets::AdModal*>(
-                    QStringLiteral("settings-cloud-settings-sync-dialog")),
-            "sign-out closes the previous account's settings dialog");
-    require(button->iconRef() == adqt::icons::antd::outlined::Login(),
-            "signing out restores the login icon");
-}
-
 void deferredSections(const settings::SettingsRegistry& registry,
                       settings::SettingsRuntimeSession& session) {
     SettingsPageWidget page(registry, QStringLiteral("screenshots"), session);
@@ -3009,11 +2918,6 @@ int main(int argc, char** argv) {
     settings::BuiltInSettingsBackend backend(shortcuts);
     const auto registry = settings::buildBuiltInSettingsRegistry();
     settings::SettingsRuntimeSession session(registry, backend);
-    if (application.arguments().contains(QStringLiteral("--cloud-settings-sync-only"))) {
-        cloudSettingsSyncControls(registry, session);
-        storage.shutdown();
-        return 0;
-    }
     if (application.arguments().contains(QStringLiteral("--cursor-scenarios-only"))) {
         cursorScenarioSelection(registry, session);
         storage.shutdown();

@@ -2,348 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_TW" sourcelanguage="en_US">
     <context>
-        <name>AccountPageWidget</name>
-        <message>
-            <source>3–32 letters, numbers, _, . or -</source>
-            <translation>3–32 個字母、數字、_、. 或 -</translation>
-        </message>
-        <message>
-            <source>8–16 characters</source>
-            <translation>8–16 個字元</translation>
-        </message>
-        <message>
-            <source>Account</source>
-            <translation>帳號</translation>
-        </message>
-        <message>
-            <source>Account linked</source>
-            <translation>帳號已綁定</translation>
-        </message>
-        <message>
-            <source>Account transactions</source>
-            <translation>帳號明細</translation>
-        </message>
-        <message>
-            <source>Activate %1</source>
-            <translation>啟用 %1</translation>
-        </message>
-        <message>
-            <source>Already have an account? Sign in</source>
-            <translation>已有帳號？登入</translation>
-        </message>
-        <message>
-            <source>Available credits</source>
-            <translation>可用積分</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>取消</translation>
-        </message>
-        <message>
-            <source>Cancel payment</source>
-            <translation>取消付款</translation>
-        </message>
-        <message>
-            <source>Code valid for %1:%2 · Valid until %3</source>
-            <translation>二維碼剩餘有效時間 %1:%2 · 有效至 %3</translation>
-        </message>
-        <message>
-            <source>Completed</source>
-            <translation>已完成</translation>
-        </message>
-        <message>
-            <source>Confirm password</source>
-            <translation>確認密碼</translation>
-        </message>
-        <message>
-            <source>Confirming payment</source>
-            <translation>正在確認付款結果</translation>
-        </message>
-        <message>
-            <source>Continue</source>
-            <translation>繼續</translation>
-        </message>
-        <message>
-            <source>Create an account</source>
-            <translation>註冊帳號</translation>
-        </message>
-        <message>
-            <source>Create your account</source>
-            <translation>註冊 Snow Shot 帳號</translation>
-        </message>
-        <message>
-            <source>Credits</source>
-            <translation>積分</translation>
-        </message>
-        <message>
-            <source>Date</source>
-            <translation>日期</translation>
-        </message>
-        <message>
-            <source>Dismiss</source>
-            <translation>關閉</translation>
-        </message>
-        <message>
-            <source>Failed</source>
-            <translation>失敗</translation>
-        </message>
-        <message>
-            <source>Get a new QR code</source>
-            <translation>重新取得二維碼</translation>
-        </message>
-        <message>
-            <source>I have read and agree to the %1 and %2</source>
-            <translation>我已閱讀並同意%1和%2</translation>
-        </message>
-        <message>
-            <source>I've paid</source>
-            <translation>我已付款</translation>
-        </message>
-        <message>
-            <source>Image code</source>
-            <translation>圖形驗證碼</translation>
-        </message>
-        <message>
-            <source>Load more</source>
-            <translation>載入更多</translation>
-        </message>
-        <message>
-            <source>Manage and view account data</source>
-            <translation>管理、查看帳號資料</translation>
-        </message>
-        <message>
-            <source>No transactions yet</source>
-            <translation>尚無帳號明細</translation>
-        </message>
-        <message>
-            <source>Order ID: %1</source>
-            <translation>訂單編號：%1</translation>
-        </message>
-        <message>
-            <source>Outstanding balance: %1</source>
-            <translation>待償還欠款：%1</translation>
-        </message>
-        <message>
-            <source>Paid calls are paused. Your free allowance remains available. New purchases pay this balance first</source>
-            <translation>付費呼叫已暫停，免費額度仍可使用。後續儲值將優先抵扣欠款</translation>
-        </message>
-        <message>
-            <source>Password</source>
-            <translation>密碼</translation>
-        </message>
-        <message>
-            <source>Payment confirmation continues after the code's original expiry</source>
-            <translation>二維碼原有效期結束後，仍會繼續確認付款結果</translation>
-        </message>
-        <message>
-            <source>Payment failed or the order was closed</source>
-            <translation>付款失敗或訂單已關閉</translation>
-        </message>
-        <message>
-            <source>Payment received</source>
-            <translation>已確認入帳</translation>
-        </message>
-        <message>
-            <source>Payment refunded</source>
-            <translation>款項已退回</translation>
-        </message>
-        <message>
-            <source>Payment status unavailable</source>
-            <translation>暫時無法查詢付款狀態</translation>
-        </message>
-        <message>
-            <source>Pending</source>
-            <translation>待處理</translation>
-        </message>
-        <message>
-            <source>Previous registration orders</source>
-            <translation>先前的註冊訂單</translation>
-        </message>
-        <message>
-            <source>Privacy policy</source>
-            <translation>隱私權政策</translation>
-        </message>
-        <message>
-            <source>Processing</source>
-            <translation>處理中</translation>
-        </message>
-        <message>
-            <source>Purchase credits</source>
-            <translation>儲值積分</translation>
-        </message>
-        <message>
-            <source>Purchase credits for %1</source>
-            <translation>為 %1 儲值積分</translation>
-        </message>
-        <message>
-            <source>Purchases are currently unavailable. Your account and transaction records are still available</source>
-            <translation>儲值暫不可用，帳號資訊和明細仍可查看</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>重新整理</translation>
-        </message>
-        <message>
-            <source>Refresh code</source>
-            <translation>換一張</translation>
-        </message>
-        <message>
-            <source>Refund</source>
-            <translation>退款</translation>
-        </message>
-        <message>
-            <source>Register and continue</source>
-            <translation>註冊並繼續</translation>
-        </message>
-        <message>
-            <source>Registration image code</source>
-            <translation>註冊圖形驗證碼</translation>
-        </message>
-        <message>
-            <source>Return to registration and generate a new code. Your previous order records are retained</source>
-            <translation>請返回註冊頁面產生新二維碼。原訂單紀錄仍會保留</translation>
-        </message>
-        <message>
-            <source>Scan this Mini Program code with WeChat</source>
-            <translation>請用微信掃描此小程式碼</translation>
-        </message>
-        <message>
-            <source>Scan with your own WeChat account. An existing temporary account will be linked and signed in automatically using these desktop credentials. Otherwise, select a package and confirm your order. The WeChat link cannot be changed</source>
-            <translation>請使用本人的微信掃碼。已有臨時帳號將使用在電腦端填寫的使用者名稱和密碼完成綁定並自動登入；否則，請選擇方案並確認購買。微信綁定後無法更換</translation>
-        </message>
-        <message>
-            <source>Sign in</source>
-            <translation>登入</translation>
-        </message>
-        <message>
-            <source>Sign in to Snow Shot</source>
-            <translation>登入 Snow Shot</translation>
-        </message>
-        <message>
-            <source>Sign in to an existing account</source>
-            <translation>登入已有帳號</translation>
-        </message>
-        <message>
-            <source>Sign out</source>
-            <translation>登出</translation>
-        </message>
-        <message>
-            <source>Status</source>
-            <translation>狀態</translation>
-        </message>
-        <message>
-            <source>The account service is unavailable</source>
-            <translation>帳號服務暫不可用</translation>
-        </message>
-        <message>
-            <source>The payment result is still being checked</source>
-            <translation>仍在核實付款結果</translation>
-        </message>
-        <message>
-            <source>This purchase code has expired</source>
-            <translation>此儲值二維碼已過期</translation>
-        </message>
-        <message>
-            <source>Top-up</source>
-            <translation>儲值</translation>
-        </message>
-        <message>
-            <source>Top-ups, usage charges, and refunds</source>
-            <translation>查看儲值、使用扣款和退款記錄</translation>
-        </message>
-        <message>
-            <source>Top-ups, usage charges, and refunds appear here</source>
-            <translation>儲值、消費及退款紀錄會顯示在這裡</translation>
-        </message>
-        <message>
-            <source>Total top-ups: %1</source>
-            <translation>累計儲值：%1</translation>
-        </message>
-        <message>
-            <source>Transaction</source>
-            <translation>交易類型</translation>
-        </message>
-        <message>
-            <source>Usage</source>
-            <translation>消費</translation>
-        </message>
-        <message>
-            <source>User agreement</source>
-            <translation>使用者協議</translation>
-        </message>
-        <message>
-            <source>Username</source>
-            <translation>使用者名稱</translation>
-        </message>
-        <message>
-            <source>View account benefits</source>
-            <translation>查看帳號權益</translation>
-        </message>
-        <message>
-            <source>View your balance in the Mini Program with the WeChat account used to pay.</source>
-            <translation>請使用付款時的微信帳號，在小程式中查看餘額。</translation>
-        </message>
-        <message>
-            <source>Waiting for payment</source>
-            <translation>等待付款</translation>
-        </message>
-    </context>
-    <context>
-        <name>AccountSessionService</name>
-        <message>
-            <source>Complete your first payment to activate this account</source>
-            <translation>請完成首次付款以啟用此帳號</translation>
-        </message>
-        <message>
-            <source>Payment has not been confirmed. We will keep checking</source>
-            <translation>尚未確認入帳，將繼續查詢付款結果</translation>
-        </message>
-        <message>
-            <source>Purchases are currently unavailable. Please try again later</source>
-            <translation>儲值暫不可用，請稍後重試</translation>
-        </message>
-        <message>
-            <source>The image code is incorrect or expired. Refresh it and try again</source>
-            <translation>圖形驗證碼錯誤或已過期，請更換後重試</translation>
-        </message>
-        <message>
-            <source>The passwords do not match</source>
-            <translation>兩次輸入的密碼不一致</translation>
-        </message>
-        <message>
-            <source>The payment result needs confirmation. Your request remains reserved</source>
-            <translation>付款結果仍需核實，您的申請將繼續保留</translation>
-        </message>
-        <message>
-            <source>The username or password is incorrect</source>
-            <translation>使用者名稱或密碼錯誤</translation>
-        </message>
-        <message>
-            <source>This purchase code has expired. Generate a new code to continue</source>
-            <translation>此儲值二維碼已過期，請產生新二維碼後繼續</translation>
-        </message>
-        <message>
-            <source>This purchase must use the WeChat account linked to your Snow Shot account</source>
-            <translation>請使用與此 Snow Shot 帳號綁定的微信帳號付款</translation>
-        </message>
-        <message>
-            <source>This username is already taken or temporarily reserved</source>
-            <translation>此使用者名稱已被使用或暫時保留</translation>
-        </message>
-        <message>
-            <source>Too many requests. Wait a moment and try again</source>
-            <translation>請求過於頻繁，請稍後重試</translation>
-        </message>
-        <message>
-            <source>Unable to complete the request. Check your connection and try again</source>
-            <translation>無法完成請求，請檢查網路連線後重試</translation>
-        </message>
-        <message>
-            <source>Your session has expired. Sign in again</source>
-            <translation>登入狀態已過期，請重新登入</translation>
-        </message>
-    </context>
-    <context>
         <name>AdministratorLaunch</name>
         <message>
             <source> Recovery failed: %1</source>
@@ -490,33 +148,6 @@
         <message>
             <source>Windows startup settings are unavailable</source>
             <translation>Windows 啟動設定無法使用</translation>
-        </message>
-    </context>
-    <context>
-        <name>CloudSettingsSyncWidget</name>
-        <message>
-            <source>Last sync: %1</source>
-            <translation>上次同步：%1</translation>
-        </message>
-        <message>
-            <source>Not synced yet</source>
-            <translation>尚未同步</translation>
-        </message>
-        <message>
-            <source>Settings</source>
-            <translation>設定</translation>
-        </message>
-        <message>
-            <source>Sign in to sync settings</source>
-            <translation>登入以同步設定</translation>
-        </message>
-        <message>
-            <source>Sync now</source>
-            <translation>立即同步</translation>
-        </message>
-        <message>
-            <source>Sync on this device</source>
-            <translation>在此裝置上同步</translation>
         </message>
     </context>
     <context>
@@ -713,12 +344,12 @@
             <translation>開啟時允許模型推理。關閉時停用推理或使用模型支援的最低推理強度</translation>
         </message>
         <message>
-            <source>Allow this model to convert images to Markdown and HTML</source>
-            <translation>允許此模型將影像轉換為 Markdown 和 HTML</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>取消</translation>
+        </message>
+        <message>
+            <source>Choose a provider before entering its API key. You can also enter a custom API URL</source>
+            <translation>先選擇提供商，再輸入對應的 API 金鑰。也可以自訂 API URL</translation>
         </message>
         <message>
             <source>Concurrency</source>
@@ -755,6 +386,10 @@
         <message>
             <source>Edit model</source>
             <translation>編輯模型</translation>
+        </message>
+        <message>
+            <source>Enable only for models that accept images. Used for tables, formulas, Markdown and HTML</source>
+            <translation>僅為支援圖片輸入的模型開啟，用於辨識表格、公式和轉換為 Markdown 或 HTML</translation>
         </message>
         <message>
             <source>Enter a custom model ID or open the list to fetch models from the API URL</source>
@@ -835,10 +470,6 @@
         <message>
             <source>Save</source>
             <translation>儲存</translation>
-        </message>
-        <message>
-            <source>Select the provider whose reasoning controls this API uses</source>
-            <translation>選擇此 API 使用的推理控制方式所屬的提供者</translation>
         </message>
         <message>
             <source>The API key must not contain line breaks</source>
@@ -1865,10 +1496,6 @@
             <translation>輔助使用</translation>
         </message>
         <message>
-            <source>Account</source>
-            <translation>帳號</translation>
-        </message>
-        <message>
             <source>Accuracy first</source>
             <translation>準確優先</translation>
         </message>
@@ -2145,10 +1772,6 @@
             <translation>自動儲存影像檔名格式</translation>
         </message>
         <message>
-            <source>Auto-update on next launch</source>
-            <translation>下次啟動時自動更新</translation>
-        </message>
-        <message>
             <source>Automatic disabling</source>
             <translation>自動停用</translation>
         </message>
@@ -2369,12 +1992,12 @@
             <translation>右側置中</translation>
         </message>
         <message>
-            <source>Check automatically</source>
-            <translation>自動檢查</translation>
-        </message>
-        <message>
             <source>Child elements</source>
             <translation>子元素</translation>
+        </message>
+        <message>
+            <source>Choose a server for online recognition</source>
+            <translation>選擇用於線上辨識的伺服器</translation>
         </message>
         <message>
             <source>Choose an image for Snow Shot's custom tray menu. Native system menus keep their system appearance. Clear the path to remove this skin</source>
@@ -2407,10 +2030,6 @@
         <message>
             <source>Choose how the dragged selection border follows the mouse while resizing</source>
             <translation>控制調整選取範圍大小時拖動的邊框如何跟隨滑鼠</translation>
-        </message>
-        <message>
-            <source>Choose how updates are downloaded and installed</source>
-            <translation>選擇更新的下載和安裝方式</translation>
         </message>
         <message>
             <source>Choose the MP4 video encoder. Hardware encoding falls back to software with the same codec if unavailable. H.265 can produce smaller files but requires a compatible player</source>
@@ -2499,10 +2118,6 @@
         <message>
             <source>Choose the scheduling level for the interface and application workers. Changes take effect after restarting Snow Shot</source>
             <translation>選擇介面及應用程式工作執行緒的排程等級。變更將於重新啟動 Snow Shot 後生效</translation>
-        </message>
-        <message>
-            <source>Choose the server for built-in online services. Application updates are not affected</source>
-            <translation>選擇內建線上服務使用的伺服器。此設定不影響應用程式更新</translation>
         </message>
         <message>
             <source>Choose the size of the screenshot, pinned, and recording toolbars</source>
@@ -2655,10 +2270,6 @@
         <message>
             <source>Closed window count</source>
             <translation>已關閉視窗數量</translation>
-        </message>
-        <message>
-            <source>Cloud settings sync</source>
-            <translation>雲端設定同步</translation>
         </message>
         <message>
             <source>Cloud upload</source>
@@ -2859,10 +2470,6 @@
         <message>
             <source>Custom DeepL, DeepLX, Baidu, and Youdao-compatible services</source>
             <translation>自訂相容 DeepL、DeepLX、百度和有道的服務</translation>
-        </message>
-        <message>
-            <source>Custom OpenAI-compatible models for translation and image conversion</source>
-            <translation>用於翻譯和影像轉換的自訂 OpenAI 相容模型</translation>
         </message>
         <message>
             <source>Custom icon</source>
@@ -3093,10 +2700,6 @@
             <translation>不自動選取使用這些工具建立的元素</translation>
         </message>
         <message>
-            <source>Download automatically</source>
-            <translation>自動下載</translation>
-        </message>
-        <message>
             <source>Drag annotation tools to reorder them or stack them in the same toolbar position</source>
             <translation>拖曳標註工具可重新排序，或將它們堆疊在同一個工具列位置</translation>
         </message>
@@ -3195,10 +2798,6 @@
         <message>
             <source>Encoding preset</source>
             <translation>編碼預設</translation>
-        </message>
-        <message>
-            <source>Enter an HTTP or HTTPS address. Changes apply immediately. Clear to use the default server</source>
-            <translation>輸入 HTTP 或 HTTPS 位址。變更立即生效。清空可使用預設伺服器</translation>
         </message>
         <message>
             <source>Enter or browse to a PNG or ICO file for dark theme; invalid files use the selected bundled icon</source>
@@ -3741,12 +3340,12 @@
             <translation>語言</translation>
         </message>
         <message>
-            <source>Language detection confidence threshold</source>
-            <translation>語言偵測信心度門檻</translation>
+            <source>Language and startup</source>
+            <translation>語言與啟動</translation>
         </message>
         <message>
-            <source>Language, startup and updates</source>
-            <translation>語言、啟動與更新</translation>
+            <source>Language detection confidence threshold</source>
+            <translation>語言偵測信心度門檻</translation>
         </message>
         <message>
             <source>Last used tool</source>
@@ -3857,10 +3456,6 @@
             <translation>管理 Snow Shot 的 macOS 權限</translation>
         </message>
         <message>
-            <source>Manual</source>
-            <translation>手動</translation>
-        </message>
-        <message>
             <source>Manual configuration</source>
             <translation>手動設定</translation>
         </message>
@@ -3899,10 +3494,6 @@
         <message>
             <source>Medium V6</source>
             <translation>中型 V6</translation>
-        </message>
-        <message>
-            <source>Membership, credits and transactions</source>
-            <translation>會員、餘額及帳號明細</translation>
         </message>
         <message>
             <source>Memory optimization policy</source>
@@ -4151,6 +3742,10 @@
         <message>
             <source>OpenAI-compatible Chat Completions</source>
             <translation>相容 OpenAI 的 Chat Completions</translation>
+        </message>
+        <message>
+            <source>Optional HTTP or HTTPS address of a compatible server. No server is configured by default</source>
+            <translation>可選填相容伺服器的 HTTP 或 HTTPS 位址。預設不設定伺服器</translation>
         </message>
         <message>
             <source>Optional. Record your microphone when microphone audio is enabled for recording</source>
@@ -5173,10 +4768,6 @@
             <translation>圖形</translation>
         </message>
         <message>
-            <source>Share preferences across devices signed in to the same account</source>
-            <translation>在登入同一帳號的裝置間共用偏好設定</translation>
-        </message>
-        <message>
             <source>Shared image export settings for screenshot and pin-to-screen windows</source>
             <translation>截圖視窗和固定到螢幕視窗共用的影像匯出設定</translation>
         </message>
@@ -5405,10 +4996,6 @@
             <translation>透過模糊柔化三種佈景影像</translation>
         </message>
         <message>
-            <source>Software updates</source>
-            <translation>軟體更新</translation>
-        </message>
-        <message>
             <source>Software version and license information</source>
             <translation>軟體版本與授權資訊</translation>
         </message>
@@ -5489,8 +5076,8 @@
             <translation>開始/暫停/繼續螢幕錄製</translation>
         </message>
         <message>
-            <source>Startup &amp; updates</source>
-            <translation>啟動與更新</translation>
+            <source>Startup</source>
+            <translation>啟動</translation>
         </message>
         <message>
             <source>Stitch images</source>
@@ -5825,10 +5412,6 @@
             <translation>復原</translation>
         </message>
         <message>
-            <source>Updates</source>
-            <translation>更新</translation>
-        </message>
-        <message>
             <source>Upload to cloud</source>
             <translation>上傳至雲端</translation>
         </message>
@@ -5891,6 +5474,10 @@
         <message>
             <source>Use this language when local language detection matches the primary target language at the configured confidence</source>
             <translation>當本機語言偵測結果與主要目標語言相符且達到設定的信心度時，使用此語言</translation>
+        </message>
+        <message>
+            <source>Use your own API key for translation and image recognition</source>
+            <translation>使用自己的 API 金鑰進行翻譯和圖片辨識</translation>
         </message>
         <message>
             <source>User initiated</source>
@@ -6756,51 +6343,6 @@ Unavailable: %2</source>
         <message>
             <source>Youdao</source>
             <translation>有道</translation>
-        </message>
-    </context>
-    <context>
-        <name>snow_shot::app::AccountSessionService</name>
-        <message numerus="yes">
-            <source>%1 credits</source>
-            <translation>
-            <numerusform>%1 積分</numerusform>
-        </translation>
-        </message>
-        <message>
-            <source>Confirm your password</source>
-            <translation>請確認密碼</translation>
-        </message>
-        <message>
-            <source>Enter the image code</source>
-            <translation>請輸入圖片驗證碼</translation>
-        </message>
-        <message>
-            <source>Enter your password</source>
-            <translation>請輸入密碼</translation>
-        </message>
-        <message>
-            <source>Enter your username</source>
-            <translation>請輸入使用者名稱</translation>
-        </message>
-        <message>
-            <source>This payment is already being processed. We will keep checking its result</source>
-            <translation>這筆付款正在處理中，我們將繼續查詢付款結果</translation>
-        </message>
-        <message>
-            <source>Use 3–32 letters, numbers, underscores, dots, or hyphens for your username</source>
-            <translation>使用者名稱須為 3–32 個字母、數字、底線、點或連字號</translation>
-        </message>
-        <message>
-            <source>Use a password between 8 and 16 characters</source>
-            <translation>密碼長度須為 8–16 個字元</translation>
-        </message>
-        <message>
-            <source>Your account is activated. Sign in with your username and password if automatic sign-in does not complete</source>
-            <translation>帳號已啟用。如果未能自動登入，請使用使用者名稱和密碼登入</translation>
-        </message>
-        <message>
-            <source>Your session could not be saved securely. Keep this app open until payment is confirmed; you may need to sign in again after restarting</source>
-            <translation>無法安全儲存登入資訊。請保持應用程式開啟，直到付款結果確認；重新啟動後可能需要重新登入</translation>
         </message>
     </context>
     <context>

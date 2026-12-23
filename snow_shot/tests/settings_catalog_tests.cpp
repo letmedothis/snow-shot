@@ -683,11 +683,18 @@ void builtInCatalogIsCompleteAndValid() {
                 std::get<settings::SettingsColorDefinition>(gridGuide->payload).alphaChannelEnabled,
             "the selection grid must expose a color picker with opacity");
 #ifdef Q_OS_MACOS
-    require(catalog.pages().size() == 19, "macOS includes Account and App Permissions");
+    require(catalog.pages().size() == 18, "macOS includes App Permissions");
 #else
-    require(catalog.pages().size() == 18, "other platforms include Account and pin management");
+    require(catalog.pages().size() == 17, "other platforms include pin management");
 #endif
 
+    require(!catalog.item({QStringLiteral("general"), QStringLiteral("system-general"),
+                           QStringLiteral("updates.mode")}),
+            "the fork does not expose upstream update preferences");
+    require(!catalog.page(QStringLiteral("account")) &&
+                !catalog.item({QStringLiteral("files-history"), QStringLiteral("storage-status"),
+                               QStringLiteral("storage.cloud-settings-sync")}),
+            "settings must not offer an account page or cloud sync");
     for (const auto& pageId :
          {QStringLiteral("connections-services"), QStringLiteral("text-recognition-translation")}) {
         const auto* page = catalog.page(pageId);
@@ -787,7 +794,6 @@ void builtInCatalogIsCompleteAndValid() {
                         .toString() == QStringLiteral("follow_mouse_movement"),
             "selection resize mode must offer both follow styles and default to mouse movement");
     QSet<QString> itemIds;
-    bool foundUpdates = false;
     QSet<QString> objectNames;
     for (const auto& page : catalog.pages()) {
         require(!page.id.isEmpty() && !page.route.isEmpty() && page.title.isValid() &&
@@ -810,40 +816,6 @@ void builtInCatalogIsCompleteAndValid() {
                 if (!item.configurationKey.isEmpty()) {
                     require(storage::ConfigurationSchema::entry(item.configurationKey) != nullptr,
                             "catalog persistence keys must resolve through ConfigurationSchema");
-                }
-                if (item.configurationKey == QStringLiteral("updates/mode")) {
-                    const auto& select = std::get<settings::SettingsSelectDefinition>(item.payload);
-#ifdef Q_OS_MACOS
-                    require(select.binding == settings::SettingsSelectBinding::UpdateMode &&
-                                select.options.size() == 3 &&
-                                select.options[2].value == QStringLiteral("next_launch") &&
-                                select.options[0].value == QStringLiteral("manual") &&
-                                select.options[1].value == QStringLiteral("check") &&
-                                storage::ConfigurationSchema::defaultValue(item.configurationKey) ==
-                                    QStringLiteral("next_launch"),
-                            "macOS exposes manual, check and next-launch policies");
-                    const auto migrated = storage::ConfigurationSchema::normalize(
-                        item.configurationKey, QStringLiteral("download"));
-                    require(migrated.valid && migrated.changed &&
-                                migrated.value == QStringLiteral("check"),
-                            "legacy automatic download migrates to check");
-                    const auto nextLaunch = storage::ConfigurationSchema::normalize(
-                        item.configurationKey, QStringLiteral("next_launch"));
-                    require(nextLaunch.valid && !nextLaunch.changed &&
-                                nextLaunch.value == QStringLiteral("next_launch"),
-                            "next-launch policy remains intact on macOS");
-#else
-                    require(select.binding == settings::SettingsSelectBinding::UpdateMode &&
-                                select.options.size() == 4 &&
-                                select.options[0].value == QStringLiteral("manual") &&
-                                select.options[1].value == QStringLiteral("check") &&
-                                select.options[2].value == QStringLiteral("download") &&
-                                select.options[3].value == QStringLiteral("next_launch") &&
-                                storage::ConfigurationSchema::defaultValue(item.configurationKey) ==
-                                    QStringLiteral("next_launch"),
-                            "update policy exposes all four modes with next-launch default");
-#endif
-                    foundUpdates = true;
                 }
             }
         }
@@ -898,7 +870,6 @@ void builtInCatalogIsCompleteAndValid() {
     require(itemIds.contains(QStringLiteral("pin-to-screen.confirm-before-closing-window")) &&
                 itemIds.contains(QStringLiteral("pin-to-screen.confirm-before-destroying-window")),
             "catalog must retain both independent pinned window confirmation settings");
-    require(foundUpdates, "catalog must contain the update mode item");
     const auto* pinnedEditor =
         catalog.item({QStringLiteral("pinned-windows"), QStringLiteral("pin-to-screen-toolbar"),
                       QStringLiteral("interface.pin-to-screen.pinned-toolbar-editor")});
@@ -1547,14 +1518,11 @@ void builtInCatalogIsCompleteAndValid() {
     const auto* importConfiguration =
         catalog.item({QStringLiteral("files-history"), QStringLiteral("storage-status"),
                       QStringLiteral("configuration.import")});
-    require(configurationSection != nullptr &&
-                configurationSection->items.constFirst().id == u"storage.cloud-settings-sync",
-            "cloud settings sync is the first data storage row in the full edition");
     require(configurationSection != nullptr && exportConfiguration != nullptr &&
                 importConfiguration != nullptr &&
-                configurationSection->items.at(1).id == exportConfiguration->id &&
-                configurationSection->items.at(2).id == importConfiguration->id &&
-                configurationSection->items.at(3).id == QStringLiteral("storage.status") &&
+                configurationSection->items.at(0).id == exportConfiguration->id &&
+                configurationSection->items.at(1).id == importConfiguration->id &&
+                configurationSection->items.at(2).id == QStringLiteral("storage.status") &&
                 exportConfiguration->configurationKey.isEmpty() &&
                 importConfiguration->configurationKey.isEmpty(),
             "export and import precede the storage-directory widget");
@@ -1726,35 +1694,34 @@ void builtInCatalogIsCompleteAndValid() {
     }
     require(settingsGroup != nullptr && settingsGroup->pages.size() >= 4 &&
                 settingsGroup->pages.at(0).pageId == QStringLiteral("general") &&
-                settingsGroup->pages.at(1).pageId == QStringLiteral("account") &&
-                settingsGroup->pages.at(2).pageId == QStringLiteral("general-appearance") &&
-                settingsGroup->pages.at(3).pageId == QStringLiteral("screenshots"),
-            "Account follows General, with Appearance and Screenshots after it");
+                settingsGroup->pages.at(1).pageId == QStringLiteral("general-appearance") &&
+                settingsGroup->pages.at(2).pageId == QStringLiteral("screenshots"),
+            "Appearance and Screenshots follow General");
 #ifdef Q_OS_MACOS
-    constexpr int expectedSettingsPages = 13;
+    constexpr int expectedSettingsPages = 12;
     require(settingsGroup->pages.constLast().pageId == QStringLiteral("app-permissions"),
             "macOS App Permissions follows System settings");
 #else
-    constexpr int expectedSettingsPages = 12;
+    constexpr int expectedSettingsPages = 11;
 #endif
     require(settingsGroup->title.translated() == QStringLiteral("Settings") &&
                 settingsGroup->pages.size() == expectedSettingsPages &&
-                settingsGroup->pages.at(4).pageId == QStringLiteral("pinned-windows") &&
-                settingsGroup->pages.at(5).pageId == QStringLiteral("screen-recording") &&
-                settingsGroup->pages.at(6).pageId ==
+                settingsGroup->pages.at(3).pageId == QStringLiteral("pinned-windows") &&
+                settingsGroup->pages.at(4).pageId == QStringLiteral("screen-recording") &&
+                settingsGroup->pages.at(5).pageId ==
                     QStringLiteral("text-recognition-translation") &&
-                settingsGroup->pages.at(7).pageId == QStringLiteral("shortcuts-mouse") &&
-                settingsGroup->pages.at(8).pageId == QStringLiteral("mouse-operations") &&
-                settingsGroup->pages.at(9).pageId == QStringLiteral("desktop-tools") &&
-                settingsGroup->pages.at(10).pageId == QStringLiteral("files-history") &&
-                settingsGroup->pages.at(11).pageId == QStringLiteral("connections-services"),
+                settingsGroup->pages.at(6).pageId == QStringLiteral("shortcuts-mouse") &&
+                settingsGroup->pages.at(7).pageId == QStringLiteral("mouse-operations") &&
+                settingsGroup->pages.at(8).pageId == QStringLiteral("desktop-tools") &&
+                settingsGroup->pages.at(9).pageId == QStringLiteral("files-history") &&
+                settingsGroup->pages.at(10).pageId == QStringLiteral("connections-services"),
             "Settings navigation must group feature controls and shared preferences predictably");
     const auto* applicationShortcutsPage = catalog.page(QStringLiteral("shortcuts-mouse"));
     require(applicationShortcutsPage != nullptr &&
                 applicationShortcutsPage->route == QStringLiteral("/settings/shortcuts-mouse") &&
                 applicationShortcutsPage->title.translated() ==
                     QStringLiteral("Application shortcuts") &&
-                settingsGroup->pages.at(7).id == QStringLiteral("nav.shortcuts-mouse"),
+                settingsGroup->pages.at(6).id == QStringLiteral("nav.shortcuts-mouse"),
             "Application shortcuts must expose the renamed title, route, and navigation");
     const auto* drawingShortcuts =
         catalog.section(QStringLiteral("shortcuts-mouse"), QStringLiteral("drawing-shortcuts"));
@@ -3463,14 +3430,6 @@ void searchIndexIsGeneratedAndRanked() {
     require(!edit.isEmpty() &&
                 edit.first().location.itemId == QStringLiteral("quick.edit-selected-images"),
             "selected-image editing is searchable by its action title");
-    const auto updates = index.search(QStringLiteral("Software updates"));
-    require(!updates.isEmpty() &&
-                updates.constFirst().location.itemId == QStringLiteral("updates.mode"),
-            "update policy is directly discoverable through settings search");
-    const auto nextLaunchUpdates = index.search(QStringLiteral("Auto-update on next launch"));
-    require(!nextLaunchUpdates.isEmpty() &&
-                nextLaunchUpdates.constFirst().location.itemId == QStringLiteral("updates.mode"),
-            "next-launch updates must be searchable by their option label");
     const auto selectedText = index.search(QStringLiteral("Translate selected text"));
     require(!selectedText.isEmpty() &&
                 selectedText.constFirst().location ==
@@ -4445,7 +4404,6 @@ int main(int argc, char** argv) {
         require(
             registry.fieldForSwitch(settings::SettingsSwitchBinding::AutoStartAtBoot) &&
                 !registry.fieldForSwitch(settings::SettingsSwitchBinding::LaunchAsAdministrator) &&
-                !registry.fieldForSelect(settings::SettingsSelectBinding::UpdateMode) &&
                 registry.fieldForSelect(settings::SettingsSelectBinding::ContextMenuMode),
             "Store settings expose startup and context menu controls without elevation or updates");
         require(registry.field(QStringLiteral("windows-context-menu-shortcut.pin_to_screen")),
@@ -4479,18 +4437,17 @@ int main(int argc, char** argv) {
         const auto& catalog = settings::builtInSettingsRegistry().catalog();
         const auto* section =
             catalog.section(QStringLiteral("files-history"), QStringLiteral("storage-status"));
-        require(section && section->items.size() == 6 &&
-                    section->items.at(0).id == u"storage.cloud-settings-sync" &&
-                    section->items.at(1).id == u"configuration.export" &&
-                    section->items.at(2).id == u"configuration.import" &&
-                    section->items.at(3).id == u"storage.status" &&
-                    section->items.at(4).id == u"storage.export-logs" &&
-                    section->items.at(5).id == u"storage.clear-recording-temp",
-                "cloud settings sync leads the data storage category");
+        require(section && section->items.size() == 5 &&
+                    section->items.at(0).id == u"configuration.export" &&
+                    section->items.at(1).id == u"configuration.import" &&
+                    section->items.at(2).id == u"storage.status" &&
+                    section->items.at(3).id == u"storage.export-logs" &&
+                    section->items.at(4).id == u"storage.clear-recording-temp",
+                "local configuration export and import lead the data storage category");
         require(!catalog.item({QStringLiteral("files-history"), QStringLiteral("storage-status"),
                                QStringLiteral("storage.clear-thumbnails")}),
                 "retired thumbnail cache cleanup stays absent from the catalog");
-        const auto& exportItem = section->items.at(4);
+        const auto& exportItem = section->items.at(3);
         const auto* exportAction =
             std::get_if<settings::SettingsActionDefinition>(&exportItem.payload);
         require(exportItem.title.translated() == u"Export logs" && exportAction &&

@@ -236,6 +236,10 @@
             <translation>Распознавание текста</translation>
         </message>
         <message>
+            <source>Select a vision model or add one in Custom AI models</source>
+            <translation>Выберите модель с поддержкой изображений или добавьте её в разделе пользовательских моделей ИИ</translation>
+        </message>
+        <message>
             <source>Snow Shot's visual understanding model is unavailable. Choose another model or retry</source>
             <translation>Визуальная модель Snow Shot недоступна. Выберите другую модель или повторите попытку</translation>
         </message>

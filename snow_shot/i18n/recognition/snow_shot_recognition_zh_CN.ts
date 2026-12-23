@@ -236,6 +236,10 @@
             <translation>正在识别文本</translation>
         </message>
         <message>
+            <source>Select a vision model or add one in Custom AI models</source>
+            <translation>请选择视觉模型，或在“自定义 AI 模型”中添加一个</translation>
+        </message>
+        <message>
             <source>Snow Shot's visual understanding model is unavailable. Choose another model or retry</source>
             <translation>Snow Shot 的视觉理解模型不可用。请选择其他模型或重试</translation>
         </message>

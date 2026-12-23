@@ -439,6 +439,16 @@ int main(int argc, char** argv) {
             "startup and running services share the installation-specific cache factory");
 
 #ifdef Q_OS_WIN
+    {
+        UpdateService service(defaults);
+        service.start();
+        service.check();
+        service.download();
+        service.applyAtStartup();
+        require(!service.capabilities().check && !service.capabilities().download &&
+                    !service.capabilities().install && !service.busy() && !service.handoffPending(),
+                "the fork cannot check, download or apply upstream updates");
+    }
     // The copied sidecar needs the same deployed DLLs as this test executable.
     qputenv("PATH", QDir::toNativeSeparators(QCoreApplication::applicationDirPath()).toLocal8Bit() +
                         ';' + qgetenv("PATH"));

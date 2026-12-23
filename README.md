@@ -1,146 +1,50 @@
-<div align="center">
-  <a href="https://snowshot.top">
-    <img src="docs/images/readme/snow-shot-poster-en.svg" width="100%" alt="Snow Shot's main window and tools for screenshot annotation, pinning content to the screen, text recognition, and screen recording">
-  </a>
+# Snow Shot 个人维护版
 
-  <p>
-    Snow Shot is a free, open-source screenshot and screen recording tool for Windows and macOS.
-    Take scrolling screenshots, annotate images, extract text, and pin content above other windows.
-  </p>
+一款面向 **Windows x64** 的截图与录屏工具。打开就能用，无需注册或登录 Snow Shot，也没有会员、充值或付费解锁。
 
-  <p>
-    <a href="https://snowshot.top"><strong>Website</strong></a> ·
-    <a href="https://github.com/mg-chao/snow-shot/releases"><strong>Download</strong></a> ·
-    <a href="https://github.com/mg-chao/snow-shot/issues">Report an issue</a> ·
-    English · <a href="README.zh-CN.md">简体中文</a>
-  </p>
+我从 1.9.3 版开始独立维护这个分支，不再跟踪或合并上游更新。今后的每一次更新，都会从我自己日常使用中遇到的问题和实际感受出发。
 
-  <p>
-    <a href="https://github.com/mg-chao/snow-shot/releases"><img src="https://img.shields.io/github/v/release/mg-chao/snow-shot?style=flat-square&amp;color=9254DE&amp;logo=github&amp;label=release" alt="Latest release"></a>
-    <a href="https://github.com/mg-chao/snow-shot/releases"><img src="https://img.shields.io/github/downloads/mg-chao/snow-shot/total?style=flat-square&amp;color=1677FF&amp;label=downloads" alt="Total GitHub release downloads"></a>
-    <a href="https://github.com/mg-chao/snow-shot/stargazers"><img src="https://img.shields.io/github/stars/mg-chao/snow-shot?style=flat-square&amp;color=B88718&amp;label=stars" alt="GitHub stars"></a>
-    <a href="https://github.com/mg-chao/snow-shot/commits"><img src="https://img.shields.io/github/last-commit/mg-chao/snow-shot?style=flat-square&amp;color=389E8D&amp;label=last%20commit" alt="Latest commit"></a>
-    <a href="snow_shot/COPYRIGHT"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-81B950?style=flat-square" alt="GPL-3.0-or-later license"></a>
-  </p>
-</div>
+## 这个版本改了什么
 
-## ✨ Features
+| 方面 | 变化 |
+| --- | --- |
+| 账号与设置 | 移除登录、账号页面和云端设置同步，保留本地设置及导入、导出。 |
+| 收费与服务 | 移除应用内付费入口和账号校验，默认不连接原项目的后端。保留免费在线翻译，也可以使用自己的 AI 服务。 |
+| AI 翻译与识图 | 补全提供商的接口地址预设。没有配置 Snow Shot 服务器时，也可以直接选择自己添加的模型。 |
+| 构建与更新 | 仅通过 GitHub Actions 构建 Windows x64 完整版，不再提供 macOS 和 Linux 构建。关闭原项目的自动更新，后续版本手动下载。 |
 
-- 📸 **Capture what matters.** Select a region, capture the focused window or current monitor, set a delay, or take a scrolling screenshot.
-- ✏️ **Make your point.** Add arrows, shapes, text, numbered steps, highlights, blur, and more. Edit existing images with the same drawing tools.
-- 📌 **Keep references close.** Pin images and clipboard content above other windows, then organize and restore your pins.
-- 🔎 **Turn pixels into text.** Extract text with local OCR and read QR codes. Optional online services add translation, table recognition, and AI conversion.
-- 🎬 **Show how it works.** Record your screen, include system or microphone audio, and export video or GIF, APNG, and WebP animations.
-- 🧩 **Finish the picture.** Stitch images, split them into pieces, or sketch on a full-screen canvas.
-- 🎨 **Make it yours.** Customize shortcuts, toolbars, themes, and export preferences. Use the interface in English, Simplified Chinese, or Traditional Chinese.
-- 🔌 **Connect your workflow.** Enable MCP integration to let a compatible AI client use supported Snow Shot tools.
+## 下载与使用
 
-<a id="download"></a>
+1. 打开 [Windows x64 构建记录](https://github.com/letmedothis/snow-shot/actions/workflows/windows.yml)，选择最近一次成功的运行。
+2. 在页面底部的 **Artifacts** 中下载 `Snow-Shot-Windows-x64` 并解压。下载构建产物可能需要登录 GitHub，使用软件无需登录。
+3. 运行 `*-offline.exe` 安装，或解压 `*-portable.zip` 后运行 `bin/snow_shot.exe`。两种文件都附带 SHA-256 校验值。
 
-## 📦 Download and install
+首次打开可以在「全局快捷键」里设置常用按键。区域截图、滚动长截图、标注、贴图、录屏、本地 OCR 和二维码识别都无需 AI 密钥。
 
-[![WinGet](https://img.shields.io/badge/WinGet-0078D4?style=flat-square)](docs/snow-shot-releases.md#winget)
-[![Scoop](https://img.shields.io/badge/Scoop-2E8B57?style=flat-square)](docs/snow-shot-releases.md#scoop)
-[![Homebrew](https://img.shields.io/badge/Homebrew-B88718?style=flat-square&logo=homebrew&logoColor=white)](docs-macos-build.md#homebrew-installation)
+## 用自己的 API Key 翻译或识图
 
-Get Snow Shot from [GitHub Releases](https://github.com/mg-chao/snow-shot/releases).
-Choose a package for your operating system and processor.
+只想提取图片里的文字，直接使用本地 OCR 即可。需要翻译时，可以选择免费在线翻译，也可以按下面的步骤添加自己的模型。
 
-| Platform                              | Installation options |
-| ------------------------------------- | -------------------- |
-| **Windows · x64 / ARM64**             | Installer or portable ZIP. The full edition's offline installer includes the default OCR resources. |
-| **macOS 15+ · Apple Silicon / Intel** | DMG or Homebrew. Check the release for available architectures. |
+1. 打开「设置 → 网络与连接 → 自定义 AI 模型 → 添加模型」。
+2. 先选「提供商类型」，再核对「API URL」。内置 DeepSeek、OpenAI、通义千问、豆包、Kimi、Gemini 和 GLM 的地址预设，也可以填写兼容 OpenAI Chat Completions 的接口根地址。应用会自动拼接 `/chat/completions`。
+3. 填入自己的「API 密钥」，在「API 模型」中选择或手动输入服务商提供的模型 ID，再填写便于辨认的「模型名称」。
+4. **文字翻译**可使用文本模型，例如在 DeepSeek 选择可用的文本模型，保存后在「翻译服务」中选中它。
+5. **图片识别**需要模型本身支持图片输入。添加这类模型时打开「视觉支持」，保存后在表格、公式识别或图片转 Markdown、HTML 时选择它。仅打开开关无法让纯文本模型读图。
 
-<details>
-<summary><strong>Windows · WinGet</strong></summary>
+原有的专用文档识别等服务需要另行配置兼容的服务器。普通 AI 模型的密钥填写在「自定义 AI 模型」中即可。
 
-```powershell
-winget install --exact --id mg-chao.snow-shot --source winget
-```
+**费用与隐私**　在线翻译会将待翻译的内容发给所选服务，在线识图会发送图片。第三方 API 可能按用量计费，费用由服务商收取。密钥保存在本机，请勿分享含密钥的配置文件或截图。
 
-The package includes the default OCR resources. Published beta releases may also appear in the WinGet catalog.
-See [WinGet installation and updates](docs/snow-shot-releases.md#winget).
+## 开发与反馈
 
-</details>
+推送到 `main` 会触发 [Windows 工作流](.github/workflows/windows.yml)，也可以在 Actions 页面手动运行。详见[开发说明](docs/development.md)。
 
-<details>
-<summary><strong>Windows · Scoop</strong></summary>
+[查看提交记录](https://github.com/letmedothis/snow-shot/commits/main/) · [反馈问题](https://github.com/letmedothis/snow-shot/issues)
 
-Install the Windows x64 portable edition from the official Extras bucket.
+## 致谢
 
-```powershell
-scoop bucket add extras
-scoop install extras/snowshot
-```
+感谢 [mg-chao/snow-shot](https://github.com/mg-chao/snow-shot) 的作者和贡献者开源 Snow Shot，让我能在这个基础上继续改进。感谢哔哩哔哩提供 [Index Translate](https://index-translate.bilibili.com/) 免费翻译服务。
 
-To update, quit Snow Shot and run `scoop update snowshot`. Scoop preserves your settings and history
-when you update or perform a standard uninstall.
-See [Scoop installation and updates](docs/snow-shot-releases.md#scoop).
+## 许可证
 
-</details>
-
-<details>
-<summary><strong>macOS · Homebrew</strong></summary>
-
-```sh
-brew update
-brew install --cask mg-chao/tap/snow-shot
-```
-
-To update, quit Snow Shot and run `brew upgrade --cask snow-shot`.
-
-</details>
-
-<details>
-<summary><strong>Snow Shot or Snow Shot Mini?</strong></summary>
-
-**Snow Shot** includes the full toolkit. **Snow Shot Mini** keeps capture, annotation,
-pinning, recording, and manual text recognition, with OCR models downloaded on demand.
-Mini omits QR, table, Markdown, HTML, LaTeX, translation, Extended Features, and API Configuration.
-
-Mini is available for Windows and Apple Silicon Macs. Its text-recognition toolbar
-button is hidden by default, and automatic recognition of pinned content is off.
-See [edition details](docs/snow-shot-releases.md#snow-shot-mini-paired-releases).
-
-</details>
-
-## 🚀 Get started
-
-1. **Set your shortcut.** In **Global shortcuts**, choose a capture action and assign a key combination.
-2. **Select and refine.** Capture a region, add annotations, or run text recognition.
-3. **Keep it moving.** Copy the result, save it, or pin it beside your work. Use screen recording when a still image is not enough.
-
-## 🛠 Development
-
-Snow Shot is built with **C++ / Qt and Rust**.
-
-```sh
-git clone --recurse-submodules https://github.com/mg-chao/snow-apps.git
-cd snow-apps
-```
-
-The [development guide](docs/development.md) covers platform setup, build commands,
-focused validation, and the drawing, OCR and updater submodules. See also the [macOS](docs-macos-build.md)
-and [Windows ARM64](docs-windows-arm64-build.md) guides.
-
-## 🤝 Contributing
-
-Found a bug? [Open an issue](https://github.com/mg-chao/snow-shot/issues) with your
-OS, Snow Shot version, and steps to reproduce it.
-
-Only bug-fix PRs are reviewed. For a new feature or enhancement, discuss it with the
-community first to agree on the next steps. Read [CONTRIBUTING.md](CONTRIBUTING.md) and
-[AGENTS.md](AGENTS.md) before making changes.
-
-[![LINUX DO community](https://img.shields.io/badge/LINUX%20DO-Community-1677FF?style=flat-square)](https://linux.do)
-
-## 🙏 Acknowledgments
-
-Thanks to Bilibili for providing its free translation API, [Index Translate](https://index-translate.bilibili.com/).
-
-## 📄 License
-
-Snow Shot is licensed under [GPL-3.0-or-later](snow_shot/COPYRIGHT).
-Components and bundled dependencies retain their respective licenses; see the
-[repository license scope](LICENSE.md) and
-[third-party notices](snow_shot/THIRD_PARTY_NOTICES.md).
+Snow Shot 采用 [GPL-3.0-or-later](snow_shot/COPYRIGHT) 许可证。各组件及第三方依赖保留各自的许可证，详见[仓库许可范围](LICENSE.md)和[第三方声明](snow_shot/THIRD_PARTY_NOTICES.md)。

@@ -84,10 +84,6 @@
             <translation>Подробнее</translation>
         </message>
         <message>
-            <source>Discussion and support · group no. %1</source>
-            <translation>Обсуждение и поддержка · группа № %1</translation>
-        </message>
-        <message>
             <source>Download</source>
             <translation>Скачать</translation>
         </message>
@@ -108,6 +104,10 @@
             <translation>Загрузка…</translation>
         </message>
         <message>
+            <source>Downloads</source>
+            <translation>Загрузки</translation>
+        </message>
+        <message>
             <source>Feedback</source>
             <translation>Обратная связь</translation>
         </message>
@@ -124,12 +124,12 @@
             <translation>GitHub</translation>
         </message>
         <message>
-            <source>Microsoft Store</source>
-            <translation>Microsoft Store</translation>
+            <source>License</source>
+            <translation>Лицензия</translation>
         </message>
         <message>
-            <source>Official website</source>
-            <translation>Официальный сайт</translation>
+            <source>Microsoft Store</source>
+            <translation>Microsoft Store</translation>
         </message>
         <message>
             <source>Open Microsoft Store</source>
@@ -142,14 +142,6 @@
         <message>
             <source>Preview</source>
             <translation>Предварительная версия</translation>
-        </message>
-        <message>
-            <source>Privacy policy</source>
-            <translation>Политика конфиденциальности</translation>
-        </message>
-        <message>
-            <source>QQ group 4</source>
-            <translation>QQ-группа 4</translation>
         </message>
         <message>
             <source>Ready to install %1</source>
@@ -170,6 +162,10 @@
         <message>
             <source>Software updates</source>
             <translation>Обновления ПО</translation>
+        </message>
+        <message>
+            <source>Third-party notices</source>
+            <translation>Уведомления</translation>
         </message>
         <message>
             <source>Unavailable</source>
@@ -200,8 +196,8 @@
             <translation>Обновлениями управляет Microsoft Store</translation>
         </message>
         <message>
-            <source>User agreement</source>
-            <translation>Пользовательское соглашение</translation>
+            <source>User guide</source>
+            <translation>Руководство</translation>
         </message>
         <message>
             <source>Verifying update…</source>
@@ -734,18 +730,6 @@
             <translation>Нет доступных служб перевода</translation>
         </message>
         <message>
-            <source>Paid calls are paused because your account has an outstanding balance. Settle the balance in Account to continue</source>
-            <translation>Платные запросы приостановлены из-за задолженности по аккаунту. Погасите задолженность в разделе «Аккаунт», чтобы продолжить</translation>
-        </message>
-        <message>
-            <source>Sign in to your Snow Shot account to use Expert Model</source>
-            <translation>Войдите в аккаунт Snow Shot, чтобы использовать экспертную модель</translation>
-        </message>
-        <message>
-            <source>Sign in to your Snow Shot account to use this service</source>
-            <translation>Войдите в аккаунт Snow Shot, чтобы использовать эту службу</translation>
-        </message>
-        <message>
             <source>Table recognition failed</source>
             <translation>Не удалось распознать таблицу</translation>
         </message>
@@ -760,6 +744,10 @@
         <message>
             <source>Table recognition returned no table</source>
             <translation>Распознавание таблицы не вернуло таблицу</translation>
+        </message>
+        <message>
+            <source>The configured server rejected the request (HTTP %1)</source>
+            <translation>Указанный сервер отклонил запрос (HTTP %1)</translation>
         </message>
         <message>
             <source>The document image could not be encoded</source>
@@ -802,20 +790,12 @@
             <translation>Служба моделей изменилась. Повторите попытку, чтобы загрузить её модели</translation>
         </message>
         <message>
-            <source>The service has reached its usage limit. Try again later</source>
-            <translation>Служба достигла предела использования. Повторите попытку позже</translation>
-        </message>
-        <message>
             <source>The text is too large to translate</source>
             <translation>Текст слишком большой для перевода</translation>
         </message>
         <message>
             <source>The translation response is too large</source>
             <translation>Ответ перевода слишком велик</translation>
-        </message>
-        <message>
-            <source>This request requires payment. Check your balance in Account</source>
-            <translation>Этот запрос платный. Проверьте баланс в разделе «Аккаунт»</translation>
         </message>
         <message>
             <source>This service does not support the selected language combination</source>
@@ -840,26 +820,6 @@
         <message>
             <source>Translation stream ended unexpectedly</source>
             <translation>Поток перевода неожиданно завершился</translation>
-        </message>
-        <message>
-            <source>Your Snow Shot session is no longer valid. Sign in again</source>
-            <translation>Сеанс Snow Shot больше не действителен. Войдите снова</translation>
-        </message>
-        <message>
-            <source>Your available credits cannot cover this request. Purchase credits in Account</source>
-            <translation>Доступных средств не хватает для этого запроса. Пополните баланс в разделе «Аккаунт»</translation>
-        </message>
-        <message>
-            <source>Your credits are reserved by other calls that are still running. Wait for them to finish and try again</source>
-            <translation>Средства зарезервированы другими незавершёнными запросами. Дождитесь их завершения и повторите попытку</translation>
-        </message>
-        <message>
-            <source>Your credits cannot cover this Expert Model request. Purchase credits from Account to continue</source>
-            <translation>Недостаточно кредитов для запроса к экспертной модели. Чтобы продолжить, купите кредиты в разделе «Аккаунт»</translation>
-        </message>
-        <message>
-            <source>Your daily free allowance is exhausted. Try again after it resets</source>
-            <translation>Дневной бесплатный лимит исчерпан. Повторите попытку после его сброса</translation>
         </message>
     </context>
     <context>

@@ -56,7 +56,7 @@
         "SNOW_APPS_BUILD_BENCHMARKS": "OFF",
         "SNOW_APPS_RELEASE_STATIC": "OFF",
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "http://localhost:5101",
+        "SNOW_APPS_API_BASE_URL": "",
         "SNOW_IMAGE_PROFILE": "full"
       }
     },
@@ -72,7 +72,7 @@
         "CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE": "ON",
         "SNOW_APPS_RELEASE_STATIC": "OFF",
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "https://snowshot.top",
+        "SNOW_APPS_API_BASE_URL": "",
         "SNOW_IMAGE_PROFILE": "full"
       }
     },
@@ -96,7 +96,7 @@
         "SNOW_APPS_BUILD_BENCHMARKS": "OFF",
         "SNOW_APPS_RELEASE_STATIC": "OFF",
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "https://test.snowshot.top",
+        "SNOW_APPS_API_BASE_URL": "",
         "SNOW_IMAGE_PROFILE": "full"
       }
     },
@@ -121,7 +121,7 @@
         "SNOW_APPS_RELEASE_STATIC": "ON",
         "SNOW_APPS_QT_STATIC": "ON",
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "ON",
-        "SNOW_APPS_API_BASE_URL": "https://snowshot.top",
+        "SNOW_APPS_API_BASE_URL": "",
         "SNOW_IMAGE_PROFILE": "redistributable"
       }
     },
@@ -136,190 +136,6 @@
         "CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE": "OFF",
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
         "SNOW_RUST_RELEASE_PROFILE": "release-fast"
-      }
-    },
-    {
-      "name": "macos-base",
-      "hidden": true,
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/${presetName}",
-      "toolchainFile": "${sourceDir}/.tools/vcpkg/scripts/buildsystems/vcpkg.cmake",
-      "condition": {
-        "type": "equals",
-        "lhs": "${hostSystemName}",
-        "rhs": "Darwin"
-      },
-      "environment": {
-        "VCPKG_ROOT": "${sourceDir}/.tools/vcpkg"
-      },
-      "cacheVariables": {
-        "SNOW_APPS_FREE_TRANSLATION_API_BASE_URL": "https://index-translate.bilibili.com/v1",
-        "CMAKE_OSX_DEPLOYMENT_TARGET": "15.0",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "VCPKG_INSTALLED_DIR": "${sourceDir}/.tools/macos/installed/dynamic",
-        "VCPKG_OVERLAY_PORTS": "${sourceDir}/cmake/vcpkg-overlay-ports",
-        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/vcpkg-overlay-triplets",
-        "VCPKG_MANIFEST_FEATURES": "snow-shot",
-        "SNOW_APPS_BUILD_ANT_DESIGN_QT": "ON",
-        "SNOW_APPS_BUILD_SNOW_IMAGE": "ON",
-        "SNOW_APPS_BUILD_DRAW_ENGINE": "ON",
-        "SNOW_APPS_BUILD_SNOW_SHOT": "ON",
-        "SNOW_APPS_STRICT_COMPILE": "ON",
-        "SNOW_APPS_ENABLE_RELEASE_SIZE_OPTIMIZATION": "OFF",
-        "SNOW_MACOS_CODESIGN_IDENTITY": "AUTO",
-        "SNOW_IMAGE_PROFILE": "redistributable",
-        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "ON"
-      }
-    },
-    {
-      "name": "macos-release-base",
-      "hidden": true,
-      "inherits": "macos-base",
-      "cacheVariables": {
-        "VCPKG_INSTALLED_DIR": "${sourceDir}/.tools/macos/installed/static",
-        "SNOW_APPS_BUILD_TESTS": "OFF",
-        "SNOW_APPS_BUILD_BENCHMARKS": "OFF",
-        "SNOW_APPS_RELEASE_STATIC": "ON",
-        "SNOW_APPS_ENABLE_RELEASE_SIZE_OPTIMIZATION": "ON",
-        "SNOW_APPS_QT_STATIC": "ON",
-        "SNOW_MACOS_CODESIGN_IDENTITY": "-",
-        "SNOW_APPS_API_BASE_URL": "https://snowshot.top"
-      }
-    },
-    {
-      "name": "snow-shot-macos-arm64-debug",
-      "displayName": "Snow Shot macOS arm64 Debug",
-      "inherits": "macos-base",
-      "cacheVariables": {
-        "CMAKE_OSX_ARCHITECTURES": "arm64",
-        "VCPKG_TARGET_TRIPLET": "arm64-osx-snow-shot",
-        "SNOW_RUST_TARGET": "aarch64-apple-darwin",
-        "CMAKE_BUILD_TYPE": "Debug",
-        "SNOW_APPS_BUILD_TESTS": "ON",
-        "SNOW_APPS_BUILD_BENCHMARKS": "OFF",
-        "SNOW_APPS_RELEASE_STATIC": "OFF",
-        "SNOW_APPS_QT_STATIC": "OFF",
-        "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "https://test.snowshot.top",
-        "SNOW_APPS_ENABLE_RELEASE_OPTIMIZATION": "ON"
-      }
-    },
-    {
-      "name": "snow-shot-macos-arm64-performance",
-      "displayName": "Snow Shot macOS arm64 Performance",
-      "inherits": "macos-base",
-      "cacheVariables": {
-        "CMAKE_OSX_ARCHITECTURES": "arm64",
-        "VCPKG_TARGET_TRIPLET": "arm64-osx-snow-shot",
-        "SNOW_RUST_TARGET": "aarch64-apple-darwin",
-        "CMAKE_BUILD_TYPE": "Release",
-        "SNOW_APPS_BUILD_TESTS": "ON",
-        "SNOW_APPS_BUILD_BENCHMARKS": "ON",
-        "SNOW_APPS_RELEASE_STATIC": "OFF",
-        "SNOW_APPS_QT_STATIC": "OFF",
-        "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "https://snowshot.top",
-        "SNOW_APPS_ENABLE_RELEASE_OPTIMIZATION": "ON"
-      }
-    },
-    {
-      "name": "snow-shot-macos-arm64-release",
-      "displayName": "Snow Shot macOS arm64 Static Qt Release",
-      "inherits": "macos-release-base",
-      "cacheVariables": {
-        "CMAKE_OSX_ARCHITECTURES": "arm64",
-        "VCPKG_TARGET_TRIPLET": "arm64-osx-snow-shot-static",
-        "SNOW_RUST_TARGET": "aarch64-apple-darwin",
-        "CMAKE_BUILD_TYPE": "Release",
-        "SNOW_APPS_PACKAGE_SNOW_SHOT": "ON",
-        "SNOW_MACOS_CODESIGN_IDENTITY": "PROJECT",
-        "SNOW_APPS_ENABLE_RELEASE_OPTIMIZATION": "ON"
-      }
-    },
-    {
-      "name": "snow-shot-macos-arm64-fast",
-      "displayName": "Snow Shot macOS arm64 Fast Static Build",
-      "inherits": "macos-release-base",
-      "cacheVariables": {
-        "CMAKE_OSX_ARCHITECTURES": "arm64",
-        "VCPKG_TARGET_TRIPLET": "arm64-osx-snow-shot-static",
-        "SNOW_RUST_TARGET": "aarch64-apple-darwin",
-        "CMAKE_BUILD_TYPE": "Release",
-        "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_ENABLE_RELEASE_OPTIMIZATION": "OFF",
-        "SNOW_APPS_ENABLE_RELEASE_SIZE_OPTIMIZATION": "OFF",
-        "CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE": "OFF",
-        "SNOW_RUST_RELEASE_PROFILE": "release-fast"
-      }
-    },
-    {
-      "name": "snow-shot-macos-x64-debug",
-      "displayName": "Snow Shot macOS x64 Debug",
-      "inherits": "macos-base",
-      "cacheVariables": {
-        "CMAKE_OSX_ARCHITECTURES": "x86_64",
-        "VCPKG_TARGET_TRIPLET": "x64-osx-snow-shot",
-        "SNOW_RUST_TARGET": "x86_64-apple-darwin",
-        "CMAKE_BUILD_TYPE": "Debug",
-        "SNOW_APPS_BUILD_TESTS": "ON",
-        "SNOW_APPS_BUILD_BENCHMARKS": "OFF",
-        "SNOW_APPS_RELEASE_STATIC": "OFF",
-        "SNOW_APPS_QT_STATIC": "OFF",
-        "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "https://test.snowshot.top",
-        "SNOW_APPS_ENABLE_RELEASE_OPTIMIZATION": "ON",
-        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "OFF"
-      }
-    },
-    {
-      "name": "snow-shot-macos-x64-performance",
-      "displayName": "Snow Shot macOS x64 Performance",
-      "inherits": "macos-base",
-      "cacheVariables": {
-        "CMAKE_OSX_ARCHITECTURES": "x86_64",
-        "VCPKG_TARGET_TRIPLET": "x64-osx-snow-shot",
-        "SNOW_RUST_TARGET": "x86_64-apple-darwin",
-        "CMAKE_BUILD_TYPE": "Release",
-        "SNOW_APPS_BUILD_TESTS": "ON",
-        "SNOW_APPS_BUILD_BENCHMARKS": "ON",
-        "SNOW_APPS_RELEASE_STATIC": "OFF",
-        "SNOW_APPS_QT_STATIC": "OFF",
-        "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "https://snowshot.top",
-        "SNOW_APPS_ENABLE_RELEASE_OPTIMIZATION": "ON",
-        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "OFF"
-      }
-    },
-    {
-      "name": "snow-shot-macos-x64-release",
-      "displayName": "Snow Shot macOS x64 Static Qt Release",
-      "inherits": "macos-release-base",
-      "cacheVariables": {
-        "CMAKE_OSX_ARCHITECTURES": "x86_64",
-        "VCPKG_TARGET_TRIPLET": "x64-osx-snow-shot-static",
-        "SNOW_RUST_TARGET": "x86_64-apple-darwin",
-        "CMAKE_BUILD_TYPE": "Release",
-        "SNOW_APPS_PACKAGE_SNOW_SHOT": "ON",
-        "SNOW_MACOS_CODESIGN_IDENTITY": "PROJECT",
-        "SNOW_APPS_ENABLE_RELEASE_OPTIMIZATION": "ON",
-        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "OFF"
-      }
-    },
-    {
-      "name": "snow-shot-macos-x64-fast",
-      "displayName": "Snow Shot macOS x64 Fast Static Build",
-      "inherits": "macos-release-base",
-      "cacheVariables": {
-        "CMAKE_OSX_ARCHITECTURES": "x86_64",
-        "VCPKG_TARGET_TRIPLET": "x64-osx-snow-shot-static",
-        "SNOW_RUST_TARGET": "x86_64-apple-darwin",
-        "CMAKE_BUILD_TYPE": "Release",
-        "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_ENABLE_RELEASE_OPTIMIZATION": "OFF",
-        "SNOW_APPS_ENABLE_RELEASE_SIZE_OPTIMIZATION": "OFF",
-        "CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE": "OFF",
-        "SNOW_RUST_RELEASE_PROFILE": "release-fast",
-        "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "OFF"
       }
     },
     {
@@ -372,7 +188,7 @@
         "SNOW_APPS_BUILD_BENCHMARKS": "OFF",
         "SNOW_APPS_RELEASE_STATIC": "OFF",
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "https://test.snowshot.top",
+        "SNOW_APPS_API_BASE_URL": "",
         "SNOW_IMAGE_PROFILE": "full",
         "VCPKG_MANIFEST_FEATURES": "snow-shot;full-codecs"
       }
@@ -389,7 +205,7 @@
         "CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE": "OFF",
         "SNOW_APPS_RELEASE_STATIC": "OFF",
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "OFF",
-        "SNOW_APPS_API_BASE_URL": "https://snowshot.top",
+        "SNOW_APPS_API_BASE_URL": "",
         "SNOW_IMAGE_PROFILE": "full",
         "VCPKG_MANIFEST_FEATURES": "snow-shot;full-codecs"
       }
@@ -415,7 +231,7 @@
         "SNOW_APPS_RELEASE_STATIC": "ON",
         "SNOW_APPS_QT_STATIC": "ON",
         "SNOW_APPS_PACKAGE_SNOW_SHOT": "ON",
-        "SNOW_APPS_API_BASE_URL": "https://snowshot.top",
+        "SNOW_APPS_API_BASE_URL": "",
         "SNOW_IMAGE_PROFILE": "redistributable",
         "SNOW_APPS_BUILD_SNOW_SHOT_MINI": "ON"
       }
@@ -486,66 +302,6 @@
       "targets": [
         "snow_shot",
         "snow_shot_mini"
-      ]
-    },
-    {
-      "name": "build-snow-shot-macos-arm64-debug",
-      "configurePreset": "snow-shot-macos-arm64-debug",
-      "targets": [
-        "snow_shot",
-        "snow_shot_mini"
-      ]
-    },
-    {
-      "name": "build-snow-shot-macos-arm64-performance",
-      "configurePreset": "snow-shot-macos-arm64-performance",
-      "targets": [
-        "snow_shot",
-        "snow_shot_mini"
-      ]
-    },
-    {
-      "name": "build-snow-shot-macos-arm64-release",
-      "configurePreset": "snow-shot-macos-arm64-release",
-      "targets": [
-        "snow_shot",
-        "snow_shot_mini"
-      ]
-    },
-    {
-      "name": "build-snow-shot-macos-arm64-fast",
-      "configurePreset": "snow-shot-macos-arm64-fast",
-      "targets": [
-        "snow_shot",
-        "snow_shot_mini"
-      ]
-    },
-    {
-      "name": "build-snow-shot-macos-x64-debug",
-      "configurePreset": "snow-shot-macos-x64-debug",
-      "targets": [
-        "snow_shot"
-      ]
-    },
-    {
-      "name": "build-snow-shot-macos-x64-performance",
-      "configurePreset": "snow-shot-macos-x64-performance",
-      "targets": [
-        "snow_shot"
-      ]
-    },
-    {
-      "name": "build-snow-shot-macos-x64-release",
-      "configurePreset": "snow-shot-macos-x64-release",
-      "targets": [
-        "snow_shot"
-      ]
-    },
-    {
-      "name": "build-snow-shot-macos-x64-fast",
-      "configurePreset": "snow-shot-macos-x64-fast",
-      "targets": [
-        "snow_shot"
       ]
     },
     {
@@ -634,54 +390,6 @@
       }
     },
     {
-      "name": "test-snow-shot-macos-arm64-debug",
-      "configurePreset": "snow-shot-macos-arm64-debug",
-      "output": {
-        "outputOnFailure": true
-      },
-      "filter": {
-        "exclude": {
-          "label": "interactive|e2e|benchmark|windows"
-        }
-      }
-    },
-    {
-      "name": "test-snow-shot-macos-arm64-performance",
-      "configurePreset": "snow-shot-macos-arm64-performance",
-      "output": {
-        "outputOnFailure": true
-      },
-      "filter": {
-        "exclude": {
-          "label": "interactive|e2e|benchmark|windows"
-        }
-      }
-    },
-    {
-      "name": "test-snow-shot-macos-x64-debug",
-      "configurePreset": "snow-shot-macos-x64-debug",
-      "output": {
-        "outputOnFailure": true
-      },
-      "filter": {
-        "exclude": {
-          "label": "interactive|e2e|benchmark|windows"
-        }
-      }
-    },
-    {
-      "name": "test-snow-shot-macos-x64-performance",
-      "configurePreset": "snow-shot-macos-x64-performance",
-      "output": {
-        "outputOnFailure": true
-      },
-      "filter": {
-        "exclude": {
-          "label": "interactive|e2e|benchmark|windows"
-        }
-      }
-    },
-    {
       "name": "test-snow-shot-msvc-arm64-debug",
       "configurePreset": "snow-shot-msvc-arm64-debug",
       "configuration": "Debug",
@@ -714,20 +422,6 @@
       "configurePreset": "snow-shot-msvc-release",
       "generators": [
         "NSIS"
-      ]
-    },
-    {
-      "name": "package-snow-shot-macos-arm64-release",
-      "configurePreset": "snow-shot-macos-arm64-release",
-      "generators": [
-        "DragNDrop"
-      ]
-    },
-    {
-      "name": "package-snow-shot-macos-x64-release",
-      "configurePreset": "snow-shot-macos-x64-release",
-      "generators": [
-        "DragNDrop"
       ]
     },
     {

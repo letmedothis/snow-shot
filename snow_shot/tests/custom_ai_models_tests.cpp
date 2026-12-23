@@ -362,6 +362,8 @@ void widgetContracts(QApplication& application) {
         auto* key = modal->contentWidget()->findChild<AdPasswordEdit*>(QStringLiteral("apiKey"));
         require(name && url && apiModel && key && !key->textVisible(),
                 "form has masked password input");
+        require(url->text() == QStringLiteral("https://api.openai.com/v1"),
+                "a new model starts with the selected provider's endpoint");
         const auto position = [modal](QWidget* control) {
             return control->mapTo(modal->contentWidget(), QPoint());
         };
@@ -403,19 +405,23 @@ void widgetContracts(QApplication& application) {
                     position(provider).y() == position(concurrency).y(),
                 "provider selector sits beside concurrency");
         provider->setCurrentValue(QStringLiteral("deepseek"));
-        require(reasoning->isEnabled(), "DeepSeek enables the reasoning switch");
+        require(reasoning->isEnabled() && url->text() == QStringLiteral("https://api.deepseek.com"),
+                "DeepSeek fills its own endpoint and enables the reasoning switch");
+        key->setText(QStringLiteral("provider-specific-key"));
         reasoning->setChecked(true);
         provider->setCurrentValue(QStringLiteral("openai"));
+        require(key->text().isEmpty() && url->text() == QStringLiteral("https://api.openai.com/v1"),
+                "switching provider endpoints never transfers a key");
         require(!reasoning->isEnabled() && reasoning->isChecked(),
                 "OpenAI retains the saved reasoning value while disabling its switch");
         provider->setCurrentValue(QStringLiteral("doubao"));
         require(reasoning->isEnabled() && reasoning->isChecked(),
                 "switching providers restores editable reasoning without discarding the value");
         provider->setCurrentValue(QStringLiteral("kimi"));
-        require(url->text().isEmpty() &&
+        require(url->text() == url->placeholderText() &&
                     url->placeholderText() == QStringLiteral("https://api.moonshot.ai/v1") &&
                     reasoning->isEnabled() && reasoning->isChecked(),
-                "Kimi shows its official URL as a hint and retains the editable switch");
+                "Kimi fills its provider URL and retains the editable switch");
         const QString typedUrl = QStringLiteral("https://example.invalid/custom");
         url->setText(typedUrl);
         provider->setCurrentValue(QStringLiteral("gemini"));

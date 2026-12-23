@@ -5,7 +5,6 @@
 #include "snow_shot/presentation/settings/settingsregistry.h"
 #include "snow_shot/presentation/settings/settingsbackend.h"
 
-#include <QDateTime>
 #include <QHash>
 #include <QSet>
 #include <QVariant>
@@ -57,14 +56,6 @@ struct SettingsCommandState {
     bool enabled = false;
     bool busy = false;
     QString error;
-};
-
-struct CloudSettingsSyncState {
-    bool signedIn = false;
-    bool enabled = false;
-    QDateTime lastSuccessfulSync;
-
-    friend bool operator==(const CloudSettingsSyncState&, const CloudSettingsSyncState&) = default;
 };
 
 class SettingsRuntimeSession final : public QObject {
@@ -195,8 +186,6 @@ class SettingsRuntimeSession final : public QObject {
         return m_backend.changeStorageDirectory(directory, migrate);
     }
     void refreshStorageStatusIfStale();
-    [[nodiscard]] const CloudSettingsSyncState& cloudSettingsSyncState() const;
-    void setCloudSettingsSyncState(CloudSettingsSyncState state);
 
     AppPermissionService* appPermissions() const {
         return m_backend.appPermissions();
@@ -227,10 +216,6 @@ class SettingsRuntimeSession final : public QObject {
     void commandStateChanged(snow_shot::presentation::settings::SettingsCommandKind commandKind,
                              const snow_shot::presentation::settings::SettingsCommandState& state);
     void storageStateChanged(const snow_shot::storage::StorageStatus& status);
-    void cloudSettingsSyncStateChanged();
-    void cloudSettingsSyncEnabledRequested(bool enabled);
-    void cloudSettingsSyncRequested();
-    void cloudSettingsSyncCheckRequested();
     void actionFinished(snow_shot::presentation::settings::SettingsActionBinding action,
                         bool success, const QString& error);
     void
@@ -325,7 +310,6 @@ class SettingsRuntimeSession final : public QObject {
     QHash<int, int> m_auxiliaryIntegerValues;
     QHash<int, FilePathStatus> m_filePathStatuses;
     storage::StorageStatus m_lastStorageStatus;
-    CloudSettingsSyncState m_cloudSettingsSyncState;
     bool m_hasStorageStatus = false;
     bool m_refreshPending = false;
 };

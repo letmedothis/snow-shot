@@ -987,6 +987,46 @@ void seededBuiltinResultsWorkWithoutProvidersAndLegacyResultsStayDedicated() {
             "legacy formula reset restores its original recognition baseline");
 }
 
+void customVisionWorksWithoutServerDiscovery() {
+    ModelSettingsGuard guard;
+    require(Settings().setTableModel(screenshotDefaultVisionRecognitionModelId()),
+            "start with the built-in table model");
+    SnowShotApiClient api{QString{}};
+    const snow_shot::CustomAiModelConfiguration custom{
+        QStringLiteral("11111111-1111-4111-8111-111111111111"), QStringLiteral("Custom vision"),
+        QStringLiteral("https://example.invalid/v1"), {}, QStringLiteral("test-model"), true};
+    auto actions = headlessActions();
+    bool offered = false;
+    actions.setRecognitionModelState = [&](int mode, const auto& state) {
+        if (mode != static_cast<int>(Mode::Table))
+            return;
+        require(!state.loading && state.error.isEmpty(), "skip discovery without a server");
+        for (const auto& model : state.models) {
+            if (model.id == custom.selectionId() && model.supportsVision)
+                offered = true;
+        }
+    };
+    ScreenshotRecognitionSessionController session(nullptr, nullptr, &api, actions);
+    api.setCustomModels({custom});
+    session.setTarget(target(QStringLiteral("no-server")));
+    session.activate(Mode::Table);
+    require(offered && !session.busy(Mode::Table) &&
+                !session.workflowState().value(QStringLiteral("error")).toString().isEmpty(),
+            "offer the custom model without uploading the image to an unselected provider");
+
+    ScreenshotRecognitionResults seed;
+    seed.key = QStringLiteral("custom-only");
+    seed.tableModelSelection = custom.selectionId();
+    seed.tableEntries = {
+        tableEntry(custom.selectionId(), QStringLiteral("<table><tr><td>Custom</td></tr></table>"),
+                   &api)};
+    session.setTarget(target(seed.key));
+    session.seedRecognitionResults(seed);
+    session.activate(Mode::Table);
+    require(session.workflowResult().value(QStringLiteral("text")) == QStringLiteral("Custom"),
+            "custom table models are usable without a Snow Shot server");
+}
+
 void changedCustomConfigurationInvalidatesOnlyItsOwnResults() {
     ModelSettingsGuard guard;
     RecognitionServer server;
@@ -2125,6 +2165,7 @@ void runRecognitionModelTests() {
     invalidLazyTableSeedsRemoveOnlyTheirOwnEntryAndOfferRetry();
     latexModelSwitchesPreserveEmptyDraftsAndHeadlessExports();
     seededBuiltinResultsWorkWithoutProvidersAndLegacyResultsStayDedicated();
+    customVisionWorksWithoutServerDiscovery();
     changedCustomConfigurationInvalidatesOnlyItsOwnResults();
     sourceSwitchesInvalidateBuiltinsAndPreserveIndependentCustomEndpoints();
     unavailableSelectionsOfferRetryWithoutDedicatedOrCustomFallback();

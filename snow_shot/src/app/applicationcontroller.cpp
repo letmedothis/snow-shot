@@ -23,10 +23,6 @@
 #include "snow_shot/platform/windows/administratorlaunch.h"
 #if SNOW_SHOT_ENABLE_TEXT_TRANSLATION
 #include "snow_shot/translation/translationservice.h"
-#include "snow_shot/app/accountsessionservice.h"
-#endif
-#if !SNOW_SHOT_EDITION_MINI
-#include "snow_shot/app/cloudsettingssyncservice.h"
 #endif
 #include "snow_shot/presentation/languagemanager.h"
 #include "snow_shot/presentation/styles/thememanager.h"
@@ -401,11 +397,6 @@ class ApplicationController::Impl {
                 applicationStorage.configuration()
                     .value(QStringLiteral("api_configuration/server_url"))
                     .toString()));
-        auto* accountSession = AccountSessionService::forClient(translationClient.get());
-        QObject::connect(accountSession, &AccountSessionService::registrationActivated, &q, [this] {
-            static_cast<void>(actionGate.dispatch(
-                [this] { ensureMainWindow().showSettingsLocation(QStringLiteral("account")); }));
-        });
         translationService = &translation::TranslationService::forClient(
             *translationClient, applicationStorage.configuration(),
             presentation::LanguageManager::instance().currentLocale());
@@ -419,11 +410,6 @@ class ApplicationController::Impl {
         // instances receive a consumer of this service instead of creating a
         // second child process for each controller.
         ScreenshotOcrRecognitionService::Options ocrOptions;
-#if !SNOW_SHOT_EDITION_MINI
-        deferSynchronizedOcrModel = CloudSettingsSyncService::shouldDeferOcrModelDownload(
-            applicationStorage.configuration());
-        ocrOptions.tryCachedFallbackAtStartup = deferSynchronizedOcrModel;
-#endif
         ocrOptions.offlineRoot =
             QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("assets/ocr"));
         if (applicationStorage.isInitialized() &&
@@ -693,8 +679,6 @@ class ApplicationController::Impl {
                                                       storage::ConfigurationWriteOrigin::Remote);
                 }
                 const bool modelChanged = values.contains(kOcrModelTypeKey);
-                if (modelChanged)
-                    deferSynchronizedOcrModel = origin == storage::ConfigurationWriteOrigin::Remote;
                 if (started &&
                     (modelChanged || values.contains(kOcrTextDetectionProcessingKey) ||
                      values.contains(QStringLiteral("text_recognition/resident_process")) ||
@@ -703,17 +687,6 @@ class ApplicationController::Impl {
                     applyOcrConfiguration();
                 }
             });
-#if !SNOW_SHOT_EDITION_MINI
-        CloudSettingsSyncService::Options syncOptions;
-#ifdef Q_OS_WIN
-        syncOptions.commitMenuSettings = [](const auto& values, const auto& commit) {
-            const platform::windows::ShellContextMenuRegistration registration;
-            return registration.change(registration.preferences(values), commit).success;
-        };
-#endif
-        cloudSettingsSync = std::make_unique<CloudSettingsSyncService>(
-            *accountSession, configuration, std::move(syncOptions), &q);
-#endif
         mcpLifecycle = std::make_unique<mcp::McpRuntimeLifecycle>(mcp::McpRuntimeLifecycle::Hooks{
             [this] { return startMcp(); }, [this](auto done) { mcpGraph.drain(std::move(done)); },
             [this] { mcpGraph.stop(); }});
@@ -1172,8 +1145,7 @@ class ApplicationController::Impl {
              screenshotOcrTextDetectionProcessingFromValue(
                  configuration.value(kOcrTextDetectionProcessingKey).toString()),
              configuration.value(QStringLiteral("text_recognition/hardware_acceleration"))
-                 .toBool()},
-            deferSynchronizedOcrModel);
+                 .toBool()});
     }
 
     void reconcileMcpConfiguration() {
@@ -1891,23 +1863,6 @@ class ApplicationController::Impl {
         if (runtimeSession == nullptr) {
             runtimeSession = std::make_unique<presentation::settings::SettingsRuntimeSession>(
                 *settingsRegistry, *settingsBackend);
-#if !SNOW_SHOT_EDITION_MINI
-            using Session = presentation::settings::SettingsRuntimeSession;
-            auto publishSyncState = [this] {
-                runtimeSession->setCloudSettingsSyncState(
-                    {cloudSettingsSync->signedIn(), cloudSettingsSync->enabled(),
-                     cloudSettingsSync->lastSuccessfulSync()});
-            };
-            QObject::connect(cloudSettingsSync.get(), &CloudSettingsSyncService::changed,
-                             runtimeSession.get(), publishSyncState);
-            QObject::connect(runtimeSession.get(), &Session::cloudSettingsSyncEnabledRequested,
-                             cloudSettingsSync.get(), &CloudSettingsSyncService::setEnabled);
-            QObject::connect(runtimeSession.get(), &Session::cloudSettingsSyncRequested,
-                             cloudSettingsSync.get(), &CloudSettingsSyncService::syncNow);
-            QObject::connect(runtimeSession.get(), &Session::cloudSettingsSyncCheckRequested,
-                             cloudSettingsSync.get(), &CloudSettingsSyncService::settingsOpened);
-            publishSyncState();
-#endif
         }
     }
 
@@ -2476,11 +2431,7 @@ class ApplicationController::Impl {
 #if SNOW_SHOT_ENABLE_TEXT_TRANSLATION
     translation::TranslationService* translationService = nullptr;
 #endif
-#if !SNOW_SHOT_EDITION_MINI
-    std::unique_ptr<CloudSettingsSyncService> cloudSettingsSync;
-#endif
     std::unique_ptr<ScreenshotOcrRecognitionService> ocrRecognition;
-    bool deferSynchronizedOcrModel = false;
     std::unique_ptr<ScreenshotController> screenshotController;
     std::unique_ptr<presentation::GlobalCanvasController> globalCanvasController;
     // Graph cancellation borrows direct capture even when construction unwinds before Impl's

@@ -1,11 +1,10 @@
 cmake_minimum_required(VERSION 4.2)
 
-# Set the deployment target before CMake initializes Apple's compiler flags.
-if(CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Minimum supported macOS version.")
+if(NOT CMAKE_HOST_WIN32)
+    message(FATAL_ERROR "This distribution supports Windows builds only.")
 endif()
 
-if(CMAKE_HOST_WIN32 AND CMAKE_CXX_COMPILER MATCHES "clang-cl")
+if(CMAKE_CXX_COMPILER MATCHES "clang-cl")
     find_program(SNOW_MSVC_LIB_EXECUTABLE NAMES lib.exe REQUIRED)
     set(CMAKE_AR "${SNOW_MSVC_LIB_EXECUTABLE}" CACHE FILEPATH "MSVC archiver for clang-cl." FORCE)
 endif()
@@ -26,11 +25,6 @@ set(SNOW_SHOT_VERSION_NUMERIC "${CMAKE_MATCH_1}")
 set(SNOW_SHOT_DISTRIBUTION_CHANNEL "standalone" CACHE STRING
     "Snow Shot Windows distribution channel: standalone or store.")
 set_property(CACHE SNOW_SHOT_DISTRIBUTION_CHANNEL PROPERTY STRINGS standalone store)
-set(SNOW_SHOT_PRIVACY_POLICY_URL "https://snowshot.top/privacy.html" CACHE STRING
-    "Public HTTPS privacy policy URL for Snow Shot.")
-if(NOT SNOW_SHOT_PRIVACY_POLICY_URL MATCHES "^https://[A-Za-z0-9][A-Za-z0-9./_-]*$")
-    message(FATAL_ERROR "SNOW_SHOT_PRIVACY_POLICY_URL must be a public HTTPS URL")
-endif()
 if(NOT SNOW_SHOT_DISTRIBUTION_CHANNEL MATCHES "^(standalone|store)$")
     message(FATAL_ERROR "SNOW_SHOT_DISTRIBUTION_CHANNEL must be standalone or store")
 endif()
@@ -53,18 +47,13 @@ set(SNOW_SHOT_EXECUTABLE_NAME "snow_shot")
 set(SNOW_SHOT_VENDOR "Snow Apps")
 set(SNOW_SHOT_DESCRIPTION
     "A screenshot utility for capturing, annotating, pinning, and recognizing screen content.")
-set(SNOW_SHOT_HOMEPAGE_URL "https://snowshot.top")
-set(SNOW_SHOT_SUPPORT_EMAIL "chao@mgchao.top")
+set(SNOW_SHOT_HOMEPAGE_URL "https://github.com/letmedothis/snow-shot")
 set(SNOW_SHOT_COPYRIGHT "Copyright (C) 2025-2026 mg-chao")
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 if(MSVC AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     add_compile_options(/MP)
-elseif(APPLE)
-    # Preserve source/line information in optimized objects for release dSYMs.
-    # Debug already supplies -g through CMake's configuration flags.
-    add_compile_options("$<$<NOT:$<CONFIG:Debug>>:-g>")
 endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
@@ -78,18 +67,12 @@ option(SNOW_APPS_BUILD_SNOW_IMAGE "Build the Snow Image library." ON)
 option(SNOW_APPS_BUILD_DRAW_ENGINE "Build the Snow Draw Qt library." ON)
 option(SNOW_APPS_BUILD_SNOW_SHOT "Build Snow Shot." ON)
 set(_snow_mini_default ${SNOW_APPS_BUILD_SNOW_SHOT})
-if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
-    set(_snow_mini_default OFF)
-endif()
 option(SNOW_APPS_BUILD_SNOW_SHOT_MINI "Build Snow Shot Mini alongside Snow Shot." ${_snow_mini_default})
 if(SNOW_SHOT_DISTRIBUTION_CHANNEL STREQUAL "store" AND SNOW_APPS_BUILD_SNOW_SHOT_MINI)
     message(FATAL_ERROR "The Store channel supports Snow Shot Full only; disable SNOW_APPS_BUILD_SNOW_SHOT_MINI")
 endif()
 if(SNOW_APPS_BUILD_SNOW_SHOT_MINI AND NOT SNOW_APPS_BUILD_SNOW_SHOT)
     message(FATAL_ERROR "Snow Shot Mini requires SNOW_APPS_BUILD_SNOW_SHOT=ON")
-endif()
-if(SNOW_APPS_BUILD_SNOW_SHOT_MINI AND APPLE AND NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
-    message(FATAL_ERROR "Snow Shot Mini supports Apple Silicon (arm64) only on macOS")
 endif()
 option(SNOW_APPS_BUILD_TESTS "Build tests for all enabled projects." ON)
 option(SNOW_SHOT_BUILD_RUNTIME_TESTS
@@ -106,15 +89,6 @@ option(
     "Enable IPO/LTO and size/dead-code linker optimizations for Release targets."
     ON
 )
-
-if(APPLE AND SNOW_APPS_BUILD_SNOW_SHOT)
-    if(CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS "15.0")
-        message(FATAL_ERROR "Snow Shot requires CMAKE_OSX_DEPLOYMENT_TARGET >= 15.0")
-    endif()
-    if(CMAKE_OSX_ARCHITECTURES AND NOT CMAKE_OSX_ARCHITECTURES MATCHES "^(arm64|x86_64)$")
-        message(FATAL_ERROR "Build one Snow Shot architecture at a time: arm64 or x86_64")
-    endif()
-endif()
 
 set(SNOW_QT_STATIC_DIR "" CACHE PATH
     "Qt 6 CMake package directory for the static release kit.")
@@ -413,16 +387,10 @@ if(NOT TARGET snow-benchmarks)
     endforeach()
 endif()
 
-if(WIN32)
-    set(_snow_format_command powershell -NoProfile -ExecutionPolicy Bypass
-        -File "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-cpp-format.ps1")
-    set(_snow_lint_command powershell -NoProfile -ExecutionPolicy Bypass
-        -File "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-rust.ps1")
-else()
-    set(_snow_format_command bash "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-cpp-format.sh")
-    set(_snow_lint_command bash "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-rust.sh"
-        snow-ocr-process)
-endif()
+set(_snow_format_command powershell -NoProfile -ExecutionPolicy Bypass
+    -File "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-cpp-format.ps1")
+set(_snow_lint_command powershell -NoProfile -ExecutionPolicy Bypass
+    -File "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-rust.ps1")
 if(NOT TARGET snow-format)
     add_custom_target(snow-format COMMAND ${_snow_format_command} USES_TERMINAL)
 endif()
@@ -430,11 +398,7 @@ if(NOT TARGET snow-lint)
     add_custom_target(snow-lint COMMAND ${_snow_lint_command} USES_TERMINAL)
 endif()
 
-if(SNOW_APPS_PACKAGE_SNOW_SHOT AND APPLE)
-    include(cmake/SnowShotMacOSPackage.cmake)
-endif()
-
-if(SNOW_APPS_PACKAGE_SNOW_SHOT AND NOT APPLE AND
+if(SNOW_APPS_PACKAGE_SNOW_SHOT AND
    SNOW_SHOT_DISTRIBUTION_CHANNEL STREQUAL "standalone")
     if(NOT TARGET snow_shot)
         message(FATAL_ERROR "SNOW_APPS_PACKAGE_SNOW_SHOT requires SNOW_APPS_BUILD_SNOW_SHOT=ON")
@@ -488,7 +452,6 @@ if(SNOW_APPS_PACKAGE_SNOW_SHOT AND NOT APPLE AND
     set(CPACK_NSIS_BRANDING_TEXT_TRIM_POSITION "CENTER")
     set(CPACK_NSIS_HELP_LINK "${SNOW_SHOT_HOMEPAGE_URL}")
     set(CPACK_NSIS_URL_INFO_ABOUT "${SNOW_SHOT_HOMEPAGE_URL}")
-    set(CPACK_NSIS_CONTACT "${SNOW_SHOT_SUPPORT_EMAIL}")
     set(CPACK_VERBATIM_VARIABLES ON)
     include(cmake/SnowShotPackageCompression.cmake)
     option(SNOW_SHOT_USE_7Z_PAYLOAD "Use executable-aware 7z installer payload compression." ON)

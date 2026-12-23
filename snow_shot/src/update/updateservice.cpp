@@ -383,7 +383,7 @@ struct UpdateService::Impl {
         if (operation == Operation::None) {
             return;
         }
-        if (storeManaged) {
+        if (!q.capabilities().check) {
             emit q.operationFinished(operationName(operation), QStringLiteral("unsupported"));
             return;
         }
@@ -955,7 +955,9 @@ const UpdateStatus& UpdateService::status() const {
     return m_impl->status;
 }
 UpdateCapabilities UpdateService::capabilities() const {
-    return {!managedByStore(), !managedByStore(), !managedByStore()};
+    const bool enabled = !managedByStore() && (!m_impl->options.githubApiUrl.isEmpty() ||
+                                               !m_impl->options.giteeApiUrl.isEmpty());
+    return {enabled, enabled, enabled};
 }
 
 void UpdateService::setHandoffApproval(QObject* context, std::function<bool()> approval) {
@@ -1011,7 +1013,7 @@ bool UpdateService::handoffPending() const {
 }
 
 void UpdateService::start() {
-    if (m_impl->started || managedByStore()) {
+    if (m_impl->started || !capabilities().check) {
         return;
     }
     m_impl->started = true;
@@ -1020,7 +1022,7 @@ void UpdateService::start() {
 }
 
 void UpdateService::setMode(const QString& mode) {
-    if (managedByStore()) {
+    if (!capabilities().check) {
         return;
     }
     if (mode != u"manual" && mode != u"check" && mode != u"download" && mode != u"next_launch") {
@@ -1128,7 +1130,7 @@ void UpdateService::cancel() {
 }
 
 void UpdateService::requestRestart() {
-    if (managedByStore()) {
+    if (!capabilities().check) {
         return;
     }
     emit restartRequested();

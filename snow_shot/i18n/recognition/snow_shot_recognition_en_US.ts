@@ -236,6 +236,10 @@
             <translation>Recognizing text</translation>
         </message>
         <message>
+            <source>Select a vision model or add one in Custom AI models</source>
+            <translation>Select a vision model or add one in Custom AI models</translation>
+        </message>
+        <message>
             <source>Snow Shot's visual understanding model is unavailable. Choose another model or retry</source>
             <translation>Snow Shot's visual understanding model is unavailable. Choose another model or retry</translation>
         </message>

@@ -21,7 +21,8 @@
 #include <QNetworkReply>
 #include <memory>
 #include <QEvent>
-#include <QHash>
+#include <QFile>
+#include <QJsonDocument>
 #include <QApplication>
 #include "antd_icons.h"
 #include <QLabel>
@@ -38,6 +39,16 @@ namespace settings = snow_shot::presentation::settings;
 namespace fields = snow_shot::presentation::components::form_fields;
 
 namespace {
+QString providerBaseUrl(const QString& provider) {
+    static const auto urls = [] {
+        QFile file(QStringLiteral(":/snow_shot/ai-providers.json"));
+        if (!file.open(QIODevice::ReadOnly))
+            return QJsonObject{};
+        return QJsonDocument::fromJson(file.readAll()).object();
+    }();
+    return urls.value(provider).toString();
+}
+
 class ModelRow final : public QWidget {
   public:
     ModelRow(const presentation::styles::ThemeColorScheme& scheme, QWidget* parent)
@@ -303,6 +314,7 @@ void CustomAiModelsSettingsWidget::openEditor(const QString& id) {
         value = *it;
     } else {
         value.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        value.baseUrl = providerBaseUrl(value.provider);
     }
     m_editId = value.id;
     auto* modal = new AdModal(this);
@@ -499,7 +511,19 @@ void CustomAiModelsSettingsWidget::openEditor(const QString& id) {
     m_fields[7] = providerField.item();
     translateModal();
     providerField.field->syncValue(value.provider);
-    connect(m_provider, &AdSelect::currentValueChanged, this, [this] { translateModal(); });
+    connect(m_provider, &AdSelect::currentValueChanged, this,
+            [this, previous = providerBaseUrl(value.provider)]() mutable {
+                const QString address = m_inputs[1]->text().trimmed();
+                const QString next = providerBaseUrl(m_provider->currentValue().toString());
+                // Never move a key to another host or overwrite a custom gateway.
+                if (!next.isEmpty() && next != previous &&
+                    (address.isEmpty() || address == previous)) {
+                    m_inputs[2]->clear();
+                    m_inputs[1]->setText(next);
+                }
+                previous = next;
+                translateModal();
+            });
     for (size_t i = 0; i < m_formFields.size(); ++i) {
         auto* view = m_formFields[i]->viewWidget();
         form->layout()->removeWidget(view);
@@ -641,7 +665,8 @@ void CustomAiModelsSettingsWidget::translateModal() {
                               "Enter a custom model ID or open the list to fetch models from the "
                               "API URL"),
             QT_TRANSLATE_NOOP("CustomAiModelsSettingsWidget",
-                              "Allow this model to convert images to Markdown and HTML"),
+                              "Enable only for models that accept images. Used for tables, "
+                              "formulas, Markdown and HTML"),
             provider == QStringLiteral("openai")
                 ? QT_TRANSLATE_NOOP("CustomAiModelsSettingsWidget",
                                     "Reasoning is controlled by the model for the OpenAI provider")
@@ -652,7 +677,8 @@ void CustomAiModelsSettingsWidget::translateModal() {
                               "Maximum simultaneous translation and image conversion requests "
                               "for this model (1-16)"),
             QT_TRANSLATE_NOOP("CustomAiModelsSettingsWidget",
-                              "Select the provider whose reasoning controls this API uses")};
+                              "Choose a provider before entering its API key. You can also "
+                              "enter a custom API URL")};
         m_formFields[5]->setFieldEnabled(provider != QStringLiteral("openai"));
         const QSignalBlocker providerBlocker(m_provider);
         m_formFields[7]->setChoices({{QStringLiteral("openai"), {}, tr("OpenAI")},
@@ -672,13 +698,7 @@ void CustomAiModelsSettingsWidget::translateModal() {
                                                           "Enter or select a model ID")};
             m_formFields[i]->setMetadata(metadata);
         }
-        static const QHash<QString, QString> baseUrlHints{
-            {QStringLiteral("kimi"), QStringLiteral("https://api.moonshot.ai/v1")},
-            {QStringLiteral("gemini"),
-             QStringLiteral("https://generativelanguage.googleapis.com/v1beta/openai")},
-            {QStringLiteral("glm"), QStringLiteral("https://api.z.ai/api/paas/v4")}};
-        m_inputs[1]->setPlaceholderText(
-            baseUrlHints.value(provider, QStringLiteral("https://api.openai.com/v1")));
+        m_inputs[1]->setPlaceholderText(providerBaseUrl(provider));
         m_modelFetchStatus->setText(
             m_modelFetchStatus->property("fetchFailed").toBool()
                 ? tr("Unable to fetch models. Enter a model ID or reopen the list to retry")

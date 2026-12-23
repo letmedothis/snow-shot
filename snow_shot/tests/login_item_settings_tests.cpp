@@ -67,8 +67,6 @@ int main(int argc, char** argv) {
     };
     const auto enabledKey = QStringLiteral("system/auto_start_at_boot");
     auto& configuration = storage.configuration();
-    const auto updateDefault =
-        configuration.defaultValue(QStringLiteral("updates/mode")).toString();
     require(!configuration.value(enabledKey).toBool(),
             "fresh macOS launch-at-login default is off");
     require(configuration.setValue(enabledKey, true), "prepare stale enabled preference");
@@ -126,10 +124,8 @@ int main(int argc, char** argv) {
             "persistence failure retains observed native status");
     save = true;
     require(settled(backend.resetSection(settings::SettingsSectionReset::SystemGeneral)) &&
-                !backend.switchValue(binding) &&
-                backend.selectValue(settings::SettingsSelectBinding::UpdateMode).toString() ==
-                    updateDefault,
-            "reset disables native startup and restores update defaults");
+                !backend.switchValue(binding),
+            "reset disables native startup");
     const int beforeRefresh = changes;
     native.status = LoginItemStatus::Unregistered;
     backend.refreshPlatformSettings();
@@ -139,9 +135,6 @@ int main(int argc, char** argv) {
     const auto registry = settings::buildBuiltInSettingsRegistry();
     settings::SettingsRuntimeSession session(registry, backend);
     const QString startupId = QStringLiteral("system.auto-start-at-boot");
-    const QString updatesId = QStringLiteral("updates.mode");
-    require(configuration.setValue(QStringLiteral("updates/mode"), QStringLiteral("manual")),
-            "prepare nondefault update preference");
     native.status = LoginItemStatus::Enabled;
     login_item_test::refresh(service);
     session.refreshAll();
@@ -151,14 +144,10 @@ int main(int argc, char** argv) {
                 backend.switchValue(binding) && error == u"native failure",
             "failed startup reset remains an aggregate failure and reports the native error");
     require(session.state(startupId).phase == settings::SettingsWritePhase::Failed &&
-                session.state(startupId).error == u"native failure" &&
-                session.state(updatesId).phase == settings::SettingsWritePhase::Clean &&
-                session.state(updatesId).acceptedValue.toString() == updateDefault &&
-                session.state(updatesId).error.isEmpty(),
-            "failed registration must not prevent or reject the independent update reset");
+                session.state(startupId).error == u"native failure",
+            "registration failure is reflected in the startup field");
     app.processEvents();
-    require(session.state(startupId).error == u"native failure" &&
-                session.state(updatesId).error.isEmpty(),
+    require(session.state(startupId).error == u"native failure",
             "synchronization preserves only the real startup failure");
     fail = false;
     require(settled(session.reset(settings::SettingsSectionReset::SystemGeneral)) &&
@@ -169,23 +158,11 @@ int main(int argc, char** argv) {
     save = false;
     require(!settled(session.reset(settings::SettingsSectionReset::SystemGeneral)) &&
                 session.state(startupId).phase == settings::SettingsWritePhase::Failed &&
-                session.state(startupId).error.contains(QStringLiteral("preference")) &&
-                session.state(updatesId).phase == settings::SettingsWritePhase::Clean &&
-                session.state(updatesId).error.isEmpty(),
+                session.state(startupId).error.contains(QStringLiteral("preference")),
             "startup preference persistence failures remain scoped to startup");
     save = true;
     require(settled(session.reset(settings::SettingsSectionReset::SystemGeneral)),
             "recover startup preference persistence");
-    configuration.suspendWrites(true);
-    require(!settled(session.reset(settings::SettingsSectionReset::SystemGeneral)) &&
-                session.state(startupId).phase == settings::SettingsWritePhase::Clean &&
-                session.state(startupId).error.isEmpty() &&
-                session.state(updatesId).phase == settings::SettingsWritePhase::Rejected &&
-                !session.state(updatesId).error.isEmpty(),
-            "an update write failure must not reject a successful startup reset");
-    configuration.suspendWrites(false);
-    require(settled(session.reset(settings::SettingsSectionReset::SystemGeneral)),
-            "recover update preference persistence");
     SettingsPageWidget page(registry, QStringLiteral("general"), session);
     native = {LoginItemStatus::Unavailable, QStringLiteral("install app")};
     page.show();
@@ -260,9 +237,8 @@ int main(int argc, char** argv) {
     login_item_test::idle(service);
     require(asynchronousSession.state(startupId).phase == settings::SettingsWritePhase::Failed &&
                 !asynchronousSession.state(startupId).draftValue.toBool() &&
-                asynchronousSession.state(startupId).acceptedValue.toBool() &&
-                asynchronousSession.state(updatesId).phase == settings::SettingsWritePhase::Clean,
-            "failed reset preserves a retryable target and independent successes");
+                asynchronousSession.state(startupId).acceptedValue.toBool(),
+            "failed reset preserves a retryable target");
     fail = false;
     save = false;
     require(asynchronousSession.retry(startupId), "first persistence failure is admitted");

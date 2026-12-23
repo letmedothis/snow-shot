@@ -500,15 +500,14 @@ QString formatRequestFailure(int httpStatus, const QString& failureCode,
 }
 
 QString httpFailureMessage(const QNetworkReply& reply, int status, const QString& code,
-                           const QJsonObject& problem, bool snowShot = true,
-                           QStringView model = {}) {
+                           const QJsonObject& problem, bool snowShot = true) {
     QString detail = problemDetail(problem);
-    if (detail.isEmpty() && !(snowShot && code.isEmpty() && (status == 401 || status == 402))) {
+    if (detail.isEmpty()) {
         detail = status >= 400
                      ? reply.attribute(QNetworkRequest::HttpReasonPhraseAttribute).toString()
                      : reply.errorString();
     }
-    return snowShot ? SnowShotApiClient::formatFailure(status, code, detail, model)
+    return snowShot ? SnowShotApiClient::formatFailure(status, code, detail)
                     : formatRequestFailure(status, code, detail);
 }
 
@@ -684,7 +683,6 @@ struct SnowShotApiClient::Request {
     QString model;
     QString endpoint;
     QByteArray apiKey;
-    QByteArray accountAccessToken;
     QByteArray pendingBody;
     bool custom = false;
     bool builtInChat = false;
@@ -746,12 +744,11 @@ SnowShotApiClient::~SnowShotApiClient() {
 
 bool SnowShotApiClient::setBaseUrl(const QString& baseUrl) {
     const auto normalized = snow_shot::normalizedServerUrl(baseUrl);
-    if (!normalized || normalized->isEmpty())
+    if (!normalized)
         return false;
     if (m_baseUrl == *normalized)
         return true;
     m_baseUrl = *normalized;
-    m_accountAccessToken.clear();
     ++m_serverGeneration;
     ++m_chatModelsLocaleGeneration;
     m_requestedChatModelsLocale.clear();
@@ -764,33 +761,6 @@ bool SnowShotApiClient::setBaseUrl(const QString& baseUrl) {
         return true;
     emit chatModelsChanged();
     return true;
-}
-
-void SnowShotApiClient::setAccountAccessToken(const QByteArray& accessToken,
-                                              bool sameAccountRefresh) {
-    if (m_accountAccessToken == accessToken)
-        return;
-    const auto previousToken = m_accountAccessToken;
-    m_accountAccessToken = accessToken;
-    // Queued/preparing requests cannot silently run under a former identity.
-    const auto tokens = m_requests.keys();
-    const QPointer<SnowShotApiClient> guard(this);
-    for (const auto token : tokens) {
-        auto* state = m_requests.value(token);
-        if (state && !state->custom && !state->freeTranslation && !state->textTranslation &&
-            !state->reply) {
-            if (sameAccountRefresh && !previousToken.isEmpty() &&
-                state->accountAccessToken == previousToken &&
-                state->endpoint.startsWith(m_baseUrl + u'/'))
-                state->accountAccessToken = accessToken;
-            else
-                cancel(token);
-        }
-        if (!guard)
-            return;
-    }
-    if (!sameAccountRefresh)
-        emit accountIdentityChanged();
 }
 
 bool SnowShotApiClient::usesSystemProxy() const {
@@ -841,33 +811,9 @@ QByteArray SnowShotApiClient::encodeWebp(const QImage& image) {
 }
 
 QString SnowShotApiClient::formatFailure(int httpStatus, const QString& failureCode,
-                                         const QString& description, QStringView model) {
-    if (snowShotExpertModelId(model)) {
-        if (failureCode == u"account_required")
-            return tr("Sign in to your Snow Shot account to use Expert Model");
-        if (failureCode == u"insufficient_credits")
-            return tr("Your credits cannot cover this Expert Model request. "
-                      "Purchase credits from Account to continue");
-    }
-    if (failureCode == u"account_required" ||
-        (httpStatus == 401 && description.isEmpty() && failureCode.isEmpty()))
-        return tr("Sign in to your Snow Shot account to use this service");
-    if (failureCode == u"invalid_session")
-        return tr("Your Snow Shot session is no longer valid. Sign in again");
-    if (failureCode == u"insufficient_credits")
-        return tr("Your available credits cannot cover this request. Purchase credits in Account");
-    if (httpStatus == 402 && description.isEmpty() && failureCode.isEmpty())
-        return tr("This request requires payment. Check your balance in Account");
-    if (failureCode == u"outstanding_balance")
-        return tr("Paid calls are paused because your account has an outstanding balance. "
-                  "Settle the balance in Account to continue");
-    if (failureCode == u"funds_temporarily_reserved")
-        return tr("Your credits are reserved by other calls that are still running. "
-                  "Wait for them to finish and try again");
-    if (failureCode == u"allowance_exhausted")
-        return tr("Your daily free allowance is exhausted. Try again after it resets");
-    if (failureCode == u"operator_budget_exhausted")
-        return tr("The service has reached its usage limit. Try again later");
+                                         const QString& description) {
+    if (httpStatus == 401 || httpStatus == 402)
+        return tr("The configured server rejected the request (HTTP %1)").arg(httpStatus);
     return formatRequestFailure(httpStatus, failureCode, description);
 }
 
@@ -885,7 +831,6 @@ SnowShotApiClient::RequestToken SnowShotApiClient::extractDocument(const QImage&
         return 0;
     const auto token = ++m_nextToken;
     auto* state = new Request(Request::Kind::DocumentExtract);
-    state->accountAccessToken = m_accountAccessToken;
     state->endpoint = m_baseUrl + QStringLiteral("/api/v1/document/extract");
     state->receiver = receiver;
     state->documentCompletion = std::move(completion);
@@ -934,8 +879,6 @@ void SnowShotApiClient::startDocumentUpload(RequestToken token, const QByteArray
         return;
     }
     QNetworkRequest request{QUrl(state->endpoint)};
-    if (!state->accountAccessToken.isEmpty())
-        request.setRawHeader("Authorization", "Bearer " + state->accountAccessToken);
     request.setRawHeader("X-Request-ID", state->operation.toUtf8());
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::ManualRedirectPolicy);
@@ -981,8 +924,7 @@ void SnowShotApiClient::startDocumentUpload(RequestToken token, const QByteArray
                     result.error = tr("The image is too large. Select a smaller area.");
                 } else if (failed) {
                     auto detail = problemDetail(problem);
-                    if (detail.isEmpty() &&
-                        !(result.code.isEmpty() && (status == 401 || status == 402)))
+                    if (detail.isEmpty())
                         detail = reason;
                     result.error = formatFailure(status, result.code, detail);
                 } else if (root.value(QStringLiteral("code")).toInt(-1) == 0) {
@@ -1012,11 +954,7 @@ void SnowShotApiClient::finishDocument(RequestToken token, SnowShotDocumentResul
     const QPointer<QObject> receiver = state->receiver;
     const QPointer<SnowShotApiClient> guard(this);
     auto completion = std::move(state->documentCompletion);
-    const bool account =
-        !state->accountAccessToken.isEmpty() && state->accountAccessToken == m_accountAccessToken;
     cleanupRequest(state);
-    if (guard && account)
-        emit officialCallSettled();
     if (guard && receiver && completion)
         completion(std::move(result));
 }
@@ -1045,7 +983,6 @@ SnowShotApiClient::extractImage(ImageExtractionKind kind, const QImage& source, 
     const bool latex = kind == ImageExtractionKind::Latex;
     const RequestToken token = ++m_nextToken;
     auto* state = new Request(latex ? Request::Kind::LatexExtract : Request::Kind::TableExtract);
-    state->accountAccessToken = m_accountAccessToken;
     state->endpoint = m_baseUrl + (latex ? QStringLiteral("/api/v1/latex/extract")
                                          : QStringLiteral("/api/v1/table/extract"));
     state->receiver = receiver;
@@ -1128,8 +1065,6 @@ void SnowShotApiClient::startImageUpload(RequestToken token, const QByteArray& w
     request.setHttp1Configuration(http1);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::SameOriginRedirectPolicy);
-    if (!requestState->accountAccessToken.isEmpty())
-        request.setRawHeader("Authorization", "Bearer " + requestState->accountAccessToken);
     request.setRawHeader("X-Request-ID", requestState->operation.toUtf8());
     request.setTransferTimeout(static_cast<int>(remaining));
 
@@ -1427,7 +1362,6 @@ SnowShotApiClient::fetchChatModels(const QString& locale, QObject* receiver,
     auto* manager = networkAccessManager();
     const RequestToken token = ++m_nextToken;
     auto* state = new Request(Request::Kind::ChatModels);
-    state->accountAccessToken = m_accountAccessToken;
     state->receiver = receiver;
     state->chatModelsCompletion = std::move(completion);
     m_requests.insert(token, state);
@@ -1447,8 +1381,6 @@ SnowShotApiClient::fetchChatModels(const QString& locale, QObject* receiver,
     request.setHttp1Configuration(http1);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::SameOriginRedirectPolicy);
-    if (!state->accountAccessToken.isEmpty())
-        request.setRawHeader("Authorization", "Bearer " + state->accountAccessToken);
     request.setRawHeader("X-Request-ID", state->operation.toUtf8());
     if (!locale.trimmed().isEmpty()) {
         request.setRawHeader("Accept-Language", locale.toUtf8());
@@ -1619,8 +1551,6 @@ SnowShotApiClient::RequestToken SnowShotApiClient::requestTranslationJson(
     const auto token = ++m_nextToken;
     auto* state =
         new Request(discovery ? Request::Kind::TranslationTypes : Request::Kind::Translation);
-    if (!discovery)
-        state->accountAccessToken = m_accountAccessToken;
     state->endpoint = m_baseUrl + path;
     state->receiver = receiver;
     state->translationCompletion = std::move(completion);
@@ -1636,8 +1566,6 @@ SnowShotApiClient::RequestToken SnowShotApiClient::requestTranslationJson(
                          QNetworkRequest::SameOriginRedirectPolicy);
     request.setRawHeader("Accept", "application/json");
     request.setRawHeader("X-Request-ID", state->operation.toUtf8());
-    if (!state->accountAccessToken.isEmpty())
-        request.setRawHeader("Authorization", "Bearer " + state->accountAccessToken);
     if (!discovery)
         request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     const int timeoutMs = discovery ? kRequestTimeoutMs : kTranslationTimeoutMs;
@@ -1757,7 +1685,6 @@ SnowShotApiClient::streamTranslation(const SnowShotTranslationRequest& input, QO
     }
     const RequestToken token = ++m_nextToken;
     auto* state = new Request(Request::Kind::Translation);
-    state->accountAccessToken = m_accountAccessToken;
     state->endpoint = m_baseUrl + QStringLiteral("/api/v1/chat/completions");
     state->model = input.model;
     if (freeTranslation) {
@@ -1901,7 +1828,6 @@ SnowShotApiClient::RequestToken SnowShotApiClient::streamImageRequest(
                       : format == QStringLiteral("latex") ? Request::Kind::LatexVisionExtract
                                                           : Request::Kind::ImageConversion;
     auto* state = new Request(kind);
-    state->accountAccessToken = m_accountAccessToken;
     state->endpoint = m_baseUrl + QStringLiteral("/api/v1/chat/completions");
     if (custom != nullptr) {
         state->custom = true;
@@ -2324,19 +2250,10 @@ void SnowShotApiClient::startChatStream(RequestToken token, const QByteArray& bo
     QHttp1Configuration http1;
     http1.setNumberOfConnectionsPerHost(state->custom ? 16 : 8);
     request.setHttp1Configuration(http1);
-    if (state->custom || state->freeTranslation) {
-        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
-                             QNetworkRequest::SameOriginRedirectPolicy);
-        if (!state->apiKey.isEmpty()) {
-            request.setRawHeader("Authorization", "Bearer " + state->apiKey);
-        }
-    }
-    if (!state->custom && !state->freeTranslation) {
-        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
-                             QNetworkRequest::SameOriginRedirectPolicy);
-        if (!state->accountAccessToken.isEmpty())
-            request.setRawHeader("Authorization", "Bearer " + state->accountAccessToken);
-    }
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::SameOriginRedirectPolicy);
+    if (state->custom && !state->apiKey.isEmpty())
+        request.setRawHeader("Authorization", "Bearer " + state->apiKey);
     request.setRawHeader("Content-Type", "application/json");
     request.setRawHeader("Accept", "text/event-stream");
     if (state->freeTranslation)
@@ -2521,8 +2438,7 @@ void SnowShotApiClient::drainChatStream(RequestToken token) {
                 return;
             result.error = problemDetail(problem);
             if (!current->custom && !current->freeTranslation)
-                result.error =
-                    formatFailure(result.httpStatus, result.code, result.error, current->model);
+                result.error = formatFailure(result.httpStatus, result.code, result.error);
             if (result.error.isEmpty()) {
                 result.error = current->absoluteDeadline ? tr("Image recognition failed")
                                : current->imageResponse  ? tr("Image conversion failed")
@@ -2670,7 +2586,7 @@ void SnowShotApiClient::completeChatStream(RequestToken token) {
         }
         result.error =
             httpFailureMessage(*reply, result.httpStatus, result.code, problem,
-                               !current->custom && !current->freeTranslation, current->model);
+                               !current->custom && !current->freeTranslation);
     } else if (current->streamFailed) {
         result.error = tr("Invalid translation stream response");
     } else if (!current->streamDone) {
@@ -2778,13 +2694,7 @@ void SnowShotApiClient::finish(RequestToken token, SnowShotTableResult result) {
     const QPointer<QObject> receiver = request->receiver;
     Completion completion = std::move(request->completion);
     const QPointer<SnowShotApiClient> guard(this);
-    const bool accountCall = !request->custom && !request->freeTranslation &&
-                             !request->textTranslation && !request->accountAccessToken.isEmpty() &&
-                             request->accountAccessToken == m_accountAccessToken &&
-                             request->endpoint.startsWith(m_baseUrl + u'/');
     cleanupRequest(request);
-    if (guard && accountCall)
-        emit officialCallSettled();
     if (guard && receiver && completion) {
         completion(std::move(result));
     }
@@ -2801,13 +2711,7 @@ void SnowShotApiClient::finishLatex(RequestToken token, SnowShotLatexResult resu
     const QPointer<QObject> receiver = request->receiver;
     LatexCompletion completion = std::move(request->latexCompletion);
     const QPointer<SnowShotApiClient> guard(this);
-    const bool accountCall = !request->custom && !request->freeTranslation &&
-                             !request->textTranslation && !request->accountAccessToken.isEmpty() &&
-                             request->accountAccessToken == m_accountAccessToken &&
-                             request->endpoint.startsWith(m_baseUrl + u'/');
     cleanupRequest(request);
-    if (guard && accountCall)
-        emit officialCallSettled();
     if (guard && receiver && completion) {
         completion(std::move(result));
     }
@@ -2898,14 +2802,7 @@ void SnowShotApiClient::finishTranslation(RequestToken token, SnowShotTranslatio
         QTimer::singleShot(0, this, &SnowShotApiClient::pumpCustomChatStreams);
     // An SSE error can arrive before HTTP completion. Release its connection before
     // the consumer starts another request in the newly available queue slot.
-    const bool accountCall = request->kind != Request::Kind::TranslationTypes && !request->custom &&
-                             !request->freeTranslation && !request->textTranslation &&
-                             !request->accountAccessToken.isEmpty() &&
-                             request->accountAccessToken == m_accountAccessToken &&
-                             request->endpoint.startsWith(m_baseUrl + u'/');
     cleanupRequest(request);
-    if (guard && accountCall)
-        emit officialCallSettled();
     if (guard && receiver && endReasoning)
         endReasoning(false);
     if (guard && receiver != nullptr && completion) {

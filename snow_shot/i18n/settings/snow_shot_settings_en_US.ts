@@ -2,348 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US" sourcelanguage="en_US">
     <context>
-        <name>AccountPageWidget</name>
-        <message>
-            <source>3–32 letters, numbers, _, . or -</source>
-            <translation>3–32 letters, numbers, _, . or -</translation>
-        </message>
-        <message>
-            <source>8–16 characters</source>
-            <translation>8–16 characters</translation>
-        </message>
-        <message>
-            <source>Account</source>
-            <translation>Account</translation>
-        </message>
-        <message>
-            <source>Account linked</source>
-            <translation>Account linked</translation>
-        </message>
-        <message>
-            <source>Account transactions</source>
-            <translation>Account transactions</translation>
-        </message>
-        <message>
-            <source>Activate %1</source>
-            <translation>Activate %1</translation>
-        </message>
-        <message>
-            <source>Already have an account? Sign in</source>
-            <translation>Already have an account? Sign in</translation>
-        </message>
-        <message>
-            <source>Available credits</source>
-            <translation>Available credits</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Cancel</translation>
-        </message>
-        <message>
-            <source>Cancel payment</source>
-            <translation>Cancel payment</translation>
-        </message>
-        <message>
-            <source>Code valid for %1:%2 · Valid until %3</source>
-            <translation>Code valid for %1:%2 · Valid until %3</translation>
-        </message>
-        <message>
-            <source>Completed</source>
-            <translation>Completed</translation>
-        </message>
-        <message>
-            <source>Confirm password</source>
-            <translation>Confirm password</translation>
-        </message>
-        <message>
-            <source>Confirming payment</source>
-            <translation>Confirming payment</translation>
-        </message>
-        <message>
-            <source>Continue</source>
-            <translation>Continue</translation>
-        </message>
-        <message>
-            <source>Create an account</source>
-            <translation>Create an account</translation>
-        </message>
-        <message>
-            <source>Create your account</source>
-            <translation>Create your account</translation>
-        </message>
-        <message>
-            <source>Credits</source>
-            <translation>Credits</translation>
-        </message>
-        <message>
-            <source>Date</source>
-            <translation>Date</translation>
-        </message>
-        <message>
-            <source>Dismiss</source>
-            <translation>Dismiss</translation>
-        </message>
-        <message>
-            <source>Failed</source>
-            <translation>Failed</translation>
-        </message>
-        <message>
-            <source>Get a new QR code</source>
-            <translation>Get a new QR code</translation>
-        </message>
-        <message>
-            <source>I have read and agree to the %1 and %2</source>
-            <translation>I have read and agree to the %1 and %2</translation>
-        </message>
-        <message>
-            <source>I've paid</source>
-            <translation>I've paid</translation>
-        </message>
-        <message>
-            <source>Image code</source>
-            <translation>Image code</translation>
-        </message>
-        <message>
-            <source>Load more</source>
-            <translation>Load more</translation>
-        </message>
-        <message>
-            <source>Manage and view account data</source>
-            <translation>Manage and view account data</translation>
-        </message>
-        <message>
-            <source>No transactions yet</source>
-            <translation>No transactions yet</translation>
-        </message>
-        <message>
-            <source>Order ID: %1</source>
-            <translation>Order ID: %1</translation>
-        </message>
-        <message>
-            <source>Outstanding balance: %1</source>
-            <translation>Outstanding balance: %1</translation>
-        </message>
-        <message>
-            <source>Paid calls are paused. Your free allowance remains available. New purchases pay this balance first</source>
-            <translation>Paid calls are paused. Your free allowance remains available. New purchases pay this balance first</translation>
-        </message>
-        <message>
-            <source>Password</source>
-            <translation>Password</translation>
-        </message>
-        <message>
-            <source>Payment confirmation continues after the code's original expiry</source>
-            <translation>Payment confirmation continues after the code's original expiry</translation>
-        </message>
-        <message>
-            <source>Payment failed or the order was closed</source>
-            <translation>Payment failed or the order was closed</translation>
-        </message>
-        <message>
-            <source>Payment received</source>
-            <translation>Payment received</translation>
-        </message>
-        <message>
-            <source>Payment refunded</source>
-            <translation>Payment refunded</translation>
-        </message>
-        <message>
-            <source>Payment status unavailable</source>
-            <translation>Payment status unavailable</translation>
-        </message>
-        <message>
-            <source>Pending</source>
-            <translation>Pending</translation>
-        </message>
-        <message>
-            <source>Previous registration orders</source>
-            <translation>Previous registration orders</translation>
-        </message>
-        <message>
-            <source>Privacy policy</source>
-            <translation>Privacy policy</translation>
-        </message>
-        <message>
-            <source>Processing</source>
-            <translation>Processing</translation>
-        </message>
-        <message>
-            <source>Purchase credits</source>
-            <translation>Purchase credits</translation>
-        </message>
-        <message>
-            <source>Purchase credits for %1</source>
-            <translation>Purchase credits for %1</translation>
-        </message>
-        <message>
-            <source>Purchases are currently unavailable. Your account and transaction records are still available</source>
-            <translation>Purchases are currently unavailable. Your account and transaction records are still available</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>Refresh</translation>
-        </message>
-        <message>
-            <source>Refresh code</source>
-            <translation>Refresh code</translation>
-        </message>
-        <message>
-            <source>Refund</source>
-            <translation>Refund</translation>
-        </message>
-        <message>
-            <source>Register and continue</source>
-            <translation>Register and continue</translation>
-        </message>
-        <message>
-            <source>Registration image code</source>
-            <translation>Registration image code</translation>
-        </message>
-        <message>
-            <source>Return to registration and generate a new code. Your previous order records are retained</source>
-            <translation>Return to registration and generate a new code. Your previous order records are retained</translation>
-        </message>
-        <message>
-            <source>Scan this Mini Program code with WeChat</source>
-            <translation>Scan this Mini Program code with WeChat</translation>
-        </message>
-        <message>
-            <source>Scan with your own WeChat account. An existing temporary account will be linked and signed in automatically using these desktop credentials. Otherwise, select a package and confirm your order. The WeChat link cannot be changed</source>
-            <translation>Scan with your own WeChat account. An existing temporary account will be linked and signed in automatically using these desktop credentials. Otherwise, select a package and confirm your order. The WeChat link cannot be changed</translation>
-        </message>
-        <message>
-            <source>Sign in</source>
-            <translation>Sign in</translation>
-        </message>
-        <message>
-            <source>Sign in to Snow Shot</source>
-            <translation>Sign in to Snow Shot</translation>
-        </message>
-        <message>
-            <source>Sign in to an existing account</source>
-            <translation>Sign in to an existing account</translation>
-        </message>
-        <message>
-            <source>Sign out</source>
-            <translation>Sign out</translation>
-        </message>
-        <message>
-            <source>Status</source>
-            <translation>Status</translation>
-        </message>
-        <message>
-            <source>The account service is unavailable</source>
-            <translation>The account service is unavailable</translation>
-        </message>
-        <message>
-            <source>The payment result is still being checked</source>
-            <translation>The payment result is still being checked</translation>
-        </message>
-        <message>
-            <source>This purchase code has expired</source>
-            <translation>This purchase code has expired</translation>
-        </message>
-        <message>
-            <source>Top-up</source>
-            <translation>Top-up</translation>
-        </message>
-        <message>
-            <source>Top-ups, usage charges, and refunds</source>
-            <translation>Top-ups, usage charges, and refunds</translation>
-        </message>
-        <message>
-            <source>Top-ups, usage charges, and refunds appear here</source>
-            <translation>Top-ups, usage charges, and refunds appear here</translation>
-        </message>
-        <message>
-            <source>Total top-ups: %1</source>
-            <translation>Total top-ups: %1</translation>
-        </message>
-        <message>
-            <source>Transaction</source>
-            <translation>Transaction</translation>
-        </message>
-        <message>
-            <source>Usage</source>
-            <translation>Usage</translation>
-        </message>
-        <message>
-            <source>User agreement</source>
-            <translation>User agreement</translation>
-        </message>
-        <message>
-            <source>Username</source>
-            <translation>Username</translation>
-        </message>
-        <message>
-            <source>View account benefits</source>
-            <translation>View account benefits</translation>
-        </message>
-        <message>
-            <source>View your balance in the Mini Program with the WeChat account used to pay.</source>
-            <translation>View your balance in the Mini Program with the WeChat account used to pay.</translation>
-        </message>
-        <message>
-            <source>Waiting for payment</source>
-            <translation>Waiting for payment</translation>
-        </message>
-    </context>
-    <context>
-        <name>AccountSessionService</name>
-        <message>
-            <source>Complete your first payment to activate this account</source>
-            <translation>Complete your first payment to activate this account</translation>
-        </message>
-        <message>
-            <source>Payment has not been confirmed. We will keep checking</source>
-            <translation>Payment has not been confirmed. We will keep checking</translation>
-        </message>
-        <message>
-            <source>Purchases are currently unavailable. Please try again later</source>
-            <translation>Purchases are currently unavailable. Please try again later</translation>
-        </message>
-        <message>
-            <source>The image code is incorrect or expired. Refresh it and try again</source>
-            <translation>The image code is incorrect or expired. Refresh it and try again</translation>
-        </message>
-        <message>
-            <source>The passwords do not match</source>
-            <translation>The passwords do not match</translation>
-        </message>
-        <message>
-            <source>The payment result needs confirmation. Your request remains reserved</source>
-            <translation>The payment result needs confirmation. Your request remains reserved</translation>
-        </message>
-        <message>
-            <source>The username or password is incorrect</source>
-            <translation>The username or password is incorrect</translation>
-        </message>
-        <message>
-            <source>This purchase code has expired. Generate a new code to continue</source>
-            <translation>This purchase code has expired. Generate a new code to continue</translation>
-        </message>
-        <message>
-            <source>This purchase must use the WeChat account linked to your Snow Shot account</source>
-            <translation>This purchase must use the WeChat account linked to your Snow Shot account</translation>
-        </message>
-        <message>
-            <source>This username is already taken or temporarily reserved</source>
-            <translation>This username is already taken or temporarily reserved</translation>
-        </message>
-        <message>
-            <source>Too many requests. Wait a moment and try again</source>
-            <translation>Too many requests. Wait a moment and try again</translation>
-        </message>
-        <message>
-            <source>Unable to complete the request. Check your connection and try again</source>
-            <translation>Unable to complete the request. Check your connection and try again</translation>
-        </message>
-        <message>
-            <source>Your session has expired. Sign in again</source>
-            <translation>Your session has expired. Sign in again</translation>
-        </message>
-    </context>
-    <context>
         <name>AdministratorLaunch</name>
         <message>
             <source> Recovery failed: %1</source>
@@ -490,33 +148,6 @@
         <message>
             <source>Windows startup settings are unavailable</source>
             <translation>Windows startup settings are unavailable</translation>
-        </message>
-    </context>
-    <context>
-        <name>CloudSettingsSyncWidget</name>
-        <message>
-            <source>Last sync: %1</source>
-            <translation>Last sync: %1</translation>
-        </message>
-        <message>
-            <source>Not synced yet</source>
-            <translation>Not synced yet</translation>
-        </message>
-        <message>
-            <source>Settings</source>
-            <translation>Settings</translation>
-        </message>
-        <message>
-            <source>Sign in to sync settings</source>
-            <translation>Sign in to sync settings</translation>
-        </message>
-        <message>
-            <source>Sync now</source>
-            <translation>Sync now</translation>
-        </message>
-        <message>
-            <source>Sync on this device</source>
-            <translation>Sync on this device</translation>
         </message>
     </context>
     <context>
@@ -713,12 +344,12 @@
             <translation>Allow reasoning when on. When off, disable reasoning or use the lowest supported effort</translation>
         </message>
         <message>
-            <source>Allow this model to convert images to Markdown and HTML</source>
-            <translation>Allow this model to convert images to Markdown and HTML</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>Cancel</translation>
+        </message>
+        <message>
+            <source>Choose a provider before entering its API key. You can also enter a custom API URL</source>
+            <translation>Choose a provider before entering its API key. You can also enter a custom API URL</translation>
         </message>
         <message>
             <source>Concurrency</source>
@@ -755,6 +386,10 @@
         <message>
             <source>Edit model</source>
             <translation>Edit model</translation>
+        </message>
+        <message>
+            <source>Enable only for models that accept images. Used for tables, formulas, Markdown and HTML</source>
+            <translation>Enable only for models that accept images. Used for tables, formulas, Markdown and HTML</translation>
         </message>
         <message>
             <source>Enter a custom model ID or open the list to fetch models from the API URL</source>
@@ -835,10 +470,6 @@
         <message>
             <source>Save</source>
             <translation>Save</translation>
-        </message>
-        <message>
-            <source>Select the provider whose reasoning controls this API uses</source>
-            <translation>Select the provider whose reasoning controls this API uses</translation>
         </message>
         <message>
             <source>The API key must not contain line breaks</source>
@@ -1865,10 +1496,6 @@
             <translation>Accessibility</translation>
         </message>
         <message>
-            <source>Account</source>
-            <translation>Account</translation>
-        </message>
-        <message>
             <source>Accuracy first</source>
             <translation>Accuracy first</translation>
         </message>
@@ -2145,10 +1772,6 @@
             <translation>Auto-save image filename format</translation>
         </message>
         <message>
-            <source>Auto-update on next launch</source>
-            <translation>Auto-update on next launch</translation>
-        </message>
-        <message>
             <source>Automatic disabling</source>
             <translation>Automatic disabling</translation>
         </message>
@@ -2369,12 +1992,12 @@
             <translation>Center right</translation>
         </message>
         <message>
-            <source>Check automatically</source>
-            <translation>Check automatically</translation>
-        </message>
-        <message>
             <source>Child elements</source>
             <translation>Child elements</translation>
+        </message>
+        <message>
+            <source>Choose a server for online recognition</source>
+            <translation>Choose a server for online recognition</translation>
         </message>
         <message>
             <source>Choose an image for Snow Shot's custom tray menu. Native system menus keep their system appearance. Clear the path to remove this skin</source>
@@ -2407,10 +2030,6 @@
         <message>
             <source>Choose how the dragged selection border follows the mouse while resizing</source>
             <translation>Choose how the dragged selection border follows the mouse while resizing</translation>
-        </message>
-        <message>
-            <source>Choose how updates are downloaded and installed</source>
-            <translation>Choose how updates are downloaded and installed</translation>
         </message>
         <message>
             <source>Choose the MP4 video encoder. Hardware encoding falls back to software with the same codec if unavailable. H.265 can produce smaller files but requires a compatible player</source>
@@ -2499,10 +2118,6 @@
         <message>
             <source>Choose the scheduling level for the interface and application workers. Changes take effect after restarting Snow Shot</source>
             <translation>Choose the scheduling level for the interface and application workers. Changes take effect after restarting Snow Shot</translation>
-        </message>
-        <message>
-            <source>Choose the server for built-in online services. Application updates are not affected</source>
-            <translation>Choose the server for built-in online services. Application updates are not affected</translation>
         </message>
         <message>
             <source>Choose the size of the screenshot, pinned, and recording toolbars</source>
@@ -2655,10 +2270,6 @@
         <message>
             <source>Closed window count</source>
             <translation>Closed window count</translation>
-        </message>
-        <message>
-            <source>Cloud settings sync</source>
-            <translation>Cloud settings sync</translation>
         </message>
         <message>
             <source>Cloud upload</source>
@@ -2859,10 +2470,6 @@
         <message>
             <source>Custom DeepL, DeepLX, Baidu, and Youdao-compatible services</source>
             <translation>Custom DeepL, DeepLX, Baidu, and Youdao-compatible services</translation>
-        </message>
-        <message>
-            <source>Custom OpenAI-compatible models for translation and image conversion</source>
-            <translation>Custom OpenAI-compatible models for translation and image conversion</translation>
         </message>
         <message>
             <source>Custom icon</source>
@@ -3093,10 +2700,6 @@
             <translation>Do not automatically select elements created with these tools</translation>
         </message>
         <message>
-            <source>Download automatically</source>
-            <translation>Download automatically</translation>
-        </message>
-        <message>
             <source>Drag annotation tools to reorder them or stack them in the same toolbar position</source>
             <translation>Drag annotation tools to reorder them or stack them in the same toolbar position</translation>
         </message>
@@ -3195,10 +2798,6 @@
         <message>
             <source>Encoding preset</source>
             <translation>Encoding preset</translation>
-        </message>
-        <message>
-            <source>Enter an HTTP or HTTPS address. Changes apply immediately. Clear to use the default server</source>
-            <translation>Enter an HTTP or HTTPS address. Changes apply immediately. Clear to use the default server</translation>
         </message>
         <message>
             <source>Enter or browse to a PNG or ICO file for dark theme; invalid files use the selected bundled icon</source>
@@ -3741,12 +3340,12 @@
             <translation>Language</translation>
         </message>
         <message>
-            <source>Language detection confidence threshold</source>
-            <translation>Language detection confidence threshold</translation>
+            <source>Language and startup</source>
+            <translation>Language and startup</translation>
         </message>
         <message>
-            <source>Language, startup and updates</source>
-            <translation>Language, startup and updates</translation>
+            <source>Language detection confidence threshold</source>
+            <translation>Language detection confidence threshold</translation>
         </message>
         <message>
             <source>Last used tool</source>
@@ -3857,10 +3456,6 @@
             <translation>Manage macOS permissions for Snow Shot</translation>
         </message>
         <message>
-            <source>Manual</source>
-            <translation>Manual</translation>
-        </message>
-        <message>
             <source>Manual configuration</source>
             <translation>Manual configuration</translation>
         </message>
@@ -3899,10 +3494,6 @@
         <message>
             <source>Medium V6</source>
             <translation>Medium V6</translation>
-        </message>
-        <message>
-            <source>Membership, credits and transactions</source>
-            <translation>Membership, credits and transactions</translation>
         </message>
         <message>
             <source>Memory optimization policy</source>
@@ -4151,6 +3742,10 @@
         <message>
             <source>OpenAI-compatible Chat Completions</source>
             <translation>OpenAI-compatible Chat Completions</translation>
+        </message>
+        <message>
+            <source>Optional HTTP or HTTPS address of a compatible server. No server is configured by default</source>
+            <translation>Optional HTTP or HTTPS address of a compatible server. No server is configured by default</translation>
         </message>
         <message>
             <source>Optional. Record your microphone when microphone audio is enabled for recording</source>
@@ -5173,10 +4768,6 @@
             <translation>Shape tool</translation>
         </message>
         <message>
-            <source>Share preferences across devices signed in to the same account</source>
-            <translation>Share preferences across devices signed in to the same account</translation>
-        </message>
-        <message>
             <source>Shared image export settings for screenshot and pin-to-screen windows</source>
             <translation>Shared image export settings for screenshot and pin-to-screen windows</translation>
         </message>
@@ -5405,10 +4996,6 @@
             <translation>Soften all three skin images with blur</translation>
         </message>
         <message>
-            <source>Software updates</source>
-            <translation>Software updates</translation>
-        </message>
-        <message>
             <source>Software version and license information</source>
             <translation>Software version and license information</translation>
         </message>
@@ -5489,8 +5076,8 @@
             <translation>Start/pause/resume recording</translation>
         </message>
         <message>
-            <source>Startup &amp; updates</source>
-            <translation>Startup &amp; updates</translation>
+            <source>Startup</source>
+            <translation>Startup</translation>
         </message>
         <message>
             <source>Stitch images</source>
@@ -5825,10 +5412,6 @@
             <translation>Undo</translation>
         </message>
         <message>
-            <source>Updates</source>
-            <translation>Updates</translation>
-        </message>
-        <message>
             <source>Upload to cloud</source>
             <translation>Upload to cloud</translation>
         </message>
@@ -5891,6 +5474,10 @@
         <message>
             <source>Use this language when local language detection matches the primary target language at the configured confidence</source>
             <translation>Use this language when local language detection matches the primary target language at the configured confidence</translation>
+        </message>
+        <message>
+            <source>Use your own API key for translation and image recognition</source>
+            <translation>Use your own API key for translation and image recognition</translation>
         </message>
         <message>
             <source>User initiated</source>
@@ -6756,52 +6343,6 @@ Unavailable: %2</translation>
         <message>
             <source>Youdao</source>
             <translation>Youdao</translation>
-        </message>
-    </context>
-    <context>
-        <name>snow_shot::app::AccountSessionService</name>
-        <message numerus="yes">
-            <source>%1 credits</source>
-            <translation>
-            <numerusform>%1 credit</numerusform>
-            <numerusform>%1 credits</numerusform>
-        </translation>
-        </message>
-        <message>
-            <source>Confirm your password</source>
-            <translation>Confirm your password</translation>
-        </message>
-        <message>
-            <source>Enter the image code</source>
-            <translation>Enter the image code</translation>
-        </message>
-        <message>
-            <source>Enter your password</source>
-            <translation>Enter your password</translation>
-        </message>
-        <message>
-            <source>Enter your username</source>
-            <translation>Enter your username</translation>
-        </message>
-        <message>
-            <source>This payment is already being processed. We will keep checking its result</source>
-            <translation>This payment is already being processed. We will keep checking its result</translation>
-        </message>
-        <message>
-            <source>Use 3–32 letters, numbers, underscores, dots, or hyphens for your username</source>
-            <translation>Use 3–32 letters, numbers, underscores, dots, or hyphens for your username</translation>
-        </message>
-        <message>
-            <source>Use a password between 8 and 16 characters</source>
-            <translation>Use a password between 8 and 16 characters</translation>
-        </message>
-        <message>
-            <source>Your account is activated. Sign in with your username and password if automatic sign-in does not complete</source>
-            <translation>Your account is activated. Sign in with your username and password if automatic sign-in does not complete</translation>
-        </message>
-        <message>
-            <source>Your session could not be saved securely. Keep this app open until payment is confirmed; you may need to sign in again after restarting</source>
-            <translation>Your session could not be saved securely. Keep this app open until payment is confirmed; you may need to sign in again after restarting</translation>
         </message>
     </context>
     <context>

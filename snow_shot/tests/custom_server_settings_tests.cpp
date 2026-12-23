@@ -47,12 +47,6 @@ void serverSettings(const QTemporaryDir& temporary) {
     page.show();
     page.reveal({page.pageId(), QStringLiteral("snow-shot-server"), fieldId});
     QApplication::processEvents();
-    QLineEdit* serverControl = nullptr;
-    for (auto* control : page.findChildren<QLineEdit*>()) {
-        if (control->placeholderText() == SnowShotApiClient::configuredBaseUrl())
-            serverControl = control;
-    }
-    require(serverControl != nullptr, "server editor displays the resolved default address");
     settings::SettingsFormField* serverField = nullptr;
     for (auto* candidate : page.findChildren<QObject*>()) {
         auto* field = dynamic_cast<settings::SettingsFormField*>(candidate);
@@ -62,6 +56,9 @@ void serverSettings(const QTemporaryDir& temporary) {
         }
     }
     require(serverField != nullptr, "server editor uses the shared settings field binding");
+    auto* serverControl = qobject_cast<QLineEdit*>(serverField->editor());
+    require(serverControl && serverControl->placeholderText() == SnowShotApiClient::configuredBaseUrl(),
+            "server editor reflects the optional server address");
     serverControl->setText(QStringLiteral("local unsaved draft"));
     page.retranslateUi();
     require(serverControl->text() == QStringLiteral("local unsaved draft") &&

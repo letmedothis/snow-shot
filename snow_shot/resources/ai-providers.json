@@ -1,0 +1,9 @@
+{
+  "openai": "https://api.openai.com/v1",
+  "deepseek": "https://api.deepseek.com",
+  "qwen": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "doubao": "https://ark.cn-beijing.volces.com/api/v3",
+  "kimi": "https://api.moonshot.ai/v1",
+  "gemini": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "glm": "https://api.z.ai/api/paas/v4"
+}
