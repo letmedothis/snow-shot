@@ -144,7 +144,14 @@ jobs:
           ctest --test-dir $build -C Release -R $filter --no-tests=error --output-on-failure
 
       - name: Package Windows x64
-        run: ./scripts/package-snow-shot.ps1 -Parallelism 4
+        run: |
+          # collect-third-party-licenses.ps1 resolves the whole snow-crates
+          # workspace (including benchmark dev-dependencies) with
+          # `cargo metadata --offline`, so prefetch every lockfile entry once;
+          # focused cargo test runs never touch criterion's dependency subtree.
+          cargo fetch --locked --manifest-path snow-crates/Cargo.toml
+          if ($LASTEXITCODE) { throw 'Cargo fetch failed' }
+          ./scripts/package-snow-shot.ps1 -Parallelism 4
 
       - name: Verify per-user installation and uninstall
         run: ./scripts/test-personal-installer.ps1
