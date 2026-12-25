@@ -74,7 +74,7 @@ jobs:
 
       - name: Restore vcpkg
         id: vcpkg-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ~/AppData/Local/vcpkg/archives
           key: vcpkg-x64-${{ hashFiles('vcpkg*.json', 'cmake/vcpkg-*/**', 'scripts/bootstrap.ps1', 'scripts/build-toolchain.json') }}
@@ -84,14 +84,14 @@ jobs:
 
       - name: Save vcpkg cache
         if: steps.vcpkg-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ~/AppData/Local/vcpkg/archives
           key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
 
       - name: Restore static Qt
         id: qt-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: .tools/qt-static
           key: qt-x64-tests-${{ hashFiles('scripts/*qt*.json', 'scripts/qtbase-*.patch', 'scripts/build-static-qt.ps1', 'scripts/snow-build-environment.ps1', 'vcpkg*.json', 'cmake/vcpkg-*/**') }}
@@ -101,7 +101,7 @@ jobs:
 
       - name: Save static Qt cache
         if: steps.qt-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: .tools/qt-static
           key: ${{ steps.qt-cache.outputs.cache-primary-key }}
@@ -156,7 +156,7 @@ jobs:
       - name: Verify per-user installation and uninstall
         run: ./scripts/test-personal-installer.ps1
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Snow-Shot-Windows-x64
           if-no-files-found: error

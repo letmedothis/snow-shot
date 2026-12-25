@@ -144,6 +144,8 @@ try {
     Test-PackageDependencyCase arm64-color-management arm64 0xaa64 @('mscms.dll')
     Test-PackageDependencyCase x64-media-foundation x64 0x8664 @('MF.dll', 'MFPlat.dll', 'MFReadWrite.dll')
     Test-PackageDependencyCase arm64-media-foundation arm64 0xaa64 @('mf.dll', 'mfplat.dll', 'mfreadwrite.dll')
+    Test-PackageDependencyCase x64-event-log x64 0x8664 @('wevtapi.dll')
+    Test-PackageDependencyCase arm64-event-log arm64 0xaa64 @('WEVTAPI.dll')
     Test-PackageDependencyCase system-alias x64 0x8664 @('api-ms-win-core-file-l1-1-0.dll')
     Test-PackageDependencyCase disallowed-CRT x64 0x8664 @('VCRUNTIME140.dll') 'Release staging imports non-system or disallowed libraries*'
     Test-PackageDependencyCase opposite-architecture arm64 0x8664 @('mscms.dll') 'Expected arm64 PE machine*'
@@ -151,6 +153,7 @@ try {
     Test-PackageDependencyCase debug-runtime arm64 0xaa64 @('VCRUNTIME140D.dll') 'Release staging imports debug runtime libraries*'
     Test-PackageDependencyCase missing-system-file arm64 0xaa64 @('mscms.dll') 'Release staging has unresolved PE dependencies*' -MissingSystemFile
     Test-PackageDependencyCase missing-media-foundation-file arm64 0xaa64 @('mfplat.dll') 'Release staging has unresolved PE dependencies*' -MissingSystemFile
+    Test-PackageDependencyCase missing-event-log-file x64 0x8664 @('wevtapi.dll') 'Release staging has unresolved PE dependencies*wevtapi.dll*' -MissingSystemFile
 } finally {
     $resolvedRoot = [IO.Path]::GetFullPath($testRoot)
     $expectedParent = [IO.Path]::GetFullPath((Join-Path $repoRoot 'build')).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
